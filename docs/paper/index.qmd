@@ -1,32 +1,16 @@
 ---
 title: 'Factoring Trust: An Exact Representation of Verification'
 abstract: |
-  Trust has been formalized before, in pieces. Append-only logs give permanence, decision procedures give checkability, and logics of delegation say whose word a claim rests on. None drew the boundary the three make together, so none could say in how many ways verification can fail.
+  "Trusted" means relied on without verification. Which claims must be trusted, why, to whom? We answer exactly, in Lean 4, from its shape: a growing record, like a transparency log, seen through a commitment at some power, with the record's omissions as context. Under a commitment grant that uniform exactness forces, and a power premise, a claim verifies for good exactly when the record determines it, the power certifies it, and growth cannot revoke it. CAP, Rice's theorem and our EON (no verdict on a revocable claim is eternal, offline and now) mark the theorem's three faces. Wherever the premises hold, the conditions decide every verdict; across instances where they hold everywhere, no others do and no further law binds a claim's verdicts. At the computable stratum, a calculus types compounds soundly and no compositional one sound there does better. With every record leaving some possibility, the best sound admission takes what is entailed, the best complete what is unrefuted; as growth narrows the possibilities, the first endures, the second until refuted. Within this formulation, one must trust exactly one party per condition a claim fails: a witness at CAP's face, a voucher at Rice's, a watcher at EON's.
 
-  We grant a floor of two assumptions: the cryptography binds absolutely, and the verifier we run is the one we specified. Above that floor, over the least structure the question needs — a verifier and a record growing under a commitment — we prove that trust is what verification cannot reach, and that it factors. A claim is verified when three conditions hold, one per part of that structure, and each names the trust that stands in when it fails: *determined*, fixed by the record, else you trust a witness to history; *certifiable*, within the verifier's power, else you trust a voucher; *monotone*, true of every extension, else you trust someone still watching. Trust is their complement, and the complement of three conditions has exactly three factors. The count is not a tally beside the theorem; it is the theorem. Claims are arbitrary predicates, and the partition exhausts them: "no build the record names ever finishes" is fixed by the record yet has no computable checker, so it is determined and not certifiable. The proof is machine-checked in Lean 4 and runs both ways: given the three conditions, it constructs the verifier. It holds at any stratum of verifier power closed under the operations its proof uses, verifiers of unbounded and of computable power among them; polynomial-time verifiers are left to future work.
-
-  We introduce the *monimic* calculus, named for what endures, adequate to that partition: its terms that read the record alone are exactly the local positional homomorphisms, summaries typed by the window they cover and composing across any split, and its terms that read the context name the claims outside that class, each by the factor that failed. The entry type and the summary are a domain's to choose; Merkle inclusion and consistency are two terms among many. For fixed-window claims in the class whose summaries stay small, given an opener for aligned blocks, the record is *eusynoptic*, Aristotle's word for what can be grasped whole: a bounded verifier surveys all of it at every length. While succinct arguments buy a small certificate with a hardness assumption, eusynopsis, by structure alone, keeps a record within bounded reach at every length. Monotonicity keeps the claim true; eusynopsis keeps it reachable. Composition preserves all three conditions: conjoin two verified claims and the result is verified. Adequacy is always to a partition. This calculus is the first that could pose the question.
-
-  The *standing* calculus, named for what a claim rests on, begins where the first ends. It accounts for composed artifacts and does not reduce to the first: a record need not determine what is still open beneath an artifact. An artifact is built from parts, and a part is anonymous until someone vouches for it, and vouched until verification closes it. As evidence accumulates, a system climbs, and two annotations move in opposite directions: the *open surface*, what verification has not yet closed, contracts; the *standing basis* grows. The climb has two marks: a *provenance floor*, where nothing anonymous remains, and a ceiling, where every built part is closed and only the given ones remain. The ceiling cannot be reached without passing the provenance floor, so the order of the climb is a theorem. The distance remaining is derived: it is the number of parts that carry a vouch and have not yet closed.
-
-  The theorem says which proofs can exist. We exhibit one and rule out two: a mechanized eusynoptic proof of consistency; no enduring certificate of currency, since the next entry unmakes "this is the tip"; and no uniformly succinct scheme, since under absolute soundness no commitment supports offline verification of every determined claim unless the commitment is injective. The currency result is why deployed transparency logs needed a liveness layer: that they did is the field's finding; that they had to is ours.
-
-  Thompson showed that verification must end somewhere. Applied to its own development, the theorem says where. The proofs rest on Lean's logic and its three standard axioms and add none; that a context exists, or two differ, is a hypothesis. The floor of two assumptions stands. Above it, trust comes in three named pieces, none of which need be anonymous, and there is no fourth.
-
-  <!-- obl:abstract-engage final:directive -->
-  <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
-  <!-- obl:abs-grants final:directive -->
-  <!-- obl:abs-jointly-necessary final:proved/machine via:Log.snapshot_oracle, Log.endurance_iff_monotone, Factoring.characterization -->
-  <!-- obl:abs-arity final:proved/reader -->
-  <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Log.Indexed.isLocalHom_iff_fold -->
-  <!-- obl:gram-composition final:proved/machine via:Factoring.verifiable_positive_closure, Factoring.and_contamination, Factoring.and_contamination_not_universal -->
-  <!-- obl:gram-interval final:proved/machine via:Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.provenanceThreshold_interior_climbing, Evidence.provenanceThreshold_not_standsOnSeeds, Evidence.ProvenanceThreshold, Evidence.distance_eq_nonseed_surface_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold -->
-  <!-- obl:gram-two-calculi final:proved/machine via:Evidence.openSurface_not_function_of_record -->
-  <!-- obl:abs-demonstration final:proved/machine via:Log.QueryProof.queryClaim_enduring_exists, Factoring.isTip_not_monotone -->
-  <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
-  <!-- obl:abs-break final:proved/machine via:Factoring.no_uniform_soundness_over_bool -->
-  <!-- obl:abs-axioms final:proved/machine via:Checks.lean -->
-  <!-- obl:abs-guard final:directive -->
+  <!-- obl:abs-question final:cited via:tcsec-1985, rfc5914 (the security sense of trusted, as §1's intro-engage) -->
+  <!-- obl:abs-shape final:proved/reader via:Factoring.Verifiable.collapse, Factoring.subsingleton_context_trivializes, Effective.Profiles.each_parameter_moves, Factoring.verdictAt_commitment_invariant, Checks.AxiomScan.allowed; the shape is the problem's parameters (record, commitment, power, growth, context), definitional with each part's role a theorem (mathematician AF1-AF3); the log an instance, not a scope (AF2); in Lean 4 scopes the answer, not the formulation's fit (AT5-1) -->
+  <!-- obl:abs-characterization final:proved/machine via:Factoring.characterization_cohesive, Factoring.oracle_cohesive_iff, Factoring.grant_needed; the grant is the one uniform exactness forces, at every power the oracle among them (Thm 9(ii), RV3), the power premise argued, not forced (AT5-8) -->
+  <!-- obl:abs-faces final:proved/reader via:Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face, Log.determination_gate, Effective.certifiability_trilemma_impossibility, Log.eon_trilemma_impossibility; CAP at its face is a reading (rep-exits), Rice marks its face (TD1), EON is this paper's (EN5); the gloss is eon_trilemma_impossibility's hypothesis and horns (AT8-3) -->
+  <!-- obl:abs-representation final:proved/machine via:Factoring.verdictAt_iff_nothing_owed, Factoring.non_crossing, Factoring.verdictAt_forced, Factoring.verdicts_iff_profile, Effective.Profiles.completeness; completeness across fully admissible instances, for one claim's verdicts (AT3, AT8-3) -->
+  <!-- obl:abs-calculus final:proved/machine via:Factoring.Term.sound, Effective.Language.typing_least; the computable stratum meets the calculus's premises and scopes soundness (AT4) -->
+  <!-- obl:abs-admission final:proved/machine via:Factoring.sound_undominated_iff, Factoring.complete_undominated_iff, Factoring.undominated_iff, Factoring.writeOnce_sorts_admission; best means undominated, and endurance is at the oracle with κ the identity, where growth narrows the compatible contexts; every record compatible with some context, the premise hE (CR197, mathematician 88a95d3a, CV12) -->
+  <!-- obl:abs-thesis final:proved/reader via:Factoring.owes_iff_only_fails, Factoring.Owes; one party per failed condition at the verifier as it is is Def. 7 with owes_iff_only_fails (AT5-3, AT8-4); that the formulation is the right one is the thesis, presumed (concl-thesis) -->
 date: 2026-07-24
 ---
 
@@ -71,36 +55,39 @@ date: 2026-07-24
 
 {{< include _01-introduction.qmd >}}
 
-{{< include _02-model.qmd >}}
+{{< include _02-assumptions.qmd >}}
 
-{{< include _03-grammar.qmd >}}
+{{< include _03-question.qmd >}}
 
-{{< include _04-trichotomy.qmd >}}
+{{< include _04-characterization.qmd >}}
 
-{{< include _05-corollaries.qmd >}}
+{{< include _05-representation.qmd >}}
 
-<!-- include _06-cell-table.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _05-repair.qmd >}}
 
-{{< include _06-instances.qmd >}}
+{{< include _06-log.qmd >}}
 
-{{< include _07-in-the-field.qmd >}}
+{{< include _07-calculus.qmd >}}
 
-{{< include _08-scope-objections.qmd >}}
+{{< include _08-evidence.qmd >}}
 
-{{< include _09-future-work.qmd >}}
+{{< include _09-laws.qmd >}}
 
-{{< include _10-conclusion.qmd >}}
+{{< include _10-practice.qmd >}}
+
+{{< include _11-conclusion.qmd >}}
 
 {{< include _12-acknowledgment.qmd >}}
 
-<!-- include _13-appendix-witnesses.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _A-foundation.qmd >}}
 
-<!-- include _14-appendix-carriers.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _C-calculus.qmd >}}
 
-<!-- Generated appendices — never hand-edit either file; see
-     docs/paper/tools/make_appendices.py, which builds them from the
-     claim markers above and in every included section. -->
+{{< include _D-certificates.qmd >}}
 
-{{< include _17-appendix-declarations.qmd >}}
+{{< include _E-evidence.qmd >}}
 
-{{< include _18-appendix-reviewers-guide.qmd >}}
+<!-- The reviewer's guide (the claims, the declarations and the
+     dependencies) is generated into docs/paper/reviewers-guide.md by
+     docs/paper/tools/make_appendices.py and ships with the repository in
+     the supplementary material; it is not part of the PDF. -->

@@ -4,37 +4,6 @@
 -- Quarto wraps tables in its own \begin{table} float with \caption.
 -- We only need to replace longtable → tabular inside that float;
 -- adding another table float would nest illegally.
---
--- EXCEPTION — tables too tall for any single page. A non-breaking
--- `{table}` float (or a `tabular` inside one) can only ever occupy one
--- page; a table with dozens of rows silently runs off the bottom, its
--- later rows overlapping whatever comes next (the generated Declarations
--- and Reviewer's Guide appendices, ~100 and ~68 rows). The only LaTeX
--- construct that paginates a table across pages is `longtable` left
--- unfloated and un-converted — but `longtable` refuses to run inside
--- `\twocolumn` mode at all ("longtable not in 1-column mode"). So a tall
--- table is pulled out of Quarto's FloatRefTarget wrapping entirely (its
--- own custom AST node, matched below) and set as a native longtable
--- bracketed in a one-column island, which also gives its columns the
--- full page width to wrap long declaration names in.
-
-local TALL_TABLE_ROWS = 20  -- every hand-written table in the body runs
-                            -- 2-13 rows; both generated appendix tables
-                            -- run 60-100+ (measured empirically).
-
-local function row_count(tbl)
-  local n = 0
-  if tbl.bodies then
-    for _, body in ipairs(tbl.bodies) do
-      n = n + #body.body
-    end
-  end
-  return n
-end
-
-local function is_tall(tbl)
-  return row_count(tbl) > TALL_TABLE_ROWS
-end
 
 -- A Lean declaration name, a file path, or an obligation id has no
 -- spaces, so LaTeX treats it as one unbreakable word and lets it
@@ -90,9 +59,7 @@ local function fix_footnotesize_in_math(latex)
                       "{\\footnotesize\\textsf%1}"))
 end
 
-function Table(tbl)
-  if is_tall(tbl) then return nil end  -- handled by FloatRefTarget below
-
+local function Table(tbl)
   local doc = pandoc.Pandoc({tbl})
   local latex = pandoc.write(doc, 'latex')
 
@@ -109,47 +76,73 @@ function Table(tbl)
   -- strip longtable captions (Quarto provides its own)
   latex = latex:gsub("\\caption{.-}\\tabularnewline%s*\n?", "")
 
+  -- Pandoc writes a longtable's \bottomrule into its \endlastfoot, right
+  -- after the head; once the longtable markers are gone that rule would
+  -- sit under the head, doubling the \midrule, and the table would end
+  -- with none. Put it back at the foot.
+  latex = latex:gsub("\\bottomrule\\noalign{}%s*\n", "", 1)
+  latex = latex:gsub("\\end{tabular}", "\\bottomrule\\noalign{}\n\\end{tabular}")
+
   latex = fix_footnotesize_in_math(latex)
   latex = break_identifiers(latex)
 
-  return pandoc.RawBlock('latex', latex)
-end
+  -- Tables set in \footnotesize, as IEEE's own tables are; the group keeps
+  -- the size inside the table.
+  -- A cell's first word can hyphenate (TeX never breaks a paragraph's
+  -- first word without glue before it), so a long word wraps rather than
+  -- overflowing its column.
+  latex = latex:gsub("\\raggedright\\arraybackslash}p{", "\\raggedright\\arraybackslash\\hspace{0pt}}p{")
 
--- FloatRefTarget is Quarto's own custom AST node for every numbered,
--- cross-referenceable float (figure or table); matching it by name here
--- is the documented extension point (see quarto's crossref.lua, which
--- matches the very same name for its own resolution pass). Tables walk
--- bottom-up, so by the time this fires the Table() handler above has
--- already run on every table it left alone — is_tall() must agree with
--- what Table() decided, which is why both call the same helper.
-function FloatRefTarget(float)
-  if float.type ~= "Table" then return nil end
-  local inner = float.content
-  if not inner or inner.t ~= "Table" or not is_tall(inner) then return nil end
-
-  if float.caption_long then
-    local cap = float.caption_long
-    local blocks
-    if cap.t == "Div" then
-      blocks = cap.content            -- a Div: unwrap to its Blocks
-    elseif cap.t then
-      blocks = pandoc.Blocks({cap})   -- one Block (Plain/Para/…): wrap it
-    else
-      blocks = cap                    -- already a Blocks list
-    end
-    inner.caption = pandoc.Caption(blocks)
+  -- A little air between body rows, so a row whose cells wrap reads as
+  -- one row: booktabs' \addlinespace after every body row but the last.
+  local head, body = latex:match("^(.-\\midrule\\noalign{}\n)(.*)$")
+  if head then
+    body = body:gsub("\\\\\n", "\\\\ \\addlinespace[2pt]\n")
+    body = body:gsub("\\\\ \\addlinespace%[2pt%]\n(\\bottomrule)", "\\\\\n%1")
+    latex = head .. body
   end
 
-  local latex = pandoc.write(pandoc.Pandoc({inner}), 'latex')
-  if float.identifier and float.identifier ~= "" then
-    latex = latex:gsub("\\caption{", "\\caption{\\label{" .. float.identifier .. "}", 1)
+  if tbl.classes:includes("float-table") then
+    return pandoc.RawBlock('latex',
+      "{\\footnotesize\\noindent\n" .. latex .. "\\par}\n")
   end
-  latex = fix_footnotesize_in_math(latex)
-  latex = break_identifiers(latex)
 
-  return pandoc.Blocks({
-    pandoc.RawBlock('latex', '\\onecolumn'),
-    pandoc.RawBlock('latex', latex),
-    pandoc.RawBlock('latex', '\\twocolumn'),
-  })
+  -- A table set in the text, not floated, gets a small space above and
+  -- below, so its rules clear the lines around it, and is set one row to
+  -- a tabular, every tabular with the same columns: the rows align as one
+  -- table, and the table can break between rows at a column's foot
+  -- instead of leaving the column's foot empty. The head stays with the
+  -- first row.
+  local open = latex:match("\\begin{tabular}%[%]%b{}")
+  local hd, rows = latex:match("^.-\\begin{tabular}%[%]%b{}(.-\\midrule\\noalign{}\n)(.*)\\bottomrule")
+  if not (open and hd) then
+    return pandoc.RawBlock('latex',
+      "\\par\\smallskip{\\footnotesize\\noindent\n" .. latex .. "\\par}\\smallskip\n")
+  end
+  local list = {}
+  for row in (rows .. "\\addlinespace[2pt]\n"):gmatch("(.-)\\addlinespace%[2pt%]\n") do
+    table.insert(list, row)
+  end
+  -- the last row has no \addlinespace: drop the empty tail the loop adds
+  local out = { "\\par\\smallskip{\\footnotesize\n\\noindent" .. open .. hd ..
+                "\\end{tabular}\\par\\nobreak" }
+  for i, row in ipairs(list) do
+    local tail = (i == #list) and "\\bottomrule\\noalign{}" or "\\addlinespace[2pt]"
+    table.insert(out, "\\nointerlineskip\\noindent" .. open .. "\n" .. row .. tail ..
+                 "\n\\end{tabular}\\par")
+  end
+  table.insert(out, "}\\smallskip\n")
+  return pandoc.RawBlock('latex', table.concat(out, "\n"))
 end
+
+-- Quarto wraps a captioned table in its own float node (FloatRefTarget)
+-- before this filter runs. The first pass marks the tables inside one,
+-- so Table() above knows a floated table from one set in the text.
+local function mark_float(float)
+  if float.type == "Table" and float.content and float.content.t == "Table" then
+    float.content.classes:insert("float-table")
+    return float
+  end
+end
+
+return { { FloatRefTarget = mark_float }, { Table = Table } }

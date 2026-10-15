@@ -14,6 +14,11 @@
 
 \documentclass[conference,letterpaper,10pt]{IEEEtran}
 
+% Double-blind: pdfTeX writes its version banner and build paths into the
+% PDF's info dictionary (/PTEX.Fullbanner and the other PTEX.* keys),
+% which name the build environment. -1 suppresses all of them.
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=-1 \fi
+
 % CFP-TUNING: needed only if a \thanks-based author footnote (funding ack,
 % corresponding-author mark, etc.) is added — \thanks conflicts with
 % IEEEtran's own footnote commands without this override.
@@ -23,6 +28,7 @@
 % IEEEtran, unlike usenix.sty, auto-loads none of these — declare explicitly.
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{stmaryrd}    % \llbracket, \rrbracket (the calculus's denotation brackets)
 \usepackage{tikz}
 \usetikzlibrary{calc,decorations.pathreplacing,patterns}
 \definecolor{algA}{HTML}{2563EB}    % figure palette: blue
@@ -34,7 +40,6 @@
 \usepackage{calc}          % \real{} in Pandoc table column widths
 \usepackage{pgfplots}      % data-driven plots
 \pgfplotsset{compat=1.18}
-\usepackage{subcaption}    % subfigures
 
 % Quarto's cite-method: natbib (see _quarto.yml) needs natbib plus an
 % IEEE-numeric, natbib-compatible bibliography style. IEEEtranN.bst is that
@@ -75,6 +80,11 @@ $for(header-includes)$
 $header-includes$
 $endfor$
 
+% IEEEtran's own caption names. Quarto renames both to ``Figure'' and
+% ``Table'' at \begin{document}; this hook is registered after Quarto's,
+% so it runs after it and restores the class's names.
+\AtBeginDocument{\renewcommand*\figurename{Fig.}\renewcommand*\tablename{TABLE}}
+
 %-------------------------------------------------------------------------------
 \begin{document}
 %-------------------------------------------------------------------------------
@@ -97,6 +107,13 @@ $else$$for(by-author)$\IEEEauthorblockN{$by-author.name.literal$}
 $endfor$$endif$}
 
 \maketitle
+% SUBMISSION ONLY: page numbers on every page, the first included, so
+% reviewers can cite them. IEEEtran's conference option prints none,
+% because IEEE stamps its own; remove these two lines at camera-ready.
+% The plain style sets the number in the footer, below the text block,
+% which it leaves unchanged.
+\pagestyle{plain}
+\thispagestyle{plain}
 
 % CFP-TUNING: index.qmd's frontmatter defines no keywords, so no
 % \begin{IEEEkeywords}...\end{IEEEkeywords} block is emitted here. Add one

@@ -1,28 +1,40 @@
 #!/usr/bin/env python3
-r"""make_appendices.py — build the reviewer's guide and declarations appendix
-from the paper's claim markers.
+r"""make_appendices.py — build the reviewer's guide from the paper's claim markers.
 
 WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
 
-  - _18-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
-    claim-marker OCCURRENCE (not per distinct obligation id — the
-    same id may mark several paragraphs), in document order. Columns:
-    claim tag (a, b, c, ... z, aa, ab, ...), obligation id, section,
-    the grade in the paper's own vocabulary, and its backing.
+  - reviewers-guide.md — the reviewer's guide, a Markdown file read in
+    the repository or the unpacked supplementary archive, not in the PDF.
+    Its links are relative to docs/paper/, so they open wherever the
+    repository is unpacked. Three tables:
 
-  - _17-appendix-declarations.qmd — one row per DISTINCT Lean declaration
-    name OR whole-file backing named in any marker's `via:` list, in
-    order of first use across the whole paper. Columns: D-tag (D1, D2,
-    ...), a one-line statement (filled from the declaration's own
-    doc-comment, or a file's own module doc-comment, when one exists,
-    left empty otherwise — the script reports which), the module-
-    qualified name or file path, and its `path:line`, read from Lean's
-    own index for a declaration (see DECLARATION INDEX below) or from
-    the file itself (line 1) for a whole-file backing (see FILE BACKING
-    below). A name the index does not carry, or a `.lean` path that does
-    not exist or is outside every defaultTargets library, stops this
-    script rather than reaching the page: a superscript that points at
-    something the reader cannot open is worse than no superscript.
+    Claims — one row per CLAIM: one row per claim-marker OCCURRENCE (not
+    per distinct obligation id — the same id may mark several
+    paragraphs), in document order. Columns: claim tag (a, b, c, ... z,
+    aa, ab, ...), obligation id, section, the grade in the paper's own
+    vocabulary, and its backing.
+
+    Declarations — one row per DISTINCT Lean declaration name OR
+    whole-file backing named in any marker's `via:` list, in order of
+    first use across the whole paper. Columns: D-tag (D1, D2, ...), a
+    one-line statement (filled from the declaration's own doc-comment, or
+    a file's own module doc-comment, when one exists, left empty
+    otherwise — the script reports which), the module-qualified name or
+    file path, and its `path:line`, read from Lean's own index for a
+    declaration (see DECLARATION INDEX below) or from the file itself
+    (line 1) for a whole-file backing (see FILE BACKING below). A name
+    the index does not carry, or a `.lean` path that does not exist or is
+    outside every defaultTargets library, stops this script rather than
+    reaching the page: a tag that points at something the reader cannot
+    open is worse than no tag.
+
+    How the results depend — one row per numbered result, its proof
+    mode, what it rests on (a law's from the pinned `#rests_on`), where
+    it sits in fig-venn, and whether `#flagship` pins its declarations.
+    See DEPENDENCIES.
+
+    Each row carries its tag as an HTML anchor (`claim-a`, `D12`), so a
+    reader finds the row from the tag the PDF prints.
 
   - _tag-map.txt — what the render needs to do the same: which printed
     tag each obligation and each declaration name was given. Read by
@@ -30,12 +42,21 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
 
   - Evidence/SelfInstance.lean, in the Lean tree — the paper graded by
     its own model, at the artifact instance: one entry per claim, in the guide's
-    order, its obligation id and grade, and two theorems checked by
+    order, its obligation id and grade, two theorems checked by
     kernel evaluation that each grade is `Evidence.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
     that admits the reader's re-run of an argument (the instantiation
-    is `Evidence/Grades.lean`). `lake build` checks it; rebuild after
+    is `Evidence/Grades.lean`), and the `verdict` theorem: the claims'
+    tallies under both policies and whether they meet the provenance
+    threshold and stand on their seeds, its literals and negations
+    computed here and checked by the kernel. `lake build` checks it; rebuild after
     regenerating, since a stale file fails --check like any output.
+
+  - _variables.yml — the numbers of that `verdict` theorem (the claim
+    count, the anonymous count, and both tallies), which the prose reads
+    by `{{< var selfverdict.* >}}`, so the sentence reporting the theorem
+    cannot drift from it. Quarto's `include` is block-level and cannot
+    place a number inside a sentence; `var` can.
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
 `\claim`/`\decl` tags already present in every section file — never
@@ -147,10 +168,10 @@ counts as machine backing only if BOTH hold:
 
 A `.lean` path failing either test is FATAL, in the same style and at
 the same point as an unresolved declaration name (see the
-_17-appendix-declarations.qmd bullet above): naming the marker's
+Declarations table above): naming the marker's
 `file:line`, before any output is written.
 
-A file that resolves gets its own row in the Declarations appendix,
+A file that resolves gets its own row in the guide's Declarations table,
 tagged and numbered by first use exactly like a declaration, with its
 statement taken from the file's own module doc comment (`/-! ... -/`,
 the same safety filters as a declaration's `/-- ... -/`) and its link
@@ -233,7 +254,7 @@ USAGE
                  paper is ready to be submitted, which it is not until
                  every claim is closed, cited or stipulated.
 
-A row graded "closed (mechanized)" with no Lean name or `.lean` file in
+A row graded "mechanized: closes on the reader's re-run" with no Lean name or `.lean` file in
 its via:, one graded "cited" with no recognized citation key, or a
 marker whose final: matches none of the four known grades, is FATAL in
 every mode above (plain write, --check, and --threshold alike) — printed and
@@ -408,10 +429,11 @@ def find_anchor_violations(files: list[Path]) -> list[tuple[Path, int, str]]:
     return hits
 
 
-# The two generated appendices are outputs, not sources: their own
-# `\decl` spans are written by this script and must not be read back in
-# as if an author had placed them.
-GENERATED = ("_17-appendix-declarations.qmd", "_18-appendix-reviewers-guide.qmd")
+# The generated guide is an output, not a source. index.qmd does not
+# include it, so it never reaches the walk; the guard stays so that an
+# include of it could not feed its rows back in as if an author had
+# written them.
+GENERATED = ("reviewers-guide.md",)
 
 TAG_SPAN_RE = re.compile(r"\$\\(claim|decl)\{([^}]*)\}\$")
 
@@ -459,6 +481,12 @@ def claim_tags():
         n += 1
 
 
+# The appendix files keep the letters they were written under; the paper
+# prints them relettered A-D. Both the guide's section column and the
+# dependency table print the paper's letter.
+APPENDIX_LETTER = {"A": "A", "C": "B", "D": "C", "E": "D"}
+
+
 def section_label(f: Path) -> str:
     """A filename-derived label — deliberately not read from the
     project's own record (see SELF-CONTAINMENT in the module docstring):
@@ -468,7 +496,10 @@ def section_label(f: Path) -> str:
     if stem == "index":
         return "abstract"
     m = re.match(r"^_\d+-(.+)$", stem)
-    return m.group(1).replace("-", " ") if m else stem
+    if m:
+        return m.group(1).replace("-", " ")
+    a = re.match(r"^_([A-Z])-", stem)
+    return f"appendix {APPENDIX_LETTER.get(a.group(1), a.group(1))}" if a else stem
 
 
 # ---------------------------------------------------------------------------
@@ -486,8 +517,8 @@ def section_label(f: Path) -> str:
 # ---------------------------------------------------------------------------
 
 GRADE_WORDS = {
-    "machine": "closed (mechanized)",
-    "reader": "closed (reasoning)",
+    "machine": "mechanized: closes on the reader's re-run",
+    "reader": "reasoned: closes on the reader's check of the argument",
     "cited": "cited",
     "directive": "stipulated",
     "anonymous": "anonymous",
@@ -691,8 +722,21 @@ def spells(name: str, found: str | None) -> bool:
 
     Source writes whatever suffix of the qualified name the surrounding
     `namespace` leaves it: `Evidence.distance` is written `distance`, and
-    `Monimic.Composition.Claim.and` is written `Claim.and`."""
-    return found is not None and (found == name or name.endswith("." + found))
+    `Monimic.Composition.Claim.and` is written `Claim.and`. A component
+    that is a keyword is quoted in guillemets in the source (`«theorem»`)
+    and bare in the index (`theorem`), so both are compared unquoted."""
+    if found is None:
+        return False
+    found = unquote_name(found)
+    name = unquote_name(name)
+    return found == name or name.endswith("." + found)
+
+
+def unquote_name(name: str) -> str:
+    """A Lean name with its guillemet quoting removed: `Role.«theorem»`
+    reads `Role.theorem`. Guillemets only quote, so dropping them leaves
+    the components as the index records them."""
+    return name.replace("«", "").replace("»", "")
 
 
 def stale_at(lean_dir: Path, name: str, hit: DeclHit,
@@ -748,114 +792,6 @@ def index_problems(lean_dir: Path, index: DeclIndex,
     return problems
 
 
-# Lean doc-comments quote the source's own mathematical unicode (∧, ¬, →,
-# σ, ξ, ...) freely. This document's PDF path (pdflatex, no inputenc/
-# unicode-math package — see _preamble.tex) cannot typeset most of that:
-# verified empirically with `\texttt{gate ∧}` from a real
-# extracted docstring, which fails pdflatex with "Unicode character ∧
-# (U+2227) not set up for use with LaTeX". The rest of the paper never
-# hits this because every such symbol is always spelled through a LaTeX
-# math macro (inside $...$), never pasted as a raw code-span character —
-# exactly the discipline auto-filled statement text does NOT get, since
-# it is copied verbatim from Lean source. So: accept an extracted
-# sentence only if it stays inside plain ASCII plus the handful of
-# typographic marks (em/en dash, curly quotes, ellipsis) already used
-# safely elsewhere in this paper's own prose; otherwise leave the
-# statement empty rather than risk a PDF that fails to build.
-_PDF_SAFE_EXTRA = set("—–‘’“”…")
-
-
-def is_pdf_safe_text(text: str) -> bool:
-    return all(ord(ch) < 128 or ch in _PDF_SAFE_EXTRA for ch in text)
-
-
-# Most doc-comments name a claim `φ`, a context `ξ` or the order `⊑`, so
-# rejecting every sentence with math unicode empties most of the column.
-# Instead each such character is carried out as inline TeX math, which
-# both formats typeset (pdflatex natively, KaTeX in HTML). Math cannot sit
-# inside a code span, so a code span holding one is split: its ASCII runs
-# stay code, the symbols between them become math. A character with no
-# entry here still leaves the statement empty.
-_UNICODE_MATH = {
-    "φ": r"\varphi", "ψ": r"\psi", "ξ": r"\xi", "σ": r"\sigma",
-    "μ": r"\mu", "ρ": r"\rho", "Γ": r"\Gamma", "Σ": r"\Sigma",
-    "¬": r"\neg", "∧": r"\wedge", "∨": r"\vee", "→": r"\to",
-    "↔": r"\leftrightarrow", "⟹": r"\Longrightarrow", "↦": r"\mapsto",
-    "∃": r"\exists", "∈": r"\in", "∉": r"\notin", "≠": r"\neq",
-    "≤": r"\leq", "≥": r"\geq", "⊑": r"\sqsubseteq", "⊒": r"\sqsupseteq",
-    "×": r"\times", "·": r"\cdot", "−": "-", "′": "'", "§": r"\S",
-    "⟨": r"\langle", "⟩": r"\rangle", "⟦": r"[\![", "⟧": r"]\!]",
-    "₀": "_0", "₁": "_1", "₂": "_2", "ʲ": "^j",
-}
-_COMBINING_HAT = "̂"
-
-
-def _math_of(chunk: str) -> str | None:
-    """TeX for a run of mapped characters, a combining hat applied to the
-    character before it; None if any character is unmapped."""
-    parts: list[str] = []
-    for ch in chunk:
-        if ch == _COMBINING_HAT:
-            if not parts:
-                return None
-            parts[-1] = r"\hat{" + parts[-1] + "}"
-            continue
-        tex = _UNICODE_MATH.get(ch)
-        if tex is None:
-            return None
-        parts.append(tex)
-    return "$" + " ".join(parts) + "$"
-
-
-def _is_plain(ch: str) -> bool:
-    return (ord(ch) < 128 or ch in _PDF_SAFE_EXTRA) and ch != _COMBINING_HAT
-
-
-def typeset_unicode(text: str) -> str | None:
-    """Rewrite a sentence so every non-ASCII math character is inline TeX
-    math, splitting code spans around it. Returns None when a character
-    has no mapping, which leaves the statement empty as before."""
-    if is_pdf_safe_text(text):
-        return text
-    out: list[str] = []
-    pieces = text.split("`")
-    if len(pieces) % 2 == 0:        # unbalanced backtick: not ours to repair
-        return None
-    for i, piece in enumerate(pieces):
-        in_code = i % 2 == 1
-        # Group into maximal runs of plain and of symbol characters.
-        runs: list[tuple[bool, str]] = []
-        for ch in piece:
-            plain = _is_plain(ch)
-            if runs and runs[-1][0] == plain:
-                runs[-1] = (plain, runs[-1][1] + ch)
-            else:
-                runs.append((plain, ch))
-        for plain, run in runs:
-            if not plain:
-                tex = _math_of(run)
-                if tex is None:
-                    return None
-                out.append(tex)
-            elif not in_code:
-                out.append(run)
-            else:
-                # Spaces at a run's edge go outside the code span, since a
-                # code span trims or keeps them by rules the table does not
-                # need to depend on.
-                core = run.strip(" ")
-                lead = run[:len(run) - len(run.lstrip(" "))]
-                trail = run[len(run.rstrip(" ")):]
-                out.append(lead + (f"`{core}`" if core else "") + trail)
-    # Pandoc will not close inline math followed directly by a digit, so a
-    # space goes between (`§2.3` prints as `§ 2.3`). No span this function
-    # writes opens with a digit, so every `$` before one is a closing one.
-    result = re.sub(r"\$(?=\d)", "$ ", "".join(out))
-    if "$$" in result or not is_pdf_safe_text(result):
-        return None
-    return result
-
-
 # A Lean doc-comment is free to reference this project's own record the
 # way this script's own comments once did (see the module docstring's
 # SOURCE OF TRUTH / SELF-CONTAINMENT paragraphs) — that reference must
@@ -871,7 +807,7 @@ def typeset_unicode(text: str) -> str | None:
 _CONTENT_NET_RE = re.compile(
     r"IBC|dispatch|worktree|seat|composer|deposit|obligation marker|"
     r"orchestrat|maintainer|architect|auditor|grammar-syntax|"
-    r"\bX\d+\b|\bQ\d+\b|\bG\d+\b|ledger|scratch|campaign|the head",
+    r"\bX\d+\b|\bQ\d+\b|\bG\d+\b|ledger|scratch|campaign|\bthe head\b",
     re.IGNORECASE,
 )
 
@@ -893,12 +829,44 @@ def first_sentence(text: str) -> str:
     return text
 
 
-def is_table_safe_text(text: str) -> bool:
-    """A statement lands in one cell of a pipe table: an unbalanced
-    backtick opens a code span that swallows the row's pipes, and a
-    literal pipe splits the cell — either ends the table in Pandoc's
-    HTML output (observed: every row after it vanished)."""
-    return text.count("`") % 2 == 0 and "|" not in text
+def guide_sentence(text: str) -> tuple[str | None, str]:
+    """The first sentence of a doc comment that can stand in the guide's
+    Markdown table, with its math characters kept as written: the guide
+    is read in the repository, not set by LaTeX, so Unicode needs no
+    translation. A pipe is escaped where the row is rendered; an
+    unbalanced backtick, which would swallow the row, is dropped. A
+    sentence that carries this project's own record vocabulary is passed
+    over for the next one (see _CONTENT_NET_RE)."""
+    rest = text
+    while rest:
+        sentence = first_sentence(rest)
+        rest = rest[len(sentence):].strip()
+        if sentence.count("`") % 2:
+            sentence = sentence.replace("`", "")
+        if is_content_safe_text(sentence):
+            return sentence, "docstring"
+    return None, "content-unsafe"
+
+
+def signature_summary(lines: list[str], hit: "DeclHit") -> str:
+    """For a declaration with no doc comment, its own statement: the
+    source from the declaration's name to the start of its proof or body,
+    in one line, as a code span."""
+    out: list[str] = []
+    for line in lines[hit.line - 1:hit.line + 11]:
+        cut = len(line)
+        for stop in (":=", " where", " by"):
+            k = line.find(stop)
+            if k >= 0:
+                cut = min(cut, k)
+        out.append(line[:cut].strip())
+        if cut < len(line):
+            break
+    sig = " ".join(x for x in out if x)
+    sig = re.sub(r"^(private |protected )?(theorem|lemma|def|abbrev|structure|inductive)\s+", "", sig)
+    if len(sig) > 220:
+        sig = sig[:217].rstrip() + "…"
+    return "Statement: `" + sig.replace("`", "") + "`"
 
 
 def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
@@ -911,12 +879,11 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
     past a blank line into the previous declaration's comment, or mistake
     a `/-!` module block for one.
 
-    Returns (sentence_or_None, reason), reason one of "docstring" (a safe
-    sentence was found), "no-docstring", "unsafe" (found one but it
-    isn't PDF-safe — see _PDF_SAFE_EXTRA above — or not table-safe — see
-    is_table_safe_text), or "content-unsafe" (safe, but the sentence
-    itself carries this project's own record vocabulary — see
-    _CONTENT_NET_RE above)."""
+    Returns (sentence_or_None, reason), reason one of "docstring" (a
+    sentence was found, see guide_sentence), "no-docstring", or
+    "content-unsafe" (every sentence carries this project's own record
+    vocabulary — see _CONTENT_NET_RE above). The caller gives a row with
+    no sentence the declaration's own statement (signature_summary)."""
     lines = source_lines(lean_dir, hit.path, cache)
     head = "\n".join(lines[hit.start - 1:hit.line])
     m = DOC_COMMENT_RE.search(head)
@@ -925,12 +892,7 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
     text = " ".join(m.group(1).split())
     if not text:
         return None, "no-docstring"
-    sentence = typeset_unicode(first_sentence(text))
-    if sentence is None or not is_table_safe_text(sentence):
-        return None, "unsafe"
-    if not is_content_safe_text(sentence):
-        return None, "content-unsafe"
-    return sentence, "docstring"
+    return guide_sentence(text)
 
 
 def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
@@ -938,10 +900,8 @@ def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
     """Read a whole-file backing's statement out of the file's OWN module
     doc comment (`/-! ... -/`), the first one in the file — the
     conventional file header, opened right after the imports (see
-    Checks.lean). The same three safety filters as a declaration's
-    doc-comment apply (see extract_docstring_first_sentence above): PDF
-    ASCII-safety, table-safety, and this project's own record-vocabulary
-    screen.
+    Checks.lean). The sentence is picked as a declaration's is (see
+    guide_sentence).
 
     A module doc conventionally opens with a markdown heading
     (`# Title`) before its prose; that heading is a title, not a
@@ -955,12 +915,7 @@ def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
     text = " ".join(body.split())
     if not text:
         return None, "no-docstring"
-    sentence = typeset_unicode(first_sentence(text))
-    if sentence is None or not is_table_safe_text(sentence):
-        return None, "unsafe"
-    if not is_content_safe_text(sentence):
-        return None, "content-unsafe"
-    return sentence, "docstring"
+    return guide_sentence(text)
 
 
 def resolve_file(via_path: str, lean_dir: Path,
@@ -1144,7 +1099,10 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
         dtag = f"D{len(decl_rows) + 1}"
         decl_order[name] = dtag
         stmt, reason = extract_docstring_first_sentence(lean_dir, hit, cache)
-        decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
+        if stmt is None:
+            stmt = signature_summary(source_lines(lean_dir, hit.path, cache), hit)
+            reason = "signature"
+        decl_rows.append(DeclRow(dtag, name, stmt, reason, hit))
         return dtag
 
     def number_file(path_str: str, where: str) -> str | None:
@@ -1163,7 +1121,10 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
         decl_order[path_str] = dtag
         hit = DeclHit(path=rel, line=1, start=1, name_span=(0, 0))
         stmt, reason = extract_module_doc_first_sentence(lean_dir, rel, cache)
-        decl_rows.append(DeclRow(dtag, path_str, stmt or "", reason, hit))
+        if stmt is None:
+            stmt = f"The module `{path_str}`."
+            reason = "module"
+        decl_rows.append(DeclRow(dtag, path_str, stmt, reason, hit))
         return dtag
 
     for tag in body_tags:
@@ -1219,64 +1180,228 @@ def threshold_sentence(guide_rows: list[GuideRow]) -> str:
     table says plainly whether the paper has reached its own."""
     open_rows = anonymous_rows(guide_rows)
     if not open_rows:
-        return "No claim in this paper is anonymous."
-    return (f"{len(open_rows)} rows below are still anonymous, so the paper "
+        return "No claim is anonymous, so the paper meets its own provenance threshold."
+    n = len(open_rows)
+    return (f"{n} {'row' if n == 1 else 'rows'} below {'is' if n == 1 else 'are'} still anonymous, so the paper "
             "has not yet reached its own provenance threshold.")
 
 
-def render_guide(guide_rows: list[GuideRow]) -> str:
-    out = [GENERATED_HEADER]
+# ---------------------------------------------------------------------------
+# The dependency table (reviewer's guide)
+#
+# One row per numbered result of the paper (every `::: {#thm-...}`,
+# `::: {#prp-...}` and `::: {#cor-...}` block in an included section), in
+# document order. The
+# result's title, its declarations and its section are read from the block
+# itself. What cannot be read from the text is authored here, once per
+# label: the proof mode, what the result rests on, where it sits in
+# fig-venn, the appendix that carries it, and the law it registers, if any.
+# A law's "rests on" is read from the `#rests_on` block Checks.lean pins,
+# and "pinned by" from the `#flagship` lines, so neither can drift from the
+# build. A block with no entry here, or an entry with no block, is FATAL.
+# ---------------------------------------------------------------------------
+
+SPINE, COROLLARY, INSTANCE, FRAMED = ("spine", "corollary by proof",
+                                      "instance by statement", "framed")
+
+# label: (mode, rests on (prose; a law's #rests_on is appended), fig-venn, appendix, law)
+DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
+    "thm-collapse": (SPINE, "nothing", "a verified claim reads only the commitment value", "", None),
+    "cor-legs": (COROLLARY, "the collapse", "each circle: a verified claim lies inside it", "", "Determination"),
+    "cor-write-once": (COROLLARY, "the collapse, at the identity map", "the centre, at the identity map", "", "Write-once"),
+    "thm-characterization": (SPINE, "cohesion, which the first grant supplies; (ii) the collapse at the oracle", "the centre region, panel (a)", "A.1, A.2", "Incompressibility"),
+    "cor-witnessed": (COROLLARY, "the characterization's verifier and cohesion", "a failure outside M, along growth", "A.1", None),
+    "prp-deployed": (COROLLARY, "cohesion; the anchor construction", "not drawn: the deployed commitment", "A.1", None),
+    "thm-representation": (SPINE, "the characterization, at each of the eight settings", "inside every asked circle", "", None),
+    "cor-locality": (COROLLARY, "the representation", "a setting's verdict is read circle by circle", "", None),
+    "cor-forced": (COROLLARY, "the representation, at the three single-condition settings", "no other three circles", "", None),
+    "cor-local": (COROLLARY, "the representation, at the instance of all eight", "the three circles cover every failure; no two do", "", None),
+    "thm-cube": (SPINE, "the representation, at the computable stratum", "every region inhabited", "", None),
+    "thm-complete": (SPINE, "the representation, at the computable stratum", "a claim's region decides its verdicts", "", None),
+    "prp-best": (COROLLARY, "", "the nearest claims inside D and M; none for C", "A.3", None),
+    "thm-normal-form": (INSTANCE, "", "C and M on the determined claims", "", None),
+    "thm-erasure": (COROLLARY, "", "presence claims inside M", "", "Erasure"),
+    "thm-width": (FRAMED, "nothing", "not drawn: the log's folds", "C", None),
+    "prp-log": (INSTANCE, "", "the log: cohesion binding, nothing erased", "", None),
+    "prp-consistency": (INSTANCE, "the boundary", "not drawn: the log's folds", "", None),
+    "thm-boundary": (FRAMED, "", "not drawn: the log's folds", "", "Boundary"),
+    "prp-formers": (FRAMED, "nothing", "the formers keep a claim's circles, each under its premise", "B.1", None),
+    "thm-calc-sound": (COROLLARY, "the conditions under the formers, iterated", "a type is a region holding its meaning", "", None),
+    "thm-class-equation": (INSTANCE, "the characterization, for its last clause", "the centre region, typed", "", None),
+    "thm-calc-forced": (COROLLARY, "the representation (the domain); the best rule for each former", "the cube, every region inhabited", "", None),
+    "thm-calc-exact": (INSTANCE, "", "every region written by some term", "", None),
+    "thm-calc-composition": (FRAMED, "", "not drawn", "", "Composition"),
+    "prp-images": (FRAMED, "the conditions under the formers, for necessity", "each former's reach between regions", "", None),
+    "thm-threshold": (INSTANCE, "", "not drawn: the evidence record", "", None),
+    "thm-grounding": (INSTANCE, "", "not drawn: the evidence record", "", "Grounding"),
+    "thm-admission": (COROLLARY, "", "not drawn: the evidence record", "", "Write-once"),
+    "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "D", None),
+    "prp-standing": (COROLLARY, "the characterization at the oracle", "not drawn: the evidence record", "", None),
+    "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
+    "cor-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
+    "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "B", "Conservation"),
+    "prp-equivocation": (COROLLARY, "the faces at determination and growth", "agreement across two views", "", "Equivocation"),
+    "cor-exactly": (COROLLARY, "the representation (the commitment function drops out); the instance of all eight (each condition moves a verdict)", "each circle moves some claim", "", None),
+    "prp-design": (COROLLARY, "", "the witness shrinks as the design records more", "", "Least owed"),
+}
+
+RESULT_RE = re.compile(r"^::: \{#((?:thm|prp|cor)-[a-z0-9-]+)\}\n## ([^\n]*)\n([^\n]*)", re.M)
+DECL_RE = re.compile(r"\\decl\{([^}]*)\}")
+
+
+def rests_on_pins(checks: str) -> dict[str, str]:
+    """The `#rests_on` output Checks.lean pins: law name -> what it rests on."""
+    m = re.search(r"/--\ninfo: (Determination:.*?)\n-/\n#guard_msgs[^\n]*in\n#rests_on", checks, re.S)
+    if not m:
+        return {}
+    out: dict[str, str] = {}
+    last = None
+    for line in m.group(1).splitlines():
+        # A long row wraps (the pin is read with whitespace := lax): an
+        # indented line continues the row above it.
+        if line[:1].isspace() and last is not None:
+            out[last] = (out[last] + " " + line.strip()).strip()
+            continue
+        law, _, rest = line.partition(": ")
+        last = law.strip()
+        out[last] = rest.strip()
+    return out
+
+
+def render_dependencies(files: list[Path], lean_dir: Path,
+                        decl_tags: dict[str, str]) -> tuple[str, list[str]]:
+    checks = (lean_dir / "Checks.lean").read_text(encoding="utf-8")
+    pins = rests_on_pins(checks)
+    flagships = set(re.findall(r"^#flagship (\S+)", checks, re.M))
+    problems: list[str] = []
+    rows: list[str] = []
+    seen: set[str] = set()
+    for f in authored(files):
+        if f.name == "index.qmd":
+            continue
+        text = f.read_text(encoding="utf-8")
+        for m in RESULT_RE.finditer(text):
+            label, title, body = m.group(1), m.group(2), m.group(3)
+            seen.add(label)
+            if label not in DEPENDENCIES:
+                problems.append(f"{f.name}: {label} has no DEPENDENCIES entry")
+                continue
+            mode, rests, venn, app, law = DEPENDENCIES[label]
+            decls = DECL_RE.findall(body)
+            if law is not None:
+                if law not in pins:
+                    problems.append(f"{label}: law {law} is not in the pinned #rests_on")
+                    continue
+                pin = pins[law] if pins[law] != "—" else "nothing"
+                rests = (rests + "; " if rests else "") + f"{law} (#rests_on): {pin}"
+            pinned = [d for d in decls if d in flagships]
+            pinned_cell = ("#flagship, all" if decls and len(pinned) == len(decls)
+                           else f"#flagship: {', '.join('`' + d + '`' for d in pinned)}" if pinned
+                           else "—")
+            where = ("Appendix " + (app or APPENDIX_LETTER[f.stem[1]]) if re.match(r"^_[A-Z]-", f.stem) else
+                     section_label(f) + (f"; {app}" if app else ""))
+            # The result is named by its title, which the PDF prints beside
+            # its number; a link to the paper's own label would go nowhere
+            # outside the PDF.
+            rows.append(
+                f"| {escape_pipe(title)} | "
+                f"{', '.join(md_decl(d, decl_tags) for d in decls) or '—'} | {mode} | "
+                f"{escape_pipe(rests) or '—'} | {escape_pipe(venn)} | {where} | {pinned_cell} |\n")
+    for label in DEPENDENCIES:
+        if label not in seen:
+            problems.append(f"{label}: DEPENDENCIES entry with no result block")
+    out = [
+        "\n## How the results depend\n\n"
+        "One row per numbered result, named by the title the paper prints "
+        "beside its number. Its mode says how it stands to the three "
+        "theorems: on the *spine*, a *corollary by proof*, an *instance by "
+        "statement* (a theorem that rewrites one of the characterization's classes "
+        "by a proof that does not use it), or *framed* by them and not proved by "
+        "them. A law's dependencies are the build's own `#rests_on`; the last "
+        "column names the results whose every declaration the build pins by "
+        "`#flagship`.\n\n",
+        "| Result | Declarations | Mode | Rests on | In Figure 1 | Section; appendix | Pinned by |\n",
+        "|:---|:---|:---|:---|:---|:---|:---|\n",
+        *rows,
+    ]
+    return "".join(out), problems
+
+
+DECL_SPAN_RE = re.compile(r"\$\\decl\{([^}]*)\}\$")
+CITE_GROUP_RE = re.compile(r"\[(@[^\]]*)\]")
+
+
+def md_decl(name: str, decl_tags: dict[str, str]) -> str:
+    """A declaration as the guide shows it: its tag, as the PDF prints it.
+    The tag is plain text, not a link to its row: Markdown viewers agree
+    on heading anchors only, and a row's HTML anchor is for finding it by
+    search, not for linking (the repository's anchor audit holds links to
+    headings)."""
+    dtag = decl_tags.get(name)
+    return dtag if dtag else f"`{escape_pipe(name)}`"
+
+
+def md_backing(cell: str, decl_tags: dict[str, str]) -> str:
+    r"""The backing cell, as Markdown: each `$\decl{name}$` becomes its
+    tag, the row it names in the declarations table, and each citation
+    group its bibliography keys (references.bib), since the guide is read
+    outside the paper's own citation processing."""
+    cell = DECL_SPAN_RE.sub(lambda m: md_decl(m.group(1), decl_tags), cell)
+    return CITE_GROUP_RE.sub(
+        lambda m: "cites " + "; ".join(f"`{k.strip().lstrip('@')}`"
+                                       for k in m.group(1).split(";")), cell)
+
+
+GUIDE_PATH = "reviewers-guide.md"
+
+
+def render_guide(guide_rows: list[GuideRow], decl_tags: dict[str, str]) -> str:
+    out = []
     out.append(
-        "\n# Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}\n\n"
-        "See for yourself. Every claim in the body carries a superscript "
-        "tag pointing at its row here: the grade it was given, in the "
-        "paper's own vocabulary, and what backs it — a declaration in the "
-        "Declarations appendix, a citation, or the authors' say-so, named "
-        "plainly rather than folded into prose. A *closed* claim is closed "
-        "in the model's sense, mechanized or reasoned; a "
-        "*cited* one is vouched for at its source; a *stipulated* one is "
-        "given; and an *anonymous* one is a claim nothing backs yet. "
+        "\n## Claims\n\n"
+        "Every claim in the body carries a grey letter: the grade it was "
+        "given, in the paper's own vocabulary, and what backs it — a "
+        "declaration below, a citation (its key in `references.bib`), or the "
+        "authors' say-so, named plainly rather than folded into prose. A "
+        "*closed* claim is closed in the model's sense, mechanized or "
+        "reasoned; a *cited* one is attested at its source; a *stipulated* "
+        "one is given; and an *anonymous* one is a claim nothing backs yet. "
         + threshold_sentence(guide_rows) +
         " Check that the grade is right; that is the one thing this table "
-        "asks a reviewer to judge.\n\n"
+        "asks a reviewer to judge. The artifact also proves results the "
+        "paper does not discuss, corollaries and supporting theorems each "
+        "tagged in the build by its rank and its role "
+        "([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to "
+        "explore.\n\n"
     )
     out.append("| Claim | Obligation | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
     for r in guide_rows:
         # A row whose obligation no paragraph carries — the abstract's,
-        # which has no room for a superscript — is a destination without
-        # a return journey, so it is named rather than linked.
-        tag_cell = (f"[{r.tag}](#p-{r.tag}){{#rg-{r.tag}}}" if r.map_key
-                    else f"[{r.tag}]{{#rg-{r.tag}}}")
+        # which has no room for a letter — is listed all the same.
         out.append(
-            f"| {tag_cell} | {escape_pipe(r.obl_id)} | {escape_pipe(r.section)} "
-            f"| {r.grade.words} | {r.backing_cell if r.backing_cell else '—'} |\n"
+            f"| <a id=\"claim-{r.tag}\"></a>{r.tag} | {escape_pipe(r.obl_id)} "
+            f"| {escape_pipe(r.section)} | {r.grade.words} "
+            f"| {md_backing(r.backing_cell, decl_tags) if r.backing_cell else '—'} |\n"
         )
-    out.append(
-        "\n: One row per claim, in the order it appears in the body. "
-        "{#tbl-reviewers-guide}\n"
-    )
     return "".join(out)
 
 
 def empty_statement_note(decl_rows: list[DeclRow]) -> str:
-    """Say why a statement cell is empty, only as far as it is true: the
-    preface must not claim "no doc-comment" for a row whose doc-comment
-    was found and set aside."""
-    set_aside = [r for r in decl_rows
-                 if not r.statement and r.statement_source != "no-docstring"]
-    if set_aside:
-        return ("where it is empty, the declaration has no doc-comment, or "
-                f"its first sentence could not be set in the table "
-                f"({len(set_aside)} of {len(decl_rows)} rows).")
-    return "where it is empty, the declaration has no doc-comment."
+    """Say what a statement cell holds where the declaration has no doc
+    comment, only as far as it is true."""
+    sig = [r for r in decl_rows if r.statement_source == "signature"]
+    if sig:
+        return ("a declaration with no doc-comment shows its own statement "
+                f"instead ({len(sig)} of {len(decl_rows)} rows).")
+    return "every row has one."
 
 
 def render_declarations(decl_rows: list[DeclRow]) -> str:
-    out = [GENERATED_HEADER]
+    out = []
     out.append(
-        "\n# Appendix: Declarations {#sec-appendix-declarations .unnumbered}\n\n"
-        "Every Lean declaration a `[Dn]` superscript points to, "
+        "\n## Declarations\n\n"
+        "Every Lean declaration a `[Dn]` tag points to, "
         "in order of first use. The statement column is the first "
         "sentence of the declaration's own doc-comment; "
         + empty_statement_note(decl_rows) + "\n\n"
@@ -1284,18 +1409,40 @@ def render_declarations(decl_rows: list[DeclRow]) -> str:
     out.append("| Tag | Statement | Name | File |\n")
     out.append("|:----|:----------|:-----|:-----|\n")
     for r in decl_rows:
-        tag_cell = f"[{r.tag}]{{#decl-{r.tag}}}"
+        tag_cell = f'<a id="{r.tag}"></a>{r.tag}'
         name_cell = f"`{escape_pipe(r.name)}`"
         # Two levels up from docs/paper/ (this file's own directory) is
         # the repository root, where the Lean tree lives.
         rel = r.hit.path.as_posix()
         file_cell = f"[`{escape_pipe(rel)}:{r.hit.line}`](../../{rel}#L{r.hit.line})"
         out.append(f"| {tag_cell} | {escape_pipe(r.statement)} | {name_cell} | {file_cell} |\n")
-    out.append(
-        "\n: Each `\\decl` tag, its declaration, and where it lives. "
-        "{#tbl-declarations}\n"
-    )
     return "".join(out)
+
+
+def render_reviewers_guide(guide_rows: list[GuideRow], decl_rows: list[DeclRow],
+                           dependencies: str) -> str:
+    """The reviewer's guide, one Markdown file in the repository beside the
+    paper's sources, read in the repository or in the unpacked
+    supplementary archive rather than in the PDF: the claims, the
+    declarations and the dependencies. Its links are relative to
+    docs/paper/, so they open wherever the repository is unpacked."""
+    decl_tags = {r.name: r.tag for r in decl_rows}
+    head = (
+        "# Reviewer's guide\n\n"
+        "The supplementary companion to *Factoring Trust: An Exact "
+        "Representation of Verification*. The paper prints a grey letter "
+        "beside each claim and a `[Dn]` tag beside each Lean declaration it "
+        "cites; each is a row below, found by its tag, and a grouped tag "
+        "such as [D85–87] or [D37,177] names each number in it, each its own "
+        "row. Links to the Lean "
+        "sources are relative to this file (`docs/paper/`), so they open in "
+        "the repository and in the unpacked archive.\n\n"
+        "- [Claims](#claims)\n"
+        "- [Declarations](#declarations)\n"
+        "- [How the results depend](#how-the-results-depend)\n"
+    )
+    return (GENERATED_HEADER + "\n" + head + render_guide(guide_rows, decl_tags)
+            + render_declarations(decl_rows) + dependencies)
 
 
 # ---------------------------------------------------------------------------
@@ -1334,6 +1481,146 @@ LEAN_GRADE = {
 }
 
 
+def verdict_tallies(kinds: list[str]) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+    """Claims by bucket (given, anonymous, vouched, closed) under the
+    machine-only and the reader-admitting policy, as `Evidence.Grades.bucket`
+    assigns them: a reasoned or mechanized claim is vouched until the
+    reader's re-run is admitted, and closed after."""
+    given = kinds.count("directive")
+    anon = kinds.count("anonymous")
+    cited = kinds.count("cited")
+    both = kinds.count("reader") + kinds.count("machine")
+    return (given, anon, cited + both, 0), (given, anon, cited, both)
+
+
+def verdict_holds(t: tuple[int, int, int, int], seeds: bool) -> bool:
+    """Whether the claims meet the provenance threshold (seeds False) or
+    stand on their seeds (seeds True) under a policy's tally (given,
+    anonymous, vouched, closed): the threshold fails iff some claim is
+    anonymous, standing iff some claim is anonymous or vouched."""
+    return not (t[1] > 0 or (seeds and t[2] > 0))
+
+
+def render_verdict(kinds: list[str]) -> str:
+    """The paper's verdict as a Lean theorem, its numbers and negations
+    computed from the grades and checked by the kernel, so a wrong literal
+    fails the build. The provenance threshold fails iff some claim is
+    anonymous (`provenanceThreshold_iff_no_anonymous`); standing on the seeds
+    fails iff some claim is anonymous or vouched under the policy
+    (`standsOnSeeds_iff_no_vouched_no_anonymous`)."""
+    machine, reader = verdict_tallies(kinds)
+    n = len(kinds)
+
+    def neg(fails: bool) -> str:
+        return "¬ " if fails else ""
+
+    holds = verdict_holds
+
+    def ev(pol: str) -> str:
+        return f"{pol} (evidence claims) (claimNodes claims)"
+
+    return (
+        f"/-- The paper's {n} claims by bucket (given, anonymous, vouched, closed),\n"
+        "    admitting only the build. The generator writes the literals; the\n"
+        "    kernel checks them in `verdict`. -/\n"
+        f"def machineTally : Nat × Nat × Nat × Nat := {machine}\n"
+        "\n"
+        "/-- The same, admitting the reader's re-run as well. -/\n"
+        f"def readerTally : Nat × Nat × Nat × Nat := {reader}\n"
+        "\n"
+        f"/-- **The verdict on the paper at its commit**, over its {n} claims:\n"
+        "    the claims by bucket (given, anonymous, vouched, closed) under the\n"
+        "    machine-only and the reader-admitting policy; whether its claims\n"
+        "    meet the provenance threshold, and whether they stand on their\n"
+        "    seeds, under each policy. The literals and the negations are\n"
+        "    computed by the generator from the grades; the kernel checks\n"
+        "    them. The tallies are stated by name, so that the statement does\n"
+        "    not move with the counts. -/\n"
+        "theorem verdict :\n"
+        "    tally (verdicts machineOnly claims) = machineTally ∧\n"
+        "    tally (verdicts readerAdmitting claims) = readerTally ∧\n"
+        f"    {neg(not holds(machine, False))}ProvenanceThreshold (fun _ => true) id\n"
+        f"      {ev('machineOnly')} ∧\n"
+        f"    {neg(not holds(reader, False))}ProvenanceThreshold (fun _ => true) id\n"
+        f"      {ev('readerAdmitting')} ∧\n"
+        f"    {neg(not holds(machine, True))}StandsOnSeeds (fun _ => true) id (fun _ => true)\n"
+        f"      {ev('machineOnly')} ∧\n"
+        f"    {neg(not holds(reader, True))}StandsOnSeeds (fun _ => true) id (fun _ => true)\n"
+        f"      {ev('readerAdmitting')} := by\n"
+        "  refine ⟨by decide +kernel, by decide +kernel, ?_, ?_, ?_, ?_⟩\n"
+        "  · rw [provenanceThreshold_iff_no_anonymous (closureOk := fun _ => true)]\n"
+        "    decide +kernel\n"
+        "  · rw [provenanceThreshold_iff_no_anonymous (closureOk := fun _ => true)]\n"
+        "    decide +kernel\n"
+        "  · rw [standsOnSeeds_iff_no_vouched_no_anonymous]\n"
+        "    decide +kernel\n"
+        "  · rw [standsOnSeeds_iff_no_vouched_no_anonymous]\n"
+        "    decide +kernel\n"
+    )
+
+
+HYPOTHESIS_RE = re.compile(r"^register_hypothesis \S+ (\w+)", re.M)
+
+
+def render_hypothesis_vars(checks: str) -> str:
+    """The count of the hypotheses the build registers, with each class's
+    count, as Quarto variables (`{{< var hypotheses.* >}}`), read from the
+    `register_hypothesis` lines of `Checks.lean`, the registry
+    `#hypothesis_scan` checks, so the prose that reports them cannot drift
+    from the build; --check covers this file."""
+    classes = HYPOTHESIS_RE.findall(checks)
+    counts: dict[str, int] = {}
+    for c in classes:
+        counts[c] = counts.get(c, 0) + 1
+    return ("hypotheses:\n"
+            f"  count: {len(classes)}\n" +
+            "".join(f"  {k}: {counts[k]}\n" for k in sorted(counts)))
+
+
+def render_verdict_vars(guide_rows: list[GuideRow]) -> str:
+    """The verdict's numbers for the prose, as Quarto variables
+    (`_variables.yml`, read by `{{< var selfverdict.* >}}`): the claim
+    count, the anonymous count, and both tallies, from the same
+    `verdict_tallies` that writes `Evidence.SelfInstance.verdict`, so the
+    sentence that reports the theorem cannot drift from it. The theorem
+    and its pin remain the authority; --check covers this file."""
+    kinds = [r.grade.kind for r in guide_rows]
+    machine, reader = verdict_tallies(kinds)
+    names = ("given", "anonymous", "vouched", "closed")
+
+    def tally(t: tuple[int, int, int, int]) -> str:
+        return "".join(f"    {k}: {v}\n" for k, v in zip(names, t))
+
+    # Whether the claims meet the provenance threshold and stand on their
+    # seeds, under each policy, by the same rule as `render_verdict`, as
+    # the phrases the prose prints: a changed verdict changes the sentence.
+    def under(m: bool, r: bool) -> str:
+        if m and r:
+            return "under both policies"
+        if not m and not r:
+            return "under neither policy"
+        return "under the build alone" if m else "with the reader's re-run"
+
+    th_m, th_r = verdict_holds(machine, False), verdict_holds(reader, False)
+    st_m, st_r = verdict_holds(machine, True), verdict_holds(reader, True)
+    threshold = ("meets the provenance threshold " + under(th_m, th_r)
+                 if th_m or th_r else "misses the provenance threshold")
+    standing = ("stands on its seeds " + under(st_m, st_r)
+                if st_m or st_r else "stands on its seeds under neither policy")
+    return (
+        "# GENERATED — DO NOT EDIT.\n"
+        "#   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
+        "#   The numbers of Evidence.SelfInstance.verdict, for the prose.\n"
+        "selfverdict:\n"
+        f"  claims: {len(kinds)}\n"
+        f"  anonymous: {kinds.count('anonymous')}\n"
+        f"  threshold: \"{threshold}\"\n"
+        f"  standing: \"{standing}\"\n"
+        "  machine:\n" + tally(machine) +
+        "  reader:\n" + tally(reader)
+    )
+
+
 def render_self_instance(guide_rows: list[GuideRow]) -> str:
     """The paper graded by its own model, as a Lean module.
 
@@ -1345,6 +1632,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         f'  ("{r.obl_id}", .{LEAN_GRADE[r.grade.kind]}){"," if i < len(guide_rows) - 1 else ""}'
         f'  -- {r.tag}'
         for i, r in enumerate(guide_rows))
+    verdict = render_verdict([r.grade.kind for r in guide_rows])
     return (
         "-- GENERATED — DO NOT EDIT.\n"
         "--   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
@@ -1356,15 +1644,17 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "\n"
         "Generated from the paper's claim markers: one entry per claim of the\n"
         "reviewer's guide, in its order, with the claim's obligation id and\n"
-        "grade. The two theorems check by kernel evaluation that every claim's\n"
+        "grade. The first two theorems check by kernel evaluation that every claim's\n"
         "grade is `Evidence.classify`'s verdict on it, under the\n"
         "instantiation of `Evidence.Grades`: once admitting only the build as\n"
         "corroborator, once admitting the reader's re-run of an argument too.\n"
+        "The third, `verdict`, states what the paper's claims sum to and whether\n"
+        "they meet the provenance threshold and stand on their seeds.\n"
         "-/\n"
         "\n"
         "namespace Evidence.SelfInstance\n"
         "\n"
-        "open Evidence.Grades\n"
+        "open Evidence Evidence.Grades\n"
         "\n"
         "/-- The paper's claims in the guide's order: obligation id and grade. -/\n"
         "def claims : List (String × Grade) := [\n"
@@ -1373,18 +1663,19 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "\n"
         "/-- **The grades are the classifier's verdicts, admitting only the\n"
         "    build.** Given claims are given, anonymous ones\n"
-        "    unestablished, vouched and reasoned ones vouched, mechanized ones\n"
-        "    closed. -/\n"
+        "    unestablished, and vouched, reasoned and mechanized ones vouched. -/\n"
         "theorem grades_machineOnly :\n"
         "    verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by\n"
         "  decide +kernel\n"
         "\n"
         "/-- **The grades are the classifier's verdicts, admitting the reader's\n"
-        "    re-run.** As `grades_machineOnly`, except that reasoned claims\n"
-        "    are closed. -/\n"
+        "    re-run.** As `grades_machineOnly`, except that reasoned and\n"
+        "    mechanized claims are closed. -/\n"
         "theorem grades_readerAdmitting :\n"
         "    verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by\n"
         "  decide +kernel\n"
+        "\n"
+        f"{verdict}"
         "\n"
         "end Evidence.SelfInstance\n"
     )
@@ -1487,11 +1778,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {r.loc}: obl:{r.obl_id} — {reason}", file=sys.stderr)
         return 1
 
+    dependencies, dep_problems = render_dependencies(
+        files, lean_dir, {r.name: r.tag for r in decl_rows})
+    if dep_problems:
+        print(f"FATAL: the dependency table does not match the paper's results:", file=sys.stderr)
+        for p in dep_problems:
+            print(f"  {p}", file=sys.stderr)
+        return 1
+
     outputs = (
-        (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
-        (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
+        (paper_dir / GUIDE_PATH, render_reviewers_guide(guide_rows, decl_rows, dependencies)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
         (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
+        (paper_dir / "_variables.yml", render_verdict_vars(guide_rows) +
+         render_hypothesis_vars((lean_dir / "Checks.lean").read_text(encoding="utf-8"))),
     )
 
     if args.threshold:
@@ -1530,12 +1830,9 @@ def main(argv: list[str] | None = None) -> int:
     for r in decl_rows:
         by_source[r.statement_source] = by_source.get(r.statement_source, 0) + 1
     print(f"  statements: {dict(sorted(by_source.items()))}")
-    unsafe = [r.name for r in decl_rows if r.statement_source == "unsafe"]
-    if unsafe:
-        print(f"  left empty as unsafe (non-ASCII math unicode, a pipe, or an unbalanced backtick): {unsafe}")
-    content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
-    if content_unsafe:
-        print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
+    empty = [r.name for r in decl_rows if not r.statement]
+    if empty:
+        print(f"  EMPTY statement cells: {empty}")
     print(f"anonymous: {len(anonymous_rows(guide_rows))} of {len(guide_rows)}")
     for path, _ in outputs:
         print(f"wrote {path}")

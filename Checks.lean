@@ -87,12 +87,30 @@ when the import closure is not the foundation.
 One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
-* *rank*, *the given*: the order the development is read in (`Checks.Tags`).
+* *rank*, *the frame*: the order the development is read in (`Checks.Tags`).
   Rank is what varies, the claim being held last, and each rank holds fixed
-  what the next varies: the foundation (`Core.Foundation`), the given
-  (`Core.Given`, the parameters, the commitment function and the growth),
-  the maps (`Core.Maps`) and the structures (`Log`, `Evidence`, `Effective`).
-  A declaration's rank is its module's.
+  what the next varies: the foundation (`Core.Foundation`), the frame
+  (`Core.Given`, the commitment map and the growth), the maps (`Core.Maps`)
+  and the structures (`Log`, `Evidence`, `Effective`). A declaration's rank
+  is its module's.
+
+Paper ↦ Lean, the notation the paper uses for the Lean's names:
+* $\mathcal Z_x$, the contexts compatible with a record ↦ the compatibility
+  relation `E` in `writeOnce_sorts_admission`'s hypothesis (`entailed`,
+  `unrefuted`).
+* frame ↦ `Core/Given` (the rank the Lean calls `given`).
+* commitment map ↦ `Γ.C`, the commitment function.
+* authenticated data structure ↦ `Commitment`.
+* locality ↦ `LocalVector`, `localVector_iff`.
+* distance ↦ `Evidence.owedCount`, `Evidence.distance`.
+* entailed and presumed ↦ the step's kind,
+  `Evidence.defeasibleStep` false and true (`Evidence.boundedPart`,
+  `Evidence.defeasiblePart`).
+* (grant) ↦ `Setting.Grant`; (power) ↦ `Setting.Runs`.
+* two views of the record ↦ the view maps `p₁ p₂` of `agreeClaim` and
+  `divergeClaim`.
+* attested ↦ `Evidence.Item.vouch`, `Evidence.Bucket.vouched`.
+* trust owed ↦ the conditions not met, ¬`Profile`.
 * *role*: a flagship's place in the argument, declared by `flagship_role`:
   a theorem is independent content; a corollary is a one-line reading of a
   lower rank, registered in `Checks.Laws`; a realization exhibits that a
@@ -4161,6 +4179,30 @@ info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 #flagship Evidence.SelfInstance.grades_readerAdmitting
 
 /--
+info: Evidence.SelfInstance.verdict : Evidence.Grades.tally
+      (Evidence.Grades.verdicts Evidence.Grades.machineOnly Evidence.SelfInstance.claims) =
+    Evidence.SelfInstance.machineTally ∧
+  Evidence.Grades.tally (Evidence.Grades.verdicts Evidence.Grades.readerAdmitting Evidence.SelfInstance.claims) =
+      Evidence.SelfInstance.readerTally ∧
+    Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.machineOnly
+        (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+        (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+      Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.readerAdmitting
+          (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+          (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+        ¬Evidence.StandsOnSeeds (fun x ↦ true) id (fun x ↦ true) Evidence.Grades.machineOnly
+              (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+              (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+          ¬Evidence.StandsOnSeeds (fun x ↦ true) id (fun x ↦ true) Evidence.Grades.readerAdmitting
+              (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+              (Evidence.Grades.claimNodes Evidence.SelfInstance.claims)
+---
+info: 'Evidence.SelfInstance.verdict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.SelfInstance.verdict
+
+/--
 info: @Evidence.SuretyLite.surety_ceiling : ∀ {Entry Context ClassName :
   Type} [inst : DecidableEq ClassName]
   {Signer Comm : Type} (κ : Factoring.Record Entry → Comm) (Genuine :
@@ -5319,6 +5361,7 @@ flagship_role Evidence.provenanceThreshold_interior_climbing realization
 flagship_role Evidence.openSurface_not_function_of_record realization
 flagship_role Evidence.SelfInstance.grades_machineOnly domain
 flagship_role Evidence.SelfInstance.grades_readerAdmitting domain
+flagship_role Evidence.SelfInstance.verdict domain
 flagship_role Evidence.SuretyLite.surety_ceiling domain
 flagship_role Evidence.Endures.closed_endures «theorem»
 flagship_role Evidence.roots_iff_parts «theorem»
@@ -5416,7 +5459,7 @@ maps necessity: 2
 maps realization: 2
 maps theorem: 47
 structures corollary: 18
-structures domain: 27
+structures domain: 28
 structures necessity: 3
 structures realization: 38
 structures theorem: 98

@@ -8,9 +8,15 @@
 -- make_appendices.py, which runs as this project's pre-render step, does
 -- the assigning: it walks the same files in the same order, letters every
 -- obligation marker and numbers every declaration by first use, writes the
--- two appendices in that order, and leaves the mapping in _tag-map.txt for
--- this filter to read. One assignment, two readers — this file never
--- decides a number, so the appendices and the body cannot disagree.
+-- reviewer's guide (reviewers-guide.md) in that order, and leaves the
+-- mapping in _tag-map.txt for this filter to read. One assignment, two
+-- readers — this file never decides a number, so the guide and the body
+-- cannot disagree.
+--
+-- In the PDF, a run of adjacent declaration tags prints as one tag, as
+-- IEEE compresses a run of citations: [D85]--[D87] as [D85–87], [D37] and
+-- [D177] as [D37,177]. See group_decls below. The guide keeps one row per
+-- number, so every number a grouped tag names is a row there.
 --
 -- \claim and \decl are defined in index.qmd as bare math \newcommand's
 -- (beside the existing \lean), e.g.:
@@ -103,15 +109,57 @@ local function printed(kind, key, wrote)
   return tag
 end
 
--- The two forms a substituted tag takes in LaTeX, shared by the Math-node
+-- The forms a substituted tag takes in LaTeX, shared by the Math-node
 -- path below (handle) and the raw-text path (handle_raw) a raw `{=latex}`
 -- block needs instead — see that function's header comment for why.
+--
+-- As printed, both marks are set small and light so that they stay out of
+-- the reader's way: 5.5pt sans serif in 50% grey (dark enough to survive
+-- print), pulled in by a thin negative kern. A claim prints its letter, a
+-- declaration run its bracketed tag.
+local MARK = "\\fontsize{5.5}{6}\\selectfont\\sffamily\\color{black!50}"
+
 local function claim_latex(letter)
-  return "{}^{\\color{gray}\\mathsf{" .. letter .. "}}"
+  return "\\mkern-1mu{}^{\\text{" .. MARK .. letter .. "}}"
 end
 
+-- decl_latex is the form a declaration takes between the substitution and
+-- the grouping pass, which reads it back (DECL_DONE below); decl_print is
+-- the form that prints, from a tag grouped_dtag has written in math
+-- (D85\text{--}87, D37,177) and is here set as text.
 local function decl_latex(dtag)
   return "{}^{[\\mathsf{" .. dtag .. "}]}"
+end
+
+local function decl_print(gtag)
+  gtag = gtag:gsub("\\text{%-%-}", "--"):gsub(",", ",\\,")
+  return "\\mkern-1mu{}^{\\text{" .. MARK .. "[" .. gtag .. "]}}"
+end
+
+-- One printed tag for a run of declaration tags (each "D<n>"): the numbers
+-- ascending, each repeat dropped, three or more consecutive numbers as a
+-- range and the rest separated by commas, the D written once — D85–87,
+-- D37,177, D2,3, D24–26,40. Inside \mathsf the comma is still math
+-- punctuation, so TeX sets the thin space after it.
+local function grouped_dtag(dtags)
+  local nums, seen = {}, {}
+  for _, d in ipairs(dtags) do
+    local n = tonumber(d:match("^D(%d+)$"))
+    if not seen[n] then seen[n] = true; table.insert(nums, n) end
+  end
+  table.sort(nums)
+  local parts, i = {}, 1
+  while i <= #nums do
+    local j = i
+    while j < #nums and nums[j + 1] == nums[j] + 1 do j = j + 1 end
+    if j - i >= 2 then
+      table.insert(parts, nums[i] .. "\\text{--}" .. nums[j])
+    else
+      for k = i, j do table.insert(parts, tostring(nums[k])) end
+    end
+    i = j + 1
+  end
+  return "D" .. table.concat(parts, ",")
 end
 
 local function claim(wrote)
@@ -169,9 +217,24 @@ end
 -- formats is written as plain Markdown for HTML and raw LaTeX for PDF
 -- (_03-grammar.qmd's paired .content-visible blocks).
 local function substitute_raw(text)
-  text = text:gsub("%$\\decl{([^}]-)}%$", function(wrote)
-    return "$" .. decl_latex(printed("decl", wrote, wrote)) .. "$"
-  end)
+  -- A run of adjacent tags, $\decl{a}$$\decl{b}$..., is one printed tag.
+  local out, pos = {}, 1
+  while true do
+    local s, e, wrote = text:find("%$\\decl{([^}]-)}%$", pos)
+    if not s then break end
+    table.insert(out, text:sub(pos, s - 1))
+    local run = { printed("decl", wrote, wrote) }
+    while true do
+      local s2, e2, w2 = text:find("^%$\\decl{([^}]-)}%$", e + 1)
+      if not s2 then break end
+      table.insert(run, printed("decl", w2, w2))
+      e = e2
+    end
+    table.insert(out, "$" .. decl_print(grouped_dtag(run)) .. "$")
+    pos = e + 1
+  end
+  table.insert(out, text:sub(pos))
+  text = table.concat(out)
   text = text:gsub("%$\\claim{([^}]-)}%$", function(wrote)
     met[wrote] = (met[wrote] or 0) + 1
     local letter = printed("claim", wrote .. "#" .. met[wrote], wrote)
@@ -188,4 +251,37 @@ local function handle_raw(el)
   return pandoc.RawInline("latex", substituted)
 end
 
-return { { Math = handle, RawBlock = handle_raw, RawInline = handle_raw } }
+-- The PDF's grouping pass, run after the substitution above has turned
+-- every \decl into its tag: a run of adjacent tag spans, nothing between
+-- them, becomes one span (grouped_dtag), and every tag, alone or grouped,
+-- takes its printed form (decl_print). HTML keeps one linked
+-- tag per declaration, each a link to its own row, which is also what
+-- check_tags.py reads.
+local DECL_DONE = "^{}%^{%[\\mathsf{(D%d+)}%]}$"
+
+local function group_decls(inlines)
+  if not quarto.doc.is_format("latex") then return nil end
+  local out, i, changed = pandoc.Inlines({}), 1, false
+  while i <= #inlines do
+    local el = inlines[i]
+    local d = el.t == "Math" and el.text:match(DECL_DONE)
+    if d then
+      local run, j = { d }, i + 1
+      while j <= #inlines and inlines[j].t == "Math" do
+        local d2 = inlines[j].text:match(DECL_DONE)
+        if not d2 then break end
+        table.insert(run, d2); j = j + 1
+      end
+      out:insert(pandoc.Math("InlineMath", decl_print(grouped_dtag(run))))
+      changed = true
+      i = j
+    else
+      out:insert(el); i = i + 1
+    end
+  end
+  if changed then return out end
+  return nil
+end
+
+return { { Math = handle, RawBlock = handle_raw, RawInline = handle_raw },
+         { Inlines = group_decls } }

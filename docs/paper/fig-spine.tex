@@ -1,0 +1,155 @@
+% Caption (draft; placed in the paper at the redraft).
+%
+% The proof spine. Three theorems, each built on the last (double rule):
+% the characterization, the representation, completeness. Corollaries to the
+% left, by proof (solid arrows from the theorem whose proof yields them);
+% instances to the right, by statement; results the three frame but do not
+% prove, below; dashed, a law whose proof uses another law's declaration without being its corollary (#rests_on, pinned). Every
+% solid arrow reads "the target's proof uses the source". Letters are
+% coloured as in Fig. [cube]. A framed label is a class the result produces.
+% The figure is drawn at column width and is not scaled.
+%
+% The lemma each edge uses (source -> node: lemma):
+%   grants -> characterization: Commitment.sound (converse along growth);
+%     Binding (snapshot).
+%   characterization -> representation, representation -> completeness: the
+%     eight lines of non_crossing are the characterization and snapshot at each
+%     setting; verdict_iff_live with localVector_iff (iii) and cube_realized.
+%   characterization -> repair: Verifiable.determined, Verifiable.monotone,
+%     Verifiable.certifiable, with certifiable_iff_det_given_at.
+%   characterization -> open: non_crossing_hidden_oracle_G, the
+%     characterization at the oracle (verifiable_iff_isOpen).
+%   characterization -> the log: #rests_on, Erasure to Endurance and
+%     sufficiency.
+%   characterization -> admission: writeOnce_iff (through kept_iff): Write-once
+%     sorts the two admission rules, entailed, kept for good; unrefuted, kept
+%     until refuted.
+%   characterization -> Refutation, Equivocation: #rests_on (Refutation to
+%     sufficiency; Equivocation to Determination, Incompressibility, Write-once
+%     and sufficiency); refuted_verifiable and asOfStar_verifiable use
+%     non_crossing_hidden_oracle_G.
+%   characterization -> EON, EALM: characterization_oracle.
+%   characterization -> the three faces: the necessity legs.
+%   representation -> locality: verdictAt_iff_live, verdictAt_iff_each_only.
+%   characterization -> monimic calculus: certifiable_iff_det_given_at (in
+%     full_endures). Normal form -> monimic calculus: once_certifiableGiven
+%     (Term.sound's once case). Boundary -> monimic calculus: boundary_iff
+%     (foldQuery_scheme).
+%   characterization -> the closure: characterization. Monimic calculus -> the
+%     closure: full_endures (standsOnSeeds_verifiable).
+%   Dashed: characterization -> Grounding (Grounding to Determination);
+%     Incompressibility -> the boundary (Boundary to Incompressibility).
+% Not drawn, not proof dependencies: no edge enters the normal form, the
+% voucher's no-best-repair, the admission classes, Least owed, Conservation,
+% Image or width; width rests on nothing.
+%
+% The laws, by node. Characterization: Determination, Certifiability,
+% Endurance, Write-once. The log: Erasure. The boundary: Boundary. Monimic
+% calculus: Composition. Grounding: Grounding. Carrying: Incompressibility,
+% Refutation, Least owed, Conservation, Image, Equivocation.
+%
+% The appendices, by node. Grants A.1; characterization A.2, B; representation
+% A.3, C.1; repair, open, normal form A.4; the log B; width D.1; the boundary
+% C.4, D.2, D.3; monimic calculus C.2, C.3; Grounding E.1, E.2; admission
+% classes E.3, A.6; carrying A.5, B.
+%
+% Moved out of the nodes. The two grants: a sound extension check; the
+% specified verifier. Repair: two repairs, or trust owed. Open: at the oracle,
+% a determined claim is enduring iff it is open in the topology of
+% growth. Self-instance (grades_machineOnly): a reading of the evidence record.
+% Classes. The log: monimograph, growth erases nothing iff every presence
+% claim is in M. Grounding: the four grades. The admission classes: Bounded(R),
+% all entailed; Defeasible(R), some presumption.
+% Every node carries its section tag.
+%
+% To regenerate the SVG:
+%   latex -output-format=dvi fig-spine-standalone.tex && \
+%   dvisvgm --no-fonts --exact fig-spine-standalone.dvi -o fig-spine.svg
+%
+% Layout: a 8.85 cm frame; columns L 0.17-2.83, C about 3.2-5.5, R 6.02-8.58;
+% lanes at x = 0.08 (mL), 3.02 (g1), 5.88 (g2), 8.75 (mR). Node text 7 pt, tags
+% and band titles 6 pt, nothing lighter than black!60.
+
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+  \definecolor{ftD}{HTML}{0072B2}% determination
+  \definecolor{ftG}{HTML}{D55E00}% certifiability (the cube's name for it)
+  \definecolor{ftM}{HTML}{009E73}% monotonicity
+  \newcommand{\lD}{\textcolor{ftD}{\ensuremath{\mathsf D}}}
+  \newcommand{\lG}{\textcolor{ftG}{\ensuremath{\mathsf C}}}
+  \newcommand{\lM}{\textcolor{ftM}{\ensuremath{\mathsf M}}}
+  % The full condition set, one token (the notation's Lambda).
+  \newcommand{\fullset}{\Lambda}
+  \newcommand{\stg}[1]{\hfill{\fontsize{6}{7}\selectfont\textcolor{black!60}{#1}}}
+  \newcommand{\sub}[1]{{\fontsize{6}{7}\selectfont\textcolor{black!60}{#1}}}
+  \tikzset{
+    nd/.style={draw=black!50, rounded corners=2pt, fill=white, inner xsep=2pt, inner ysep=1.2pt,
+      align=left, anchor=center, text width=2.1cm},
+    hd/.style={nd, draw=black!85, line width=1pt, text width=3.2cm},
+    pill/.style={draw=black!70, line width=0.6pt, rounded corners=3pt, fill=white, inner sep=1.5pt,
+      align=center, font=\scriptsize\itshape},
+    ar/.style={->, >=stealth, line width=0.5pt, black!75, rounded corners=1pt},
+    rest/.style={ar, dashed, dash pattern=on 3pt off 2pt},
+    dbl/.style={->, >=stealth, double, double distance=1.2pt, line width=0.5pt, draw=black!85},
+    jn/.style={circle, fill=black!75, inner sep=0pt, minimum size=1.2pt},
+    bt/.style={font=\fontsize{6.5}{7}\selectfont\bfseries, text=black!60, anchor=north west, inner sep=1pt},
+    rl/.style={font=\fontsize{6}{7}\selectfont, text=black!60, fill=white, inner sep=1pt, align=center},
+  }
+
+  % column headers
+  \node[bt, align=left] at (0.05,0.05) {corollaries,\\by proof};
+  \node[bt, anchor=north] at (4.4,0.05) {the three theorems};
+  \node[bt, anchor=north east, align=right] at (8.8,0.05) {instances,\\by statement};
+
+  % centre: the three theorems
+  \node[nd, text width=3.2cm] (G) at (4.4,-0.72) {\textbf{The two grants}\stg{\S2}};
+  \node[hd] (n1) at (4.4,-1.6) {\textbf{The characterization}\stg{\S4}\\ $\fullset\Vdash\varphi\,\Longleftrightarrow\,\varphi\in\lD\cap\lG\cap\lM$\\ \sub{base case: Write-once}};
+  \node[hd] (n2) at (4.4,-3.0) {\textbf{The representation}\stg{\S5}\\ $S\Vdash\varphi\,\Longleftrightarrow\,\tau(\varphi)\cap S\!=\!\varnothing$};
+  \node[hd] (n3) at (4.4,-4.45) {\textbf{Completeness}\stg{\S5}\\ same verdicts $\Longleftrightarrow$ same $\tau$;\\ all eight occur};
+  \draw[dbl] (n1.south) -- (n2.north) node[rl, midway] {each of the eight settings};
+  \draw[dbl] (n2.south) -- (n3.north) node[rl, midway] {at $\Delta^0_1$};
+  \draw[ar] (G.south) -- (n1.north);
+
+  % left: corollaries by proof
+  \node[nd] (cA) at (1.25,-1.65) {\textbf{EON, EALM}\stg{\S4}};
+  \node[nd] (cB) at (1.25,-2.07) {\textbf{Three faces}\stg{\S6}};
+  \node[nd] (cC) at (1.25,-2.49) {\textbf{Repair}\stg{\S6}};
+  \node[nd] (cH) at (1.25,-3.0) {\textbf{Locality}\stg{\S5}};
+  \node[nd] (cD) at (1.25,-3.5) {\textbf{Open}\stg{\S6}};
+  \node[nd] (cE) at (1.25,-4.12) {\textbf{Log}\stg{\S7}\\ \tikz[baseline=(c.base)]\node[pill, inner sep=1pt] (c) {monimograph};};
+  \node[nd] (cF) at (1.25,-4.95) {\textbf{Two admission modes}\stg{\S9}};
+  \node[nd] (cG) at (1.25,-5.75) {\textbf{Refutation,}\\ \textbf{Equivocation}\stg{\S10}};
+  % the bus from the characterization, down the left margin
+  \draw[ar] (n1.west |- 0,-1.2) -- (0.04,-1.2) -- (0.04,0|-cA.west) -- (cA.west);
+  \foreach \c in {cB,cC,cD,cE,cF,cG} \draw[ar] (0.04,0|-\c.west) -- (\c.west);
+  \draw[-, line width=0.5pt, black!75] (0.04,0|-cA.west) -- (0.04,0|-cG.west);
+  \draw[ar] (n2.west) -- (cH.east);
+
+  % right: instances by statement
+  \node[nd, text width=2.15cm] (rA) at (7.62,-1.7) {\textbf{Grounding}\stg{\S9}\\[1pt]
+    \centering\tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{}}\textsc{given}\\ \textsc{anonymous}\\ \textsc{vouched}\\ \textsc{closed}\end{tabular}};};
+  \node[nd, text width=2.15cm] (rB) at (7.62,-3.05) {\textbf{Least owed}\stg{\S3}};
+  \node[nd, text width=2.15cm] (rC) at (7.62,-3.5) {\textbf{Conservation}\stg{\S10}};
+  \node[nd, text width=2.15cm] (rD) at (7.62,-4.35) {\textbf{Normal form}\stg{\S7}\\ $\lD\cap\lG\cap\lM=$\\ $\{\blacklozenge\alpha\,{:}\,\alpha\in\lD\cap\lG\}$};
+  \node[nd, text width=2.15cm] (rE) at (7.62,-5.45) {\textbf{Monimic}\\ \textbf{calculus}\\ $\vdash t:T$\stg{\S8}};
+  \draw[rest] (n1.east |- 0,-1.2) -- (rA.west |- 0,-1.2);
+  \draw[ar] (rD.south) -- (rE.north);
+  % trunk: the characterization to the calculus and to the closure
+  \draw[-, line width=0.5pt, black!75] (n1.east |- 0,-1.9) -- (6.3,-1.9) -- (6.3,-6.35);
+  \draw[ar] (6.3,-5.45) -- (rE.west);
+  \draw[ar] (6.3,-6.0) -- (6.3,-6.35);
+
+  % the closure bar
+  \node[nd, text width=7.9cm, minimum width=8.2cm, anchor=north west] (cl) at (0.08,-6.35) {\textbf{The closure}\stg{\S9}\\
+    a claim carries its own content and points to what it rests on; standing on the seeds, $\bigwedge{\downarrow}R$ is enduring};
+  \draw[ar] (rE.south -| 7.2,0) -- (7.2,0|-cl.north);
+
+  % bottom band: framed by the three, not proved by them
+  \node[bt] at (0.05,-7.5) {framed by the three, not proved by them};
+  \node[nd] (bA) at (1.25,-8.1) {\textbf{Width}\stg{\S7}};
+  \node[nd, text width=2.5cm] (bB) at (3.9,-8.1) {\textbf{Incompressibility, Image}\stg{\S4, \S10}};
+  \node[nd, text width=2.15cm] (bC) at (7.62,-8.1) {\textbf{The boundary}\stg{\S7}};
+  \node[nd] (bD) at (1.25,-9.0) {\textbf{No best repair}\\ \sub{(the voucher)}\stg{\S6}};
+  \node[nd, text width=5.7cm] (bE) at (5.45,-9.0) {\textbf{The admission classes}\stg{\S9}\\[1pt] \tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{\ $\mid$\ }c@{}}$\mathrm{Bounded}(R)$ & $\mathrm{Defeasible}(R)$\\ (all entailed) & (some presumption)\end{tabular}};};
+  \draw[rest] (bB.east) -- (bC.west);
+  \draw[ar] (8.6,0|-bC.north) -- (8.6,0|-rE.south);
+\end{tikzpicture}

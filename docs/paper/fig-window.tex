@@ -1,0 +1,120 @@
+% fig-window: one window, three blocks (Section 7, eusynopsis).
+% One column, 8.6 x 3.6 cm, drawn at final size; type floor 7 pt.
+% Every element names, in a comment beside it, the declaration it draws.
+% The instance is Log/WindowInstance.lean, namespace Log.Window.Instance.
+%
+% Caption (section 17 of the figure brief):
+%   A window's answer, assembled from block summaries: a count needs a few
+%   bits per block, while the whole list needs the entries themselves.
+%   Thirteen log entries are cut by the aligned binary cover into blocks
+%   [0,8), [8,12) and [12,13). One entry, in [8,12), renews the key.
+%
+%   "the key expired unrenewed" means that no entry in the window renews it, i.e.
+%   that the count of renewals is 0. Each block's count is a one-bit
+%   summary, and their sum, 0 + 1 + 0 = 1, decides that K did not expire
+%   unrenewed. The whole list recombines too, but its summaries are as long
+%   as their blocks. The two rows use one bar length for different units:
+%   bits in the count row, entries in the list row.
+%
+%   With an opener that commits to each aligned block's count of renewals,
+%   sound and complete on aligned blocks, every accepted certificate for this window
+%   costs at most 32 bits, whatever the record. Recombination checks exactly
+%   the window queries whose answers compose (the boundary theorem).
+%
+%   Both claims lie in Fig. 1's centre (the glyph): determined, certifiable
+%   given the context at a closed stratum that computes the fold, and
+%   monotone. Certificate size is not one of the three conditions.
+%
+% Caption declarations: keyRecord, cover_thirteen, summaries_eq,
+% summary_bits, combined_eq_direct, not_expired,
+% Log.Window.refutationAbsence_iff_count, Log.Window.listFold_size,
+% Log.Window.list_not_foldBounded, Log.Window.absence_count_certCost,
+% cost_within_bound, Log.BoundaryIff.boundary_iff,
+% Log.Window.windowClaim_determined, Log.Calculus.foldClaim_certifiableGiven,
+% Log.Window.windowClaim_monotone.
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
+  \definecolor{ftD}{HTML}{0072B2}% determination
+  \definecolor{ftG}{HTML}{D55E00}% certifiability given the context
+  \definecolor{ftM}{HTML}{009E73}% monotonicity
+  \tikzset{
+    f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    f7b/.style={font=\fontsize{7}{8.4}\selectfont\bfseries},
+    sD/.style={solid},
+    sC/.style={dash pattern=on 2.2pt off 1.4pt},
+    sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
+    lbl/.style={inner sep=1pt},
+  }
+  % cell width = one bit of summary = 0.40 cm; strip from x = 0.95
+  \def\cw{0.40}\def\xo{0.95}
+  \path[use as bounding box] (0,0) rectangle (8.6,3.6);
+
+  % the strip: 13 cells -- keyRecord, length_eq (length 13 = b)
+  % the renewing cell, entry 9 -- keyRecord; summaries_eq (it lies in [8,12))
+  \fill[black!60] (\xo+9*\cw,2.25) rectangle ++(\cw,0.40);
+  \node[lbl, f7, anchor=base] at (\xo+9.5*\cw,2.75) {renews the key};
+  \foreach \i in {0,...,12}
+    \draw[line width=0.5pt] (\xo+\i*\cw,2.25) rectangle ++(\cw,0.40);
+  % indices at the block boundaries -- cover_thirteen
+  % (12 and 13 sit one narrow cell apart, so they lean away from each other)
+  \foreach \i/\dx in {0/0,8/0,12/-0.05,13/0.05}
+    \node[lbl, f7, anchor=north] at (\xo+\i*\cw+\dx,2.23) {\i};
+
+  % the cut: brackets over [0,8), [8,12), [12,13) -- cover_thirteen;
+  % Log.Window.binaryCover
+  \foreach \a/\n in {0/8,8/4,12/1} {
+    \draw[line width=0.8pt]
+      (\xo+\a*\cw+0.06,1.90) -- ++(0,-0.08) -- (\xo+\a*\cw+\n*\cw-0.06,1.82) -- ++(0,0.08);
+    \node[lbl, f7, anchor=north] at (\xo+\a*\cw+\n*\cw/2,1.80) {\n};
+  }
+
+  % row 1, the count: one bar per block, centred under it, length = bits of
+  % its summary (Nat.log2 n + 1 = 1 bit for n = 0 and n = 1) --
+  % summaries_eq [0,1,0]; summary_bits, from Log.Window.count_foldBounded
+  \node[lbl, f7, anchor=base west, align=left] at (0,0.90) {count\\(bits)};
+  \foreach \a/\n/\s in {0/8/0,8/4/1,12/1/0} {
+    \fill[black] (\xo+\a*\cw+\n*\cw/2-\cw/2+0.03,0.78) rectangle ++(\cw-0.06,0.18);
+    \node[lbl, f7, anchor=base] at (\xo+\a*\cw+\n*\cw/2,1.03) {\s};
+    \node[lbl, f7, anchor=base] at (\xo+\a*\cw+\n*\cw/2,0.52) {1 bit};
+  }
+  % the renewal run down to the bar labelled 1 -- summaries_eq
+  \draw[line width=0.5pt, dotted] (\xo+9.62*\cw,2.25) -- (\xo+9.62*\cw,0.96);
+  % the recombined count and the verdict -- combined_eq, combined_eq_direct,
+  % not_expired (by Log.Window.refutationAbsence_iff_count)
+  \node[lbl, f7, anchor=west, align=left] at (6.28,1.05)
+    {0\,+\,1\,+\,0 = 1};
+
+  % row 2, the whole list: one bar per block, as long as the block --
+  % Log.Window.listFold_size; Log.Window.list_not_foldBounded
+  \node[lbl, f7, anchor=base west, align=left] at (0,0.13) {list\\(entries)};
+  \foreach \a/\n in {0/8,8/4,12/1}
+    \fill[black!35] (\xo+\a*\cw+0.03,0.10) rectangle ++(\n*\cw-0.06,0.18);
+  \node[lbl, f7, anchor=base west] at (6.28,0.13) {13 entries};
+
+  % locator glyph: both claims land in the centre, inside D, C and M.
+  % D -- Log.Window.windowClaim_determined;
+  % C -- Log.Calculus.foldClaim_certifiableGiven (at a closed stratum that
+  %      computes the fold);
+  % M -- Log.Window.windowClaim_monotone
+  % the glyph keeps its place at the canvas's top-right corner
+  \begin{scope}[shift={(7.6,2.6)}]
+    \draw[line width=0.4pt, draw=black!30] (-1.0,-1.0) rectangle (1.0,1.0);
+    \begin{scope}[shift={(0,0.18)}]
+      % the centre cell, exactly the triple intersection, as one path of
+      % three arcs (nested clips do not survive every SVG renderer):
+      % M from C∩M to D∩M, D from D∩M to D∩C, C from D∩C to C∩M
+      \fill[black!35] (-0.22995,0.05681)
+        arc[start angle=120.730, end angle=59.270, radius=0.45]
+        arc[start angle=0.867, end angle=-60.732, radius=0.45]
+        arc[start angle=-119.268, end angle=-180.867, radius=0.45] -- cycle;
+      \draw[ftD, sD, line width=0.7pt] (-0.22,0.05) circle (0.45);
+      \draw[ftG, sC, line width=0.7pt] (0.22,0.05) circle (0.45);
+      \draw[ftM, sM, line width=0.7pt] (0,-0.33) circle (0.45);
+      \node[lbl, f7b, text=ftD, anchor=south east] at (-0.50,0.38) {D};
+      \node[lbl, f7b, text=ftG, anchor=south west] at (0.50,0.38) {C};
+      \node[lbl, f7b, text=ftM, anchor=north] at (0,-0.79) {M};
+    \end{scope}
+  \end{scope}
+  % Fig. 1 is fig-venn, the first figure (Section 1)
+  \providecommand\figvennref{1}% the paper may define it as a \ref
+  \node[lbl, f7, anchor=north] at (7.6,1.56) {Fig.~\figvennref};
+\end{tikzpicture}

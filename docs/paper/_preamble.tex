@@ -2,23 +2,38 @@
 % Layout and environment directives that have no HTML equivalent.
 % Math macros live in index.qmd so Pandoc shares them with KaTeX for HTML.
 
+% Character protrusion and font expansion (at most 2%, pdfTeX's
+% default): justification with fewer loose lines and hyphens, the same
+% font at the same size.
+\usepackage{microtype}
+
 % ─── Two-column overflow mitigation ──────────────────────────────
 \sloppy                              % permit looser word spacing
 \setlength{\emergencystretch}{3em}   % extra stretch before overflow
 \allowdisplaybreaks                  % allow page breaks in display math
 
 
+% IEEEtran sets its own captions (Fig.~1. in \footnotesize; TABLE~I above
+% its table, centred, in small caps), and the caption package overrides
+% them with its own (``Figure 1:'' at body size), which IEEE asks authors
+% not to load. Quarto loads caption and subcaption only when they are not
+% already loaded; nothing in the paper uses either, so both are marked
+% loaded here, before Quarto's block, and the class's captions stand.
+\makeatletter
+\@namedef{ver@caption.sty}{}
+\@namedef{ver@subcaption.sty}{}
+% A table set across both columns is marked .column-page; Quarto then
+% sets it as table*, and also loads sidenotes and marginnote for margin
+% notes the paper never uses. Both are marked loaded here for the same
+% reason as caption.
+\@namedef{ver@sidenotes.sty}{}
+\@namedef{ver@marginnote.sty}{}
+\makeatother
+
 % Diagram support for the model figure. template.tex already loads tikz
 % and the calc/decorations/patterns libraries; these two are the ones it
 % does not, and the figure needs both.
 \usetikzlibrary{arrows.meta,positioning}
-
-% Every table used to be converted longtable → tabular for twocolumn
-% compatibility (_table-filter.lua), so nothing ever needed longtable
-% itself. A table too tall for one page now keeps its native longtable,
-% unfloated, in a one-column island (see that filter) — the only LaTeX
-% construct that paginates a table across pages.
-\usepackage{longtable}
 
 % Definition, Proposition and Corollary count in the Theorem sequence, one
 % counter for all four, running through the paper (not restarting at each
@@ -36,4 +51,13 @@
       \expandafter\let\csname c@\@tmp\expandafter\endcsname\csname c@theorem\endcsname
       \expandafter\def\csname the\@tmp\expandafter\endcsname\expandafter{\thetheorem}}}%
 }
+\makeatother
+
+% Theorem spacing. amsthm sets the space around a theorem from \topsep,
+% half a line in IEEEtran; IEEEtran's own theorems use 0.2 of a line,
+% stretching to 0.46 (IEEEtran.cls, \@begintheorem). The paper's
+% theorems take the class's value.
+\makeatletter
+\def\thm@space@setup{\thm@preskip=0.2\baselineskip \@plus 0.26\baselineskip
+  \@minus 0.05\baselineskip \thm@postskip=\thm@preskip}
 \makeatother
