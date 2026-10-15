@@ -77,7 +77,7 @@ Each derived step is, by its kind, a deduction, admitted as entailed, or an obse
 
 ::: {#thm-flattening}
 ## Flattening
-$\decl{Evidence.claim_iff_closure}$$\decl{Evidence.roots_iff_parts}$ $\mathrm{claim}(m)\iff\bigwedge_{m'\in\downarrow m}\nu_{m'}$, and $\bigwedge_{r\in R}\mathrm{claim}(r)\iff\bigwedge_{m'\in\downarrow R}\nu_{m'}$.
+$\decl{Evidence.claim_iff_closure}$$\decl{Evidence.roots_iff_parts}$`\newline`{=latex} $\mathrm{claim}(m)\iff\bigwedge_{m'\in\downarrow m}\nu_{m'}$, and`\newline`{=latex} $\bigwedge_{r\in R}\mathrm{claim}(r)\iff\bigwedge_{m'\in\downarrow R}\nu_{m'}$.
 :::
 
 A part shared by two roots counts once.$\claim{ev-flattening}$
