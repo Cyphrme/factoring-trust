@@ -92,7 +92,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-bt"></a>bt | log-erasure | log | mechanized: closes on the reader's re-run | D118, D52, D335 |
 | <a id="claim-bu"></a>bu | log-key-expiry | log | reasoned: closes on the reader's check of the argument | D122, D336, D337, D123, D72, D57, D99 |
 | <a id="claim-bv"></a>bv | log-recombining | log | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
-| <a id="claim-bw"></a>bw | log-boundary | log | mechanized: closes on the reader's re-run | D338, D124, D125, D126, D127, D128, D129, D292, D130, D131, D133, D134, D132, D339, cites `bird-1986-prg56`; `gibbons-1996`; `myhill-1957` |
+| <a id="claim-bw"></a>bw | log-boundary | log | mechanized: closes on the reader's re-run | D338, D124, D125, D126, D127, D128, D129, D292, D130, D131, D133, D134, D132, D339, cites `bird-1986-prg56`; `gibbons-1996`; `myhill-1957`; `rabin-scott-1959` |
 | <a id="claim-bx"></a>bx | log-eusynoptic-def | log | reasoned: closes on the reader's check of the argument | D136, D137, D139, D338 |
 | <a id="claim-by"></a>by | log-eusynoptic | log | reasoned: closes on the reader's check of the argument | D140, D141, D142, D143, D144, D145, D146, cites `rfc9162`; `todd-2012`; `transparency-dev-compact-ranges`; `tamassia-triandopoulos-2005` |
 | <a id="claim-bz"></a>bz | log-key-price | log | reasoned: closes on the reader's check of the argument | D151, D340, D149, D150, D152, D153, D147, D148 |
