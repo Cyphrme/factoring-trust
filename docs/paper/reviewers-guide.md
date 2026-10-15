@@ -19,76 +19,76 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
 | <a id="claim-a"></a>a | abs-question | abstract | cited | cites `tcsec-1985`; `rfc5914` |
-| <a id="claim-b"></a>b | abs-shape | abstract | reasoned: closes on the reader's check of the argument | D12, D90, D84, D83, D1 |
+| <a id="claim-b"></a>b | abs-shape | abstract | reasoned: closes on the reader's check of the argument | D18, D90, D84, D83, D7 |
 | <a id="claim-c"></a>c | abs-characterization | abstract | mechanized: closes on the reader's re-run | D42, D44, D257 |
-| <a id="claim-d"></a>d | abs-faces | abstract | reasoned: closes on the reader's check of the argument | D92, D32, D93, D94, D95, D96 |
-| <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's re-run | D67, D69, D76, D71, D81, D266, D24 |
+| <a id="claim-d"></a>d | abs-faces | abstract | reasoned: closes on the reader's check of the argument | D92, D38, D93, D94, D95, D96 |
+| <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's re-run | D67, D69, D76, D71, D81, D266, D30 |
 | <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's re-run | D163, D169 |
 | <a id="claim-g"></a>g | abs-admission | abstract | mechanized: closes on the reader's re-run | D213, D214, D212, D215 |
 | <a id="claim-h"></a>h | abs-thesis | abstract | reasoned: closes on the reader's check of the argument | D72, D40 |
 | <a id="claim-i"></a>i | intro-engage | introduction | cited | cites `tcsec-1985`; `rfc5914` |
-| <a id="claim-j"></a>j | intro-impossibility | introduction | mechanized: closes on the reader's re-run | D92, D32, D93, D94, D95, D96 |
-| <a id="claim-k"></a>k | intro-identified | introduction | reasoned: closes on the reader's check of the argument | D92, D32, cites `gilbert-lynch-2002`; `rice-1953` |
-| <a id="claim-l"></a>l | intro-anchor | introduction | reasoned: closes on the reader's check of the argument | D92, D32, D93, D24, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
-| <a id="claim-m"></a>m | intro-retro | introduction | reasoned: closes on the reader's check of the argument | D243, D236, D233, D36, cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `kleene-1952`; `hellerstein-alvaro-2020`; `mazieres-shasha-2002`; `godel-1931` |
-| <a id="claim-n"></a>n | intro-short | introduction | mechanized: closes on the reader's re-run | D44, D257, D85, D84, D83, D76 |
+| <a id="claim-j"></a>j | model-thread | introduction | mechanized: closes on the reader's re-run | D1, D2, D3, D4, D5, D6, D92, D39, D30, cites `gilbert-lynch-2002`; `turing-1936` |
+| <a id="claim-k"></a>k | intro-impossibility | introduction | mechanized: closes on the reader's re-run | D92, D38, D93, D94, D95, D96 |
+| <a id="claim-l"></a>l | intro-identified | introduction | reasoned: closes on the reader's check of the argument | D92, D38, cites `gilbert-lynch-2002`; `rice-1953` |
+| <a id="claim-m"></a>m | intro-anchor | introduction | reasoned: closes on the reader's check of the argument | D92, D38, D93, D30, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
+| <a id="claim-n"></a>n | concl-bits | introduction | reasoned: closes on the reader's check of the argument | D70, D71, D81, D30, D103, D50, D45, cites `kleene-1952` |
 | <a id="claim-o"></a>o | intro-built | introduction | mechanized: closes on the reader's re-run | D53, D44, D52, D169, D168, D181, D182, D183, D184, D200, D207, D237, D324 |
 | <a id="claim-p"></a>p | intro-handoff | introduction | stipulated | — |
 | <a id="claim-q"></a>q | intro-gossip | introduction | reasoned: closes on the reader's check of the argument | D227, D232, D233, D40 |
-| <a id="claim-r"></a>r | intro-contributions | introduction | mechanized: closes on the reader's re-run | D42, D67, D76, D71, D81, D24, D171 |
-| <a id="claim-s"></a>s | intro-artifact | introduction | mechanized: closes on the reader's re-run | D1, D325 |
+| <a id="claim-r"></a>r | intro-contributions | introduction | mechanized: closes on the reader's re-run | D42, D67, D76, D71, D81, D30, D171 |
+| <a id="claim-s"></a>s | intro-artifact | introduction | mechanized: closes on the reader's re-run | D7, D325 |
 | <a id="claim-t"></a>t | q-trusted-base | assumptions | cited | D72, D67, cites `necula-pcc-1997` |
 | <a id="claim-u"></a>u | asm-grants | assumptions | stipulated | — |
-| <a id="claim-v"></a>v | asm-grant-one | assumptions | mechanized: closes on the reader's re-run | D13, D2, D3, D57, D59, D44, D257 |
+| <a id="claim-v"></a>v | asm-grant-one | assumptions | mechanized: closes on the reader's re-run | D19, D8, D9, D57, D59, D44, D257 |
 | <a id="claim-w"></a>w | asm-deployed | assumptions | reasoned: closes on the reader's check of the argument | D46, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016` |
 | <a id="claim-x"></a>x | asm-grant-two | assumptions | reasoned: closes on the reader's check of the argument | — |
-| <a id="claim-y"></a>y | asm-power | assumptions | mechanized: closes on the reader's re-run | D4, D5, D42 |
+| <a id="claim-y"></a>y | asm-power | assumptions | mechanized: closes on the reader's re-run | D10, D11, D42 |
 | <a id="claim-z"></a>z | asm-count | assumptions | mechanized: closes on the reader's re-run | D325, D326 |
 | <a id="claim-aa"></a>aa | asm-adversary | assumptions | stipulated | — |
 | <a id="claim-ab"></a>ab | asm-bounds | assumptions | stipulated | — |
 | <a id="claim-ac"></a>ac | q-question | question | stipulated | — |
-| <a id="claim-ad"></a>ad | q-collapse | question | mechanized: closes on the reader's re-run | D12 |
-| <a id="claim-ae"></a>ae | q-admissible | question | mechanized: closes on the reader's re-run | D13, D2, D15, D16, D4, D5, D18, D19, D20, D21, D3 |
-| <a id="claim-af"></a>af | q-record-certifiable | question | mechanized: closes on the reader's re-run | D22, D23 |
-| <a id="claim-ag"></a>ag | q-standard | question | reasoned: closes on the reader's check of the argument | D25, D26, D8, D27, D49, cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `engelhardt-vandermeyden-moses-1998`; `clark-hunt-malacaria-2007`; `cover-thomas-2006`; `kleene-1952`; `lawvere-1969`; `alpern-schneider-1985`; `manna-pnueli-1990` |
-| <a id="claim-ah"></a>ah | char-legs | question | mechanized: closes on the reader's re-run | D28, D29, D30, D31, D22, D32, D12 |
-| <a id="claim-ai"></a>ai | model-thread | question | mechanized: closes on the reader's re-run | D34, D35, D36, D37, D38, D39, cites `gilbert-lynch-2002`; `turing-1936` |
-| <a id="claim-aj"></a>aj | q-parties | question | mechanized: closes on the reader's re-run | D40 |
-| <a id="claim-ak"></a>ak | char-engage | characterization | stipulated | — |
-| <a id="claim-al"></a>al | char-write-once | characterization | mechanized: closes on the reader's re-run | D41 |
-| <a id="claim-am"></a>am | char-construction | characterization | mechanized: closes on the reader's re-run | D42, D116, D28, D45, D44, D2, cites `genin-kelly-2017` |
-| <a id="claim-an"></a>an | char-shortfall | characterization | reasoned: closes on the reader's check of the argument | D28, D43 |
-| <a id="claim-ao"></a>ao | char-witnessed | characterization | mechanized: closes on the reader's re-run | D46, D3 |
-| <a id="claim-ap"></a>ap | char-main | characterization | mechanized: closes on the reader's re-run | D42, D43, D2, D28, D47, D51, D48, D49 |
-| <a id="claim-aq"></a>aq | rep-open | characterization | reasoned: closes on the reader's check of the argument | D50, D42, D10, D327, D51, cites `abramsky-1991`; `abramsky-jung-1994`; `smyth-1983` |
-| <a id="claim-ar"></a>ar | char-given | characterization | mechanized: closes on the reader's re-run | D53, D2, D44, D52, D54, D324 |
-| <a id="claim-as"></a>as | char-erasure | characterization | reasoned: closes on the reader's check of the argument | D52, D55, D56, D328 |
-| <a id="claim-at"></a>at | char-deployed | characterization | mechanized: closes on the reader's re-run | D57, D62, D59, D60, D61, D246, D247, D248, D329, D249, D330, D46, cites `merkle-1989`; `rfc6962`; `tamassia-2003`; `miller-hicks-katz-shi-2014` |
-| <a id="claim-au"></a>au | char-local-vectors | representation | mechanized: closes on the reader's re-run | D66, D64, D65 |
-| <a id="claim-av"></a>av | char-representation | representation | mechanized: closes on the reader's re-run | D67, D68, D69, D40, D70, D71, D331, D66 |
-| <a id="claim-aw"></a>aw | char-owners | representation | mechanized: closes on the reader's re-run | D72, D92, D32, D93 |
-| <a id="claim-ax"></a>ax | char-uniqueness | representation | mechanized: closes on the reader's re-run | D76, D72, D77, D78, D332, D333, cites `birkhoff-1948`; `ore-1944` |
-| <a id="claim-ay"></a>ay | char-cube | representation | mechanized: closes on the reader's re-run | D24, D79, D80, D63, D36, D39, cites `turing-1936` |
-| <a id="claim-az"></a>az | char-armstrong | representation | mechanized: closes on the reader's re-run | D81, D82, D70, D66, D24, D20, cites `abiteboul-hull-vianu` |
-| <a id="claim-ba"></a>ba | char-size | representation | reasoned: closes on the reader's check of the argument | D83, D116, D12 |
+| <a id="claim-ad"></a>ad | q-collapse | question | mechanized: closes on the reader's re-run | D18 |
+| <a id="claim-ae"></a>ae | q-admissible | question | mechanized: closes on the reader's re-run | D19, D8, D21, D22, D10, D11, D24, D25, D26, D27, D9 |
+| <a id="claim-af"></a>af | q-record-certifiable | question | mechanized: closes on the reader's re-run | D28, D29 |
+| <a id="claim-ag"></a>ag | q-standard | question | reasoned: closes on the reader's check of the argument | D31, D32, D14, D33, D49, cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `engelhardt-vandermeyden-moses-1998`; `clark-hunt-malacaria-2007`; `cover-thomas-2006`; `kleene-1952`; `lawvere-1969`; `alpern-schneider-1985`; `manna-pnueli-1990` |
+| <a id="claim-ah"></a>ah | char-legs | question | mechanized: closes on the reader's re-run | D34, D35, D36, D37, D28, D38, D18 |
+| <a id="claim-ai"></a>ai | q-parties | question | mechanized: closes on the reader's re-run | D40 |
+| <a id="claim-aj"></a>aj | char-engage | characterization | stipulated | — |
+| <a id="claim-ak"></a>ak | char-write-once | characterization | mechanized: closes on the reader's re-run | D41 |
+| <a id="claim-al"></a>al | char-construction | characterization | mechanized: closes on the reader's re-run | D42, D116, D34, D45, D44, D8, cites `genin-kelly-2017` |
+| <a id="claim-am"></a>am | char-shortfall | characterization | reasoned: closes on the reader's check of the argument | D34, D43 |
+| <a id="claim-an"></a>an | char-witnessed | characterization | mechanized: closes on the reader's re-run | D46, D9 |
+| <a id="claim-ao"></a>ao | char-main | characterization | mechanized: closes on the reader's re-run | D42, D43, D8, D34, D47, D51, D48, D49 |
+| <a id="claim-ap"></a>ap | rep-open | characterization | reasoned: closes on the reader's check of the argument | D50, D42, D16, D327, D51, cites `abramsky-1991`; `abramsky-jung-1994`; `smyth-1983` |
+| <a id="claim-aq"></a>aq | char-given | characterization | mechanized: closes on the reader's re-run | D53, D8, D44, D52, D54, D324 |
+| <a id="claim-ar"></a>ar | char-erasure | characterization | reasoned: closes on the reader's check of the argument | D52, D55, D56, D328 |
+| <a id="claim-as"></a>as | char-deployed | characterization | mechanized: closes on the reader's re-run | D57, D62, D59, D60, D61, D246, D247, D248, D329, D249, D330, D46, cites `merkle-1989`; `rfc6962`; `tamassia-2003`; `miller-hicks-katz-shi-2014` |
+| <a id="claim-at"></a>at | char-local-vectors | representation | mechanized: closes on the reader's re-run | D66, D64, D65 |
+| <a id="claim-au"></a>au | char-representation | representation | mechanized: closes on the reader's re-run | D67, D68, D69, D40, D70, D71, D331, D66 |
+| <a id="claim-av"></a>av | char-owners | representation | mechanized: closes on the reader's re-run | D72, D92, D38, D93 |
+| <a id="claim-aw"></a>aw | char-uniqueness | representation | mechanized: closes on the reader's re-run | D76, D72, D77, D78, D332, D333, cites `birkhoff-1948`; `ore-1944` |
+| <a id="claim-ax"></a>ax | char-cube | representation | mechanized: closes on the reader's re-run | D30, D79, D80, D63, D3, D6, cites `turing-1936` |
+| <a id="claim-ay"></a>ay | char-armstrong | representation | mechanized: closes on the reader's re-run | D81, D82, D70, D66, D30, D26, cites `abiteboul-hull-vianu` |
+| <a id="claim-az"></a>az | char-size | representation | reasoned: closes on the reader's check of the argument | D83, D116, D18 |
+| <a id="claim-ba"></a>ba | intro-short | representation | mechanized: closes on the reader's re-run | D44, D257, D85, D84, D83, D76 |
 | <a id="claim-bb"></a>bb | char-scope | representation | mechanized: closes on the reader's re-run | D89, D90, D91 |
 | <a id="claim-bc"></a>bc | char-related | representation | cited | cites `kusters-2010`; `cortier-et-al-2016`; `blaze-feigenbaum-lacy-1996`; `ablp-1993`; `dowling-gunther-herath-stebila-2016`; `melara-et-al-2015`; `tomescu-et-al-2019`; `syta-et-al-2016` |
 | <a id="claim-bd"></a>bd | char-derived | representation | reasoned: closes on the reader's check of the argument | D67, D72, D40 |
 | <a id="claim-be"></a>be | char-prior | representation | reasoned: closes on the reader's check of the argument | cites `gollmann-2006`; `suzuki-abe-2026` |
-| <a id="claim-bf"></a>bf | rep-engage | repair | mechanized: closes on the reader's re-run | D92, D32, D93, D29, D31, D30, D94, D95, D96, cites `gilbert-lynch-2002` |
+| <a id="claim-bf"></a>bf | rep-engage | repair | mechanized: closes on the reader's re-run | D92, D38, D93, D35, D37, D36, D94, D95, D96, cites `gilbert-lynch-2002` |
 | <a id="claim-bg"></a>bg | rep-asof | repair | mechanized: closes on the reader's re-run | D97, D98, D99 |
-| <a id="claim-bh"></a>bh | rep-one-form | repair | reasoned: closes on the reader's check of the argument | D72, D92, D32, D93, D74 |
+| <a id="claim-bh"></a>bh | rep-one-form | repair | reasoned: closes on the reader's check of the argument | D72, D92, D38, D93, D74 |
 | <a id="claim-bi"></a>bi | rep-repair | repair | mechanized: closes on the reader's re-run | D67, D83, D100, D101, D102 |
 | <a id="claim-bj"></a>bj | rep-delta2 | repair | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-bk"></a>bk | rep-exits | repair | cited | D94, cites `gilbert-lynch-2002`; `hellerstein-alvaro-2020` |
 | <a id="claim-bl"></a>bl | rep-rice | repair | cited | D103, cites `kleene-1952`; `rice-1953`; `johnson-1977` |
 | <a id="claim-bm"></a>bm | rep-eon | repair | cited | D97, D99, D98, D96, cites `li-feigenbaum-2001`; `rivest-1998` |
-| <a id="claim-bn"></a>bn | rep-calm | repair | reasoned: closes on the reader's check of the argument | D104, D30, cites `ameloot-neven-vandenbussche-2013`; `hellerstein-alvaro-2020` |
+| <a id="claim-bn"></a>bn | rep-calm | repair | reasoned: closes on the reader's check of the argument | D104, D36, cites `ameloot-neven-vandenbussche-2013`; `hellerstein-alvaro-2020` |
 | <a id="claim-bo"></a>bo | rep-asymmetry | repair | mechanized: closes on the reader's re-run | D105, D106, D107, D108, D109, D110, D111, D112 |
 | <a id="claim-bp"></a>bp | q-least-owed | repair | mechanized: closes on the reader's re-run | D113, D114, D334, D40 |
 | <a id="claim-bq"></a>bq | rep-close | repair | stipulated | — |
 | <a id="claim-br"></a>br | log-engage | log | stipulated | — |
-| <a id="claim-bs"></a>bs | log-normal-form | log | mechanized: closes on the reader's re-run | D115, D23, D116, D117 |
+| <a id="claim-bs"></a>bs | log-normal-form | log | mechanized: closes on the reader's re-run | D115, D29, D116, D117 |
 | <a id="claim-bt"></a>bt | log-erasure | log | mechanized: closes on the reader's re-run | D118, D52, D335 |
 | <a id="claim-bu"></a>bu | log-key-expiry | log | reasoned: closes on the reader's check of the argument | D122, D336, D337, D123, D72, D57, D99 |
 | <a id="claim-bv"></a>bv | log-recombining | log | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
@@ -96,12 +96,12 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-bx"></a>bx | log-eusynoptic-def | log | reasoned: closes on the reader's check of the argument | D136, D137, D139, D338 |
 | <a id="claim-by"></a>by | log-eusynoptic | log | reasoned: closes on the reader's check of the argument | D140, D141, D142, D143, D144, D145, D146, cites `rfc9162`; `todd-2012`; `transparency-dev-compact-ranges`; `tamassia-triandopoulos-2005` |
 | <a id="claim-bz"></a>bz | log-key-price | log | reasoned: closes on the reader's check of the argument | D151, D340, D149, D150, D152, D153, D147, D148 |
-| <a id="claim-ca"></a>ca | calc-atoms | calculus | mechanized: closes on the reader's re-run | D158, D159, D161, D160, D341, D342, D343, D92, D32, D93 |
+| <a id="claim-ca"></a>ca | calc-atoms | calculus | mechanized: closes on the reader's re-run | D158, D159, D161, D160, D341, D342, D343, D92, D38, D93 |
 | <a id="claim-cb"></a>cb | calc-sound | calculus | mechanized: closes on the reader's re-run | D163, D154, D164, D165, D112, D166, D115, D116 |
 | <a id="claim-cc"></a>cc | calc-best | calculus | mechanized: closes on the reader's re-run | D167, D168, D169, D170, D171, D172, D173, D174, D175, D176, cites `cousot-cousot-1979` |
 | <a id="claim-cd"></a>cd | calc-class | calculus | cited | cites `orbaek-1995`; `orbaek-palsberg-1997` |
 | <a id="claim-ce"></a>ce | calc-exact-choice | calculus | reasoned: closes on the reader's check of the argument | D177 |
-| <a id="claim-cf"></a>cf | calc-class-equation | calculus | mechanized: closes on the reader's re-run | D180, D37 |
+| <a id="claim-cf"></a>cf | calc-class-equation | calculus | mechanized: closes on the reader's re-run | D180, D4 |
 | <a id="claim-cg"></a>cg | calc-exact | calculus | mechanized: closes on the reader's re-run | D89, D344, D154, D169, cites `giacobazzi-ranzato-scozzari-2000` |
 | <a id="claim-ch"></a>ch | calc-images | calculus | mechanized: closes on the reader's re-run | D181, D182, D183, D184 |
 | <a id="claim-ci"></a>ci | calc-binds | calculus | mechanized: closes on the reader's re-run | D185, D186 |
@@ -113,11 +113,11 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-co"></a>co | ev-standing | evidence | mechanized: closes on the reader's re-run | D207, D48, D208, D209, D349 |
 | <a id="claim-cp"></a>cp | ev-admission | evidence | mechanized: closes on the reader's re-run | D218, D210, D211, D212, D213, D214, D215, D216, D217, D219, cites `antoniou-2001`; `modgil-prakken-2014` |
 | <a id="claim-cq"></a>cq | ev-flattening | evidence | mechanized: closes on the reader's re-run | D220, D221 |
-| <a id="claim-cr"></a>cr | ev-closure | evidence | mechanized: closes on the reader's re-run | D222, D350, D166, D220, D221, D116, D3, D223, D224, D207, D219, D225, D226, D351 |
+| <a id="claim-cr"></a>cr | ev-closure | evidence | mechanized: closes on the reader's re-run | D222, D350, D166, D220, D221, D116, D9, D223, D224, D207, D219, D225, D226, D351 |
 | <a id="claim-cs"></a>cs | prac-engage | laws | stipulated | — |
-| <a id="claim-ct"></a>ct | prac-table | laws | reasoned: closes on the reader's check of the argument | D227, D233, D23, D69, D28, D52, cites `rfc6962`; `rfc9162`; `gilbert-lynch-2002`; `ban-1989`; `nakamoto-2008`; `in-toto`; `slsa`; `fre-902`; `dolstra-2004` |
-| <a id="claim-cu"></a>cu | prac-placed | laws | reasoned: closes on the reader's check of the argument | D69, D22, D113, D52, D28, cites `dolstra-2004`; `rice-1953` |
-| <a id="claim-cv"></a>cv | laws-equivocation | laws | reasoned: closes on the reader's check of the argument | D235, D236, D93, D92, D227, D228, D229, D230, D234, D231, D232, D233, D30, D3, D48, D352, D324, cites `mazieres-shasha-2002`; `sundr-2004` |
+| <a id="claim-ct"></a>ct | prac-table | laws | reasoned: closes on the reader's check of the argument | D227, D233, D29, D69, D34, D52, cites `rfc6962`; `rfc9162`; `gilbert-lynch-2002`; `ban-1989`; `nakamoto-2008`; `in-toto`; `slsa`; `fre-902`; `dolstra-2004` |
+| <a id="claim-cu"></a>cu | prac-placed | laws | reasoned: closes on the reader's check of the argument | D69, D28, D113, D52, D34, cites `dolstra-2004`; `rice-1953` |
+| <a id="claim-cv"></a>cv | laws-equivocation | laws | reasoned: closes on the reader's check of the argument | D235, D236, D93, D92, D227, D228, D229, D230, D234, D231, D232, D233, D36, D9, D48, D352, D324, cites `mazieres-shasha-2002`; `sundr-2004` |
 | <a id="claim-cw"></a>cw | laws-five | laws | mechanized: closes on the reader's re-run | D237, D274, D275, D276, D82, D324, D353 |
 | <a id="claim-cx"></a>cx | prac-self | practice | mechanized: closes on the reader's re-run | D238, D239, D354, D240, D241, D355 |
 | <a id="claim-cy"></a>cy | prac-verdict | practice | mechanized: closes on the reader's re-run | D242, D356, D357 |
@@ -127,47 +127,46 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-dc"></a>dc | concl-instruction | conclusion | mechanized: closes on the reader's re-run | D42, D67, D72, D40 |
 | <a id="claim-dd"></a>dd | concl-thesis | conclusion | reasoned: closes on the reader's check of the argument | D76, D83, D84, D50, D51, cites `turing-1936`; `kleene-1952` |
 | <a id="claim-de"></a>de | concl-open | conclusion | stipulated | — |
-| <a id="claim-df"></a>df | concl-bits | conclusion | reasoned: closes on the reader's check of the argument | D70, D71, D81, D24, D103, D50, D45, cites `kleene-1952` |
-| <a id="claim-dg"></a>dg | ack-ai | acknowledgment | stipulated | — |
-| <a id="claim-dh"></a>dh | a-grant-one | appendix A | mechanized: closes on the reader's re-run | D13, D2, D3, D46, D244 |
-| <a id="claim-di"></a>di | a-binding | appendix A | mechanized: closes on the reader's re-run | D60, D59, D57, D245, D246, D250, D247, D248, D249, D251, D252, D253, D254, D255, D256, D257, D359, D360 |
-| <a id="claim-dj"></a>dj | asm-transfer | appendix A | reasoned: closes on the reader's check of the argument | D244, D245, D250, D12, D29, D30, D31, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016`; `rogaway-2006`; `stevens-et-al-2017` |
-| <a id="claim-dk"></a>dk | a-grant-two | appendix A | reasoned: closes on the reader's check of the argument | D11 |
-| <a id="claim-dl"></a>dl | asm-count-kinds | appendix A | mechanized: closes on the reader's re-run | D325, D326 |
-| <a id="claim-dm"></a>dm | asm-openers | appendix A | reasoned: closes on the reader's check of the argument | D361, D362, D363 |
-| <a id="claim-dn"></a>dn | asm-structural | appendix A | mechanized: closes on the reader's re-run | D364, D365, D258, D259, D260, D261, D262 |
-| <a id="claim-do"></a>do | char-error | appendix A | reasoned: closes on the reader's check of the argument | — |
-| <a id="claim-dp"></a>dp | asm-polynomial | appendix A | reasoned: closes on the reader's check of the argument | D29, D30, D116 |
-| <a id="claim-dq"></a>dq | char-three | appendix A | reasoned: closes on the reader's check of the argument | D366, D367, cites `kleene-1952`; `cook-reckhow-1979` |
-| <a id="claim-dr"></a>dr | a-table | appendix A | reasoned: closes on the reader's check of the argument | D12, D22, D251, D359, D83, D57, D90, D41, D366 |
-| <a id="claim-ds"></a>ds | a-levers | appendix A | mechanized: closes on the reader's re-run | D90, D12, D6 |
-| <a id="claim-dt"></a>dt | a-monitors | appendix A | cited | cites `alpern-schneider-1985`; `manna-pnueli-1990`; `schneider-2000`; `basin-juge-klaedtke-zalinescu-2013`; `bauer-leucker-schallhart-2011` |
-| <a id="claim-du"></a>du | a-moved3 | appendix A | mechanized: closes on the reader's re-run | D264, D23, cites `moses-1988`; `halpern-moses-vardi-1994` |
-| <a id="claim-dv"></a>dv | char-rank | appendix A | mechanized: closes on the reader's re-run | D267, D265, D266, D268, D24, cites `arora-barak-2009`; `bun-2019` |
-| <a id="claim-dw"></a>dw | rep-pins | appendix A | mechanized: closes on the reader's re-run | D269, D270 |
-| <a id="claim-dx"></a>dx | calc-formers | appendix B | mechanized: closes on the reader's re-run | D272, D156, D185, D186, D164, D98, D271, D368, cites `abramsky-1991`; `vickers-2014`; `artemov-fitting-sep`; `basin-klaedtke-marinovic-zalinescu-2015`; `tangwongsan-2015` |
-| <a id="claim-dy"></a>dy | laws-ranks | appendix B | mechanized: closes on the reader's re-run | D237, D284, D324, D325, D353 |
-| <a id="claim-dz"></a>dz | laws-erasure | appendix B | cited | D52, D369, D40, cites `shapiro-crdt-2011` |
-| <a id="claim-ea"></a>ea | laws-refutation | appendix B | mechanized: closes on the reader's re-run | D273, D99, D370, cites `popper-1959` |
-| <a id="claim-eb"></a>eb | laws-least-owed | appendix B | mechanized: closes on the reader's re-run | D113, D40, cites `fisher-1922`; `neyman-1935` |
-| <a id="claim-ec"></a>ec | laws-conservation | appendix B | mechanized: closes on the reader's re-run | D274, D275, D276 |
-| <a id="claim-ed"></a>ed | laws-image | appendix B | mechanized: closes on the reader's re-run | D279, D277, D278, D371, D372, D280, cites `lawvere-1969` |
-| <a id="claim-ee"></a>ee | laws-cover | appendix B | mechanized: closes on the reader's re-run | D281, D82, D28, D282, D283, D181, D182, D183, D184, D274, D275, D276 |
-| <a id="claim-ef"></a>ef | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D284, D285, D324, D325, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
-| <a id="claim-eg"></a>eg | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D39, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
-| <a id="claim-eh"></a>eh | log-width-credit | appendix C | cited | D286, cites `buhrman-dewolf-2002` |
-| <a id="claim-ei"></a>ei | log-width | appendix C | mechanized: closes on the reader's re-run | D289, D286, D287, D288, D291, D290, D296 |
-| <a id="claim-ej"></a>ej | log-summaries | appendix C | mechanized: closes on the reader's re-run | D292, D373, D139, D293, D294, D141, D295, cites `gray-data-cube-1997` |
-| <a id="claim-ek"></a>ek | log-members | appendix C | reasoned: closes on the reader's check of the argument | D294, D141 |
-| <a id="claim-el"></a>el | log-separation | appendix C | cited | D296, cites `arora-barak-2009` |
-| <a id="claim-em"></a>em | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
-| <a id="claim-en"></a>en | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D297, D298, D299 |
-| <a id="claim-eo"></a>eo | log-generators | appendix C | mechanized: closes on the reader's re-run | D300, D301, D120 |
-| <a id="claim-ep"></a>ep | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D302, D303, D304, D305, D226, D374, cites `caminada-amgoud-2007` |
-| <a id="claim-eq"></a>eq | ev-details | appendix D | mechanized: closes on the reader's re-run | D306, D307 |
-| <a id="claim-er"></a>er | ev-neither | appendix D | mechanized: closes on the reader's re-run | D309, D308, D273 |
-| <a id="claim-es"></a>es | ev-faults | appendix D | mechanized: closes on the reader's re-run | D310, D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322 |
-| <a id="claim-et"></a>et | prac-trace | appendix D | mechanized: closes on the reader's re-run | D240, D241, D375, D376, D323, D377 |
+| <a id="claim-df"></a>df | ack-ai | acknowledgment | stipulated | — |
+| <a id="claim-dg"></a>dg | a-grant-one | appendix A | mechanized: closes on the reader's re-run | D19, D8, D9, D46, D244 |
+| <a id="claim-dh"></a>dh | a-binding | appendix A | mechanized: closes on the reader's re-run | D60, D59, D57, D245, D246, D250, D247, D248, D249, D251, D252, D253, D254, D255, D256, D257, D359, D360 |
+| <a id="claim-di"></a>di | asm-transfer | appendix A | reasoned: closes on the reader's check of the argument | D244, D245, D250, D18, D35, D36, D37, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016`; `rogaway-2006`; `stevens-et-al-2017` |
+| <a id="claim-dj"></a>dj | a-grant-two | appendix A | reasoned: closes on the reader's check of the argument | D17 |
+| <a id="claim-dk"></a>dk | asm-count-kinds | appendix A | mechanized: closes on the reader's re-run | D325, D326 |
+| <a id="claim-dl"></a>dl | asm-openers | appendix A | reasoned: closes on the reader's check of the argument | D361, D362, D363 |
+| <a id="claim-dm"></a>dm | asm-structural | appendix A | mechanized: closes on the reader's re-run | D364, D365, D258, D259, D260, D261, D262 |
+| <a id="claim-dn"></a>dn | char-error | appendix A | reasoned: closes on the reader's check of the argument | — |
+| <a id="claim-do"></a>do | asm-polynomial | appendix A | reasoned: closes on the reader's check of the argument | D35, D36, D116 |
+| <a id="claim-dp"></a>dp | char-three | appendix A | reasoned: closes on the reader's check of the argument | D366, D367, cites `kleene-1952`; `cook-reckhow-1979` |
+| <a id="claim-dq"></a>dq | a-table | appendix A | reasoned: closes on the reader's check of the argument | D18, D28, D251, D359, D83, D57, D90, D41, D366 |
+| <a id="claim-dr"></a>dr | a-levers | appendix A | mechanized: closes on the reader's re-run | D90, D18, D12 |
+| <a id="claim-ds"></a>ds | a-monitors | appendix A | cited | cites `alpern-schneider-1985`; `manna-pnueli-1990`; `schneider-2000`; `basin-juge-klaedtke-zalinescu-2013`; `bauer-leucker-schallhart-2011` |
+| <a id="claim-dt"></a>dt | a-moved3 | appendix A | mechanized: closes on the reader's re-run | D264, D29, cites `moses-1988`; `halpern-moses-vardi-1994` |
+| <a id="claim-du"></a>du | char-rank | appendix A | mechanized: closes on the reader's re-run | D267, D265, D266, D268, D30, cites `arora-barak-2009`; `bun-2019` |
+| <a id="claim-dv"></a>dv | rep-pins | appendix A | mechanized: closes on the reader's re-run | D269, D270 |
+| <a id="claim-dw"></a>dw | calc-formers | appendix B | mechanized: closes on the reader's re-run | D272, D156, D185, D186, D164, D98, D271, D368, cites `abramsky-1991`; `vickers-2014`; `artemov-fitting-sep`; `basin-klaedtke-marinovic-zalinescu-2015`; `tangwongsan-2015` |
+| <a id="claim-dx"></a>dx | laws-ranks | appendix B | mechanized: closes on the reader's re-run | D237, D284, D324, D325, D353 |
+| <a id="claim-dy"></a>dy | laws-erasure | appendix B | cited | D52, D369, D40, cites `shapiro-crdt-2011` |
+| <a id="claim-dz"></a>dz | laws-refutation | appendix B | mechanized: closes on the reader's re-run | D273, D99, D370, cites `popper-1959` |
+| <a id="claim-ea"></a>ea | laws-least-owed | appendix B | mechanized: closes on the reader's re-run | D113, D40, cites `fisher-1922`; `neyman-1935` |
+| <a id="claim-eb"></a>eb | laws-conservation | appendix B | mechanized: closes on the reader's re-run | D274, D275, D276 |
+| <a id="claim-ec"></a>ec | laws-image | appendix B | mechanized: closes on the reader's re-run | D279, D277, D278, D371, D372, D280, cites `lawvere-1969` |
+| <a id="claim-ed"></a>ed | laws-cover | appendix B | mechanized: closes on the reader's re-run | D281, D82, D34, D282, D283, D181, D182, D183, D184, D274, D275, D276 |
+| <a id="claim-ee"></a>ee | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D284, D285, D324, D325, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
+| <a id="claim-ef"></a>ef | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D6, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
+| <a id="claim-eg"></a>eg | log-width-credit | appendix C | cited | D286, cites `buhrman-dewolf-2002` |
+| <a id="claim-eh"></a>eh | log-width | appendix C | mechanized: closes on the reader's re-run | D289, D286, D287, D288, D291, D290, D296 |
+| <a id="claim-ei"></a>ei | log-summaries | appendix C | mechanized: closes on the reader's re-run | D292, D373, D139, D293, D294, D141, D295, cites `gray-data-cube-1997` |
+| <a id="claim-ej"></a>ej | log-members | appendix C | reasoned: closes on the reader's check of the argument | D294, D141 |
+| <a id="claim-ek"></a>ek | log-separation | appendix C | cited | D296, cites `arora-barak-2009` |
+| <a id="claim-el"></a>el | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-em"></a>em | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D297, D298, D299 |
+| <a id="claim-en"></a>en | log-generators | appendix C | mechanized: closes on the reader's re-run | D300, D301, D120 |
+| <a id="claim-eo"></a>eo | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D302, D303, D304, D305, D226, D374, cites `caminada-amgoud-2007` |
+| <a id="claim-ep"></a>ep | ev-details | appendix D | mechanized: closes on the reader's re-run | D306, D307 |
+| <a id="claim-eq"></a>eq | ev-neither | appendix D | mechanized: closes on the reader's re-run | D309, D308, D273 |
+| <a id="claim-er"></a>er | ev-faults | appendix D | mechanized: closes on the reader's re-run | D310, D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322 |
+| <a id="claim-es"></a>es | prac-trace | appendix D | mechanized: closes on the reader's re-run | D240, D241, D375, D376, D323, D377 |
 
 ## Declarations
 
@@ -175,45 +174,45 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 
 | Tag | Statement | Name | File |
 |:----|:----------|:-----|:-----|
-| <a id="D1"></a>D1 | The three axioms this development declares itself free of adding to. | `Checks.AxiomScan.allowed` | [`Checks/AxiomScan.lean:81`](../../Checks/AxiomScan.lean#L81) |
-| <a id="D2"></a>D2 | **At the frozen record, cohesion is binding.** A commitment function is cohesive along the discrete growth exactly when it is injective: the closure of the discrete growth is equality (`discrete_star_iff`), so records it identifies are joined by that closure exactly when they are equal. | `Factoring.cohesive_discrete_iff_binding` | [`Core/Given/Cohesion.lean:184`](../../Core/Given/Cohesion.lean#L184) |
-| <a id="D3"></a>D3 | **At the log the grant is binding, and an exact extension check exists exactly then.** A commitment function is cohesive along the log's growth exactly when it is injective: records it identifies are joined by the closure of the prefix order, which is the prefix order itself, both ways, and the prefix order is antisymmetric (`ext_antisymm`). | `Factoring.prefix_cohesive_iff_binding` | [`Core/Given/AtTheLog.lean:60`](../../Core/Given/AtTheLog.lean#L60) |
-| <a id="D4"></a>D4 | The premises of a setting's line, and no others: the commitment function is cohesive along the line's reach, which along equality is binding (`cohesive_discrete_iff_binding`); at the stratum, the stratum is closed, computes the commitment function and decides equality of its values; and at the stratum with the context recorded, it decides equality of contexts. | `Factoring.Setting.Premises` | [`Core/Foundation/Representation.lean:543`](../../Core/Foundation/Representation.lean#L543) |
-| <a id="D5"></a>D5 | **Admissibility is the grant and the verifier running.** | `Factoring.premises_iff` | [`Core/Foundation/Representation.lean:635`](../../Core/Foundation/Representation.lean#L635) |
-| <a id="D6"></a>D6 | Records of type `R` with a reflexive growth relation: `grow w w'` says `w'` is a later state of `w`. | `Factoring.Growth` | [`Core/Foundation/Model.lean:159`](../../Core/Foundation/Model.lean#L159) |
-| <a id="D7"></a>D7 | A stratum: encodings, a class `Dec` of verifier predicates, and a class `Fn` of admissible maps. | `Factoring.Stratum` | [`Core/Foundation/Model.lean:96`](../../Core/Foundation/Model.lean#L96) |
-| <a id="D8"></a>D8 | The closure the characterization's certifiability leg and its converse use: verifier predicates are closed under reindexing along admissible maps and under `∧`; admissible maps are closed under composition and contain the projections and pairing. | `Factoring.Stratum.Closed` | [`Core/Foundation/Model.lean:112`](../../Core/Foundation/Model.lean#L112) |
-| <a id="D9"></a>D9 | Statement: `oracle_closed : oracle.Closed` | `Factoring.oracle_closed` | [`Core/Foundation/Model.lean:145`](../../Core/Foundation/Model.lean#L145) |
-| <a id="D10"></a>D10 | The computable stratum is closed: `ComputablePred.comp`/`and` above for the verifiers, Mathlib's `Computable.comp`/`fst`/`snd`/`pair` for the maps. | `Effective.computable_closed` | [`Effective/Computable.lean:134`](../../Effective/Computable.lean#L134) |
-| <a id="D11"></a>D11 | `φ` is verifiable at `S` over the commitment function `C`, along `reach`: some scheme for `φ` in `S` is sound along `reach`. | `Factoring.Verifiable` | [`Core/Foundation/Model.lean:320`](../../Core/Foundation/Model.lean#L320) |
-| <a id="D12"></a>D12 | **The collapse.** A verifiable claim is, at every record, its verifier's acceptance at that record's commitment, and it is carried along every reach from a record where it holds. | `Factoring.Verifiable.collapse` | [`Core/Foundation/Characterization.lean:139`](../../Core/Foundation/Characterization.lean#L139) |
-| <a id="D13"></a>D13 | **Cohesion**: records the commitment function identifies are joined by the closure of growth, the first reaching the second. | `Factoring.Cohesive` | [`Core/Foundation/Characterization.lean:275`](../../Core/Foundation/Characterization.lean#L275) |
-| <a id="D14"></a>D14 | A claim read over the record with the context recorded; its own context is `Unit`. | `Factoring.recorded` | [`Core/Foundation/Representation.lean:170`](../../Core/Foundation/Representation.lean#L170) |
-| <a id="D15"></a>D15 | **Recording keeps cohesion.** If the closure of `G` joins records `κ` identifies, the closure of the recorded growth joins pairs the recorded function `κ × id` identifies: equal values carry equal contexts, and the records' chain of growth steps, with that context held fixed, is a chain of recorded growth steps. | `Factoring.Cohesive.withCtx` | [`Core/Foundation/Representation.lean:199`](../../Core/Foundation/Representation.lean#L199) |
-| <a id="D16"></a>D16 | **Recording reflects cohesion, over a context with a value.** The recorded function `κ × id` is cohesive along the recorded growth exactly when `κ` is cohesive along `G`: forward is `Cohesive.withCtx`; back, read two records `κ` identifies at one context value, and the recorded chain's first coordinates are a chain of growth. | `Factoring.cohesive_withCtx_iff` | [`Core/Foundation/Representation.lean:219`](../../Core/Foundation/Representation.lean#L219) |
-| <a id="D17"></a>D17 | **⊩, composed.** Each coordinate is one independent operation on the verification problem, applied in the order the setting's three booleans choose: record the context, take the oracle, freeze the record. | `Factoring.verdictC` | [`Core/Foundation/Representation.lean:515`](../../Core/Foundation/Representation.lean#L515) |
-| <a id="D18"></a>D18 | The grant: the commitment function is cohesive along the setting's reach. | `Factoring.Setting.Grant` | [`Core/Foundation/Representation.lean:621`](../../Core/Foundation/Representation.lean#L621) |
-| <a id="D19"></a>D19 | At the stratum, the verifier runs: closed, computes the commitment function, decides equality of its values, and with the context recorded decides equality of contexts. | `Factoring.Setting.Runs` | [`Core/Foundation/Representation.lean:627`](../../Core/Foundation/Representation.lean#L627) |
-| <a id="D20"></a>D20 | **Full admissibility meets every setting's premises.** The five hypotheses (the stratum closed; the stratum computing the commitment function; equality of its values and of contexts decided; the commitment function cohesive along equality, which is binding) are the union of what the eight lines ask, cohesion along equality giving cohesion along every reach (`Cohesive.mono`), so with all of them in hand `Setting.Premises` holds at every setting at once. | `Factoring.Setting.premises_of_full` | [`Core/Foundation/Representation.lean:944`](../../Core/Foundation/Representation.lean#L944) |
-| <a id="D21"></a>D21 | **A binding function is cohesive along every growth**: records it identifies are equal, and the closure of growth joins a record to itself. | `Factoring.cohesive_of_binding` | [`Core/Given/Cohesion.lean:46`](../../Core/Given/Cohesion.lean#L46) |
-| <a id="D22"></a>D22 | **A claim certifiable from the record is determined.** A checker reads only the record, so a claim it decides is determined: no claim is certifiable and undetermined. | `Factoring.Certifiable.determined` | [`Core/Foundation/Characterization.lean:128`](../../Core/Foundation/Characterization.lean#L128) |
-| <a id="D23"></a>D23 | **Certifiability is determination and certifiability given the context**, at every closed stratum. | `Factoring.certifiable_iff_det_given_at` | [`Core/Foundation/Characterization.lean:664`](../../Core/Foundation/Characterization.lean#L664) |
-| <a id="D24"></a>D24 | **All eight profiles are realized**, at the computable stratum, over any alphabet that can name programs and the contexts `Bool`: the three conditions vary independently, so the cube is free. | `Effective.Profiles.cube_realized` | [`Effective/Profiles.lean:340`](../../Effective/Profiles.lean#L340) |
-| <a id="D25"></a>D25 | `φ` is determined: its truth at a record does not depend on the context. | `Factoring.Determined` | [`Core/Foundation/Model.lean:185`](../../Core/Foundation/Model.lean#L185) |
-| <a id="D26"></a>D26 | `φ` is certifiable given the context at `S`: a checker in `S` reading the record and the context together decides `φ`. | `Factoring.CertifiableGiven` | [`Core/Foundation/Model.lean:246`](../../Core/Foundation/Model.lean#L246) |
-| <a id="D27"></a>D27 | `φ` is monotone over `G`: true at a record in a context, it stays true at every record grown from it, in the same context. | `Factoring.Monotone` | [`Core/Foundation/Model.lean:205`](../../Core/Foundation/Model.lean#L205) |
-| <a id="D28"></a>D28 | **Along any reach, verification is the pullback of a certifiable claim, kept monotone.** Over any commitment function `C` and any growth `G`, a claim verifies along `G` exactly when it is the pullback along `C` of a claim over bare commitments that is certifiable from the commitment alone, and is monotone along `G`. | `Factoring.verifiable_iff_pullback` | [`Core/Foundation/Characterization.lean:361`](../../Core/Foundation/Characterization.lean#L361) |
-| <a id="D29"></a>D29 | A verifiable claim is determined, at every stratum and with no closure, whenever `reach` is reflexive: it is its verifier's acceptance at the record's commitment, which no context enters (`Verifiable.collapse`). | `Factoring.Verifiable.determined` | [`Core/Foundation/Characterization.lean:150`](../../Core/Foundation/Characterization.lean#L150) |
-| <a id="D30"></a>D30 | A claim verifiable along the growth is monotone, at every stratum and with no closure: the collapse carries it along the growth. | `Factoring.Verifiable.monotone` | [`Core/Foundation/Characterization.lean:158`](../../Core/Foundation/Characterization.lean#L158) |
-| <a id="D31"></a>D31 | A verifiable claim is certifiable at a closed stratum whose maps admit the commitment function: the checker is the verifier read at the record's commitment, `Chk w t := V (C w) t`, which decides the claim by the collapse. | `Factoring.Verifiable.certifiable` | [`Core/Foundation/Characterization.lean:167`](../../Core/Foundation/Characterization.lean#L167) |
-| <a id="D32"></a>D32 | **The stratum face (the reading behind Rice's theorem).** At a closed stratum, a claim not certifiable has no verifier with the context hidden, and a claim not certifiable given the context has none with the context recorded: at any commitment function the stratum computes and any reflexive reach, the growth or equality. | `Factoring.stratum_face` | [`Core/Foundation/Representation.lean:1379`](../../Core/Foundation/Representation.lean#L1379) |
-| <a id="D33"></a>D33 | Statement: `monotone_recorded_iff {G : Growth R} {φ : R → X → Prop} : Monotone (withCtx G) (recorded φ) ↔ Monotone G φ` | `Factoring.monotone_recorded_iff` | [`Core/Foundation/Representation.lean:184`](../../Core/Foundation/Representation.lean#L184) |
-| <a id="D34"></a>D34 | With two contexts, some context claim is not determined: it owes a witness. | `Factoring.contextClaim_not_determined` | [`Core/Foundation/AtTheLog.lean:93`](../../Core/Foundation/AtTheLog.lean#L93) |
-| <a id="D35"></a>D35 | Statement: `stuckClaim_determined (Context : Type) : Factoring.Determined (stuckClaim (Entry` | `Effective.NonCertifiable.stuckClaim_determined` | [`Effective/NonCertifiable.lean:248`](../../Effective/NonCertifiable.lean#L248) |
-| <a id="D36"></a>D36 | **The non-certifiability, proved.** Restricting the claim, at any context, along `c ↦ [codeEntry c]` gives exactly `¬(eval c 0).Dom`, which is not r.e. | `Effective.NonCertifiable.stuckClaim_not_certifiable` | [`Effective/NonCertifiable.lean:263`](../../Effective/NonCertifiable.lean#L263) |
-| <a id="D37"></a>D37 | **Certifiable from the record is determination together with certifiability given the context, at the computable stratum**: the foundation's `Factoring.certifiable_iff_det_given_at` at `computable_closed`. | `Effective.Profiles.cert_iff_det_given` | [`Effective/Profiles.lean:131`](../../Effective/Profiles.lean#L131) |
-| <a id="D38"></a>D38 | Statement: `isTip_determined (w₀ : Record Entry) : Determined (isTip (Context` | `Factoring.isTip_determined` | [`Core/Foundation/AtTheLog.lean:120`](../../Core/Foundation/AtTheLog.lean#L120) |
-| <a id="D39"></a>D39 | Currency is not monotone: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at `w₀ ++ [e]`. | `Factoring.isTip_not_monotone` | [`Core/Foundation/AtTheLog.lean:125`](../../Core/Foundation/AtTheLog.lean#L125) |
+| <a id="D1"></a>D1 | With two contexts, some context claim is not determined: it owes a witness. | `Factoring.contextClaim_not_determined` | [`Core/Foundation/AtTheLog.lean:93`](../../Core/Foundation/AtTheLog.lean#L93) |
+| <a id="D2"></a>D2 | Statement: `stuckClaim_determined (Context : Type) : Factoring.Determined (stuckClaim (Entry` | `Effective.NonCertifiable.stuckClaim_determined` | [`Effective/NonCertifiable.lean:248`](../../Effective/NonCertifiable.lean#L248) |
+| <a id="D3"></a>D3 | **The non-certifiability, proved.** Restricting the claim, at any context, along `c ↦ [codeEntry c]` gives exactly `¬(eval c 0).Dom`, which is not r.e. | `Effective.NonCertifiable.stuckClaim_not_certifiable` | [`Effective/NonCertifiable.lean:263`](../../Effective/NonCertifiable.lean#L263) |
+| <a id="D4"></a>D4 | **Certifiable from the record is determination together with certifiability given the context, at the computable stratum**: the foundation's `Factoring.certifiable_iff_det_given_at` at `computable_closed`. | `Effective.Profiles.cert_iff_det_given` | [`Effective/Profiles.lean:131`](../../Effective/Profiles.lean#L131) |
+| <a id="D5"></a>D5 | Statement: `isTip_determined (w₀ : Record Entry) : Determined (isTip (Context` | `Factoring.isTip_determined` | [`Core/Foundation/AtTheLog.lean:120`](../../Core/Foundation/AtTheLog.lean#L120) |
+| <a id="D6"></a>D6 | Currency is not monotone: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at `w₀ ++ [e]`. | `Factoring.isTip_not_monotone` | [`Core/Foundation/AtTheLog.lean:125`](../../Core/Foundation/AtTheLog.lean#L125) |
+| <a id="D7"></a>D7 | The three axioms this development declares itself free of adding to. | `Checks.AxiomScan.allowed` | [`Checks/AxiomScan.lean:81`](../../Checks/AxiomScan.lean#L81) |
+| <a id="D8"></a>D8 | **At the frozen record, cohesion is binding.** A commitment function is cohesive along the discrete growth exactly when it is injective: the closure of the discrete growth is equality (`discrete_star_iff`), so records it identifies are joined by that closure exactly when they are equal. | `Factoring.cohesive_discrete_iff_binding` | [`Core/Given/Cohesion.lean:184`](../../Core/Given/Cohesion.lean#L184) |
+| <a id="D9"></a>D9 | **At the log the grant is binding, and an exact extension check exists exactly then.** A commitment function is cohesive along the log's growth exactly when it is injective: records it identifies are joined by the closure of the prefix order, which is the prefix order itself, both ways, and the prefix order is antisymmetric (`ext_antisymm`). | `Factoring.prefix_cohesive_iff_binding` | [`Core/Given/AtTheLog.lean:60`](../../Core/Given/AtTheLog.lean#L60) |
+| <a id="D10"></a>D10 | The premises of a setting's line, and no others: the commitment function is cohesive along the line's reach, which along equality is binding (`cohesive_discrete_iff_binding`); at the stratum, the stratum is closed, computes the commitment function and decides equality of its values; and at the stratum with the context recorded, it decides equality of contexts. | `Factoring.Setting.Premises` | [`Core/Foundation/Representation.lean:543`](../../Core/Foundation/Representation.lean#L543) |
+| <a id="D11"></a>D11 | **Admissibility is the grant and the verifier running.** | `Factoring.premises_iff` | [`Core/Foundation/Representation.lean:635`](../../Core/Foundation/Representation.lean#L635) |
+| <a id="D12"></a>D12 | Records of type `R` with a reflexive growth relation: `grow w w'` says `w'` is a later state of `w`. | `Factoring.Growth` | [`Core/Foundation/Model.lean:159`](../../Core/Foundation/Model.lean#L159) |
+| <a id="D13"></a>D13 | A stratum: encodings, a class `Dec` of verifier predicates, and a class `Fn` of admissible maps. | `Factoring.Stratum` | [`Core/Foundation/Model.lean:96`](../../Core/Foundation/Model.lean#L96) |
+| <a id="D14"></a>D14 | The closure the characterization's certifiability leg and its converse use: verifier predicates are closed under reindexing along admissible maps and under `∧`; admissible maps are closed under composition and contain the projections and pairing. | `Factoring.Stratum.Closed` | [`Core/Foundation/Model.lean:112`](../../Core/Foundation/Model.lean#L112) |
+| <a id="D15"></a>D15 | Statement: `oracle_closed : oracle.Closed` | `Factoring.oracle_closed` | [`Core/Foundation/Model.lean:145`](../../Core/Foundation/Model.lean#L145) |
+| <a id="D16"></a>D16 | The computable stratum is closed: `ComputablePred.comp`/`and` above for the verifiers, Mathlib's `Computable.comp`/`fst`/`snd`/`pair` for the maps. | `Effective.computable_closed` | [`Effective/Computable.lean:134`](../../Effective/Computable.lean#L134) |
+| <a id="D17"></a>D17 | `φ` is verifiable at `S` over the commitment function `C`, along `reach`: some scheme for `φ` in `S` is sound along `reach`. | `Factoring.Verifiable` | [`Core/Foundation/Model.lean:320`](../../Core/Foundation/Model.lean#L320) |
+| <a id="D18"></a>D18 | **The collapse.** A verifiable claim is, at every record, its verifier's acceptance at that record's commitment, and it is carried along every reach from a record where it holds. | `Factoring.Verifiable.collapse` | [`Core/Foundation/Characterization.lean:139`](../../Core/Foundation/Characterization.lean#L139) |
+| <a id="D19"></a>D19 | **Cohesion**: records the commitment function identifies are joined by the closure of growth, the first reaching the second. | `Factoring.Cohesive` | [`Core/Foundation/Characterization.lean:275`](../../Core/Foundation/Characterization.lean#L275) |
+| <a id="D20"></a>D20 | A claim read over the record with the context recorded; its own context is `Unit`. | `Factoring.recorded` | [`Core/Foundation/Representation.lean:170`](../../Core/Foundation/Representation.lean#L170) |
+| <a id="D21"></a>D21 | **Recording keeps cohesion.** If the closure of `G` joins records `κ` identifies, the closure of the recorded growth joins pairs the recorded function `κ × id` identifies: equal values carry equal contexts, and the records' chain of growth steps, with that context held fixed, is a chain of recorded growth steps. | `Factoring.Cohesive.withCtx` | [`Core/Foundation/Representation.lean:199`](../../Core/Foundation/Representation.lean#L199) |
+| <a id="D22"></a>D22 | **Recording reflects cohesion, over a context with a value.** The recorded function `κ × id` is cohesive along the recorded growth exactly when `κ` is cohesive along `G`: forward is `Cohesive.withCtx`; back, read two records `κ` identifies at one context value, and the recorded chain's first coordinates are a chain of growth. | `Factoring.cohesive_withCtx_iff` | [`Core/Foundation/Representation.lean:219`](../../Core/Foundation/Representation.lean#L219) |
+| <a id="D23"></a>D23 | **⊩, composed.** Each coordinate is one independent operation on the verification problem, applied in the order the setting's three booleans choose: record the context, take the oracle, freeze the record. | `Factoring.verdictC` | [`Core/Foundation/Representation.lean:515`](../../Core/Foundation/Representation.lean#L515) |
+| <a id="D24"></a>D24 | The grant: the commitment function is cohesive along the setting's reach. | `Factoring.Setting.Grant` | [`Core/Foundation/Representation.lean:621`](../../Core/Foundation/Representation.lean#L621) |
+| <a id="D25"></a>D25 | At the stratum, the verifier runs: closed, computes the commitment function, decides equality of its values, and with the context recorded decides equality of contexts. | `Factoring.Setting.Runs` | [`Core/Foundation/Representation.lean:627`](../../Core/Foundation/Representation.lean#L627) |
+| <a id="D26"></a>D26 | **Full admissibility meets every setting's premises.** The five hypotheses (the stratum closed; the stratum computing the commitment function; equality of its values and of contexts decided; the commitment function cohesive along equality, which is binding) are the union of what the eight lines ask, cohesion along equality giving cohesion along every reach (`Cohesive.mono`), so with all of them in hand `Setting.Premises` holds at every setting at once. | `Factoring.Setting.premises_of_full` | [`Core/Foundation/Representation.lean:944`](../../Core/Foundation/Representation.lean#L944) |
+| <a id="D27"></a>D27 | **A binding function is cohesive along every growth**: records it identifies are equal, and the closure of growth joins a record to itself. | `Factoring.cohesive_of_binding` | [`Core/Given/Cohesion.lean:46`](../../Core/Given/Cohesion.lean#L46) |
+| <a id="D28"></a>D28 | **A claim certifiable from the record is determined.** A checker reads only the record, so a claim it decides is determined: no claim is certifiable and undetermined. | `Factoring.Certifiable.determined` | [`Core/Foundation/Characterization.lean:128`](../../Core/Foundation/Characterization.lean#L128) |
+| <a id="D29"></a>D29 | **Certifiability is determination and certifiability given the context**, at every closed stratum. | `Factoring.certifiable_iff_det_given_at` | [`Core/Foundation/Characterization.lean:664`](../../Core/Foundation/Characterization.lean#L664) |
+| <a id="D30"></a>D30 | **All eight profiles are realized**, at the computable stratum, over any alphabet that can name programs and the contexts `Bool`: the three conditions vary independently, so the cube is free. | `Effective.Profiles.cube_realized` | [`Effective/Profiles.lean:340`](../../Effective/Profiles.lean#L340) |
+| <a id="D31"></a>D31 | `φ` is determined: its truth at a record does not depend on the context. | `Factoring.Determined` | [`Core/Foundation/Model.lean:185`](../../Core/Foundation/Model.lean#L185) |
+| <a id="D32"></a>D32 | `φ` is certifiable given the context at `S`: a checker in `S` reading the record and the context together decides `φ`. | `Factoring.CertifiableGiven` | [`Core/Foundation/Model.lean:246`](../../Core/Foundation/Model.lean#L246) |
+| <a id="D33"></a>D33 | `φ` is monotone over `G`: true at a record in a context, it stays true at every record grown from it, in the same context. | `Factoring.Monotone` | [`Core/Foundation/Model.lean:205`](../../Core/Foundation/Model.lean#L205) |
+| <a id="D34"></a>D34 | **Along any reach, verification is the pullback of a certifiable claim, kept monotone.** Over any commitment function `C` and any growth `G`, a claim verifies along `G` exactly when it is the pullback along `C` of a claim over bare commitments that is certifiable from the commitment alone, and is monotone along `G`. | `Factoring.verifiable_iff_pullback` | [`Core/Foundation/Characterization.lean:361`](../../Core/Foundation/Characterization.lean#L361) |
+| <a id="D35"></a>D35 | A verifiable claim is determined, at every stratum and with no closure, whenever `reach` is reflexive: it is its verifier's acceptance at the record's commitment, which no context enters (`Verifiable.collapse`). | `Factoring.Verifiable.determined` | [`Core/Foundation/Characterization.lean:150`](../../Core/Foundation/Characterization.lean#L150) |
+| <a id="D36"></a>D36 | A claim verifiable along the growth is monotone, at every stratum and with no closure: the collapse carries it along the growth. | `Factoring.Verifiable.monotone` | [`Core/Foundation/Characterization.lean:158`](../../Core/Foundation/Characterization.lean#L158) |
+| <a id="D37"></a>D37 | A verifiable claim is certifiable at a closed stratum whose maps admit the commitment function: the checker is the verifier read at the record's commitment, `Chk w t := V (C w) t`, which decides the claim by the collapse. | `Factoring.Verifiable.certifiable` | [`Core/Foundation/Characterization.lean:167`](../../Core/Foundation/Characterization.lean#L167) |
+| <a id="D38"></a>D38 | **The stratum face (the reading behind Rice's theorem).** At a closed stratum, a claim not certifiable has no verifier with the context hidden, and a claim not certifiable given the context has none with the context recorded: at any commitment function the stratum computes and any reflexive reach, the growth or equality. | `Factoring.stratum_face` | [`Core/Foundation/Representation.lean:1379`](../../Core/Foundation/Representation.lean#L1379) |
+| <a id="D39"></a>D39 | Statement: `monotone_recorded_iff {G : Growth R} {φ : R → X → Prop} : Monotone (withCtx G) (recorded φ) ↔ Monotone G φ` | `Factoring.monotone_recorded_iff` | [`Core/Foundation/Representation.lean:184`](../../Core/Foundation/Representation.lean#L184) |
 | <a id="D40"></a>D40 | The trust `φ` owes at the stratum `S` and over the growth `G`, one party per condition: a witness if the record does not fix `φ`; a voucher if no checker in `S` decides `φ` even given the context; a watcher if `φ` is not monotone. | `Factoring.Owes` | [`Core/Foundation/Representation.lean:155`](../../Core/Foundation/Representation.lean#L155) |
 | <a id="D41"></a>D41 | **Write-once, checked once.** A single admission check — one that admits every `φ`-record, and whose admission keeps `φ` at every later record with no further check — exists in `S` iff `φ` is certifiable at `S` and monotone over `G`: `Verifiable` at the identity commitment, over `G` itself, at every stratum. | `Factoring.writeOnce_iff` | [`Core/Foundation/Characterization.lean:488`](../../Core/Foundation/Characterization.lean#L488) |
 | <a id="D42"></a>D42 | **The characterization.** At a closed stratum that computes a commitment function `κ` and decides equality of its values, if `κ` is cohesive along `G` (`Cohesive`: records it identifies are joined by the closure of growth), a claim verifies along the growth exactly when it is determined, certifiable given its context, and monotone. | `Factoring.characterization_cohesive` | [`Core/Foundation/Characterization.lean:699`](../../Core/Foundation/Characterization.lean#L699) |
@@ -414,9 +413,9 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D237"></a>D237 | The laws, by rank, with the declarations that state each and what each is a corollary of. | `Checks.Laws.laws` | [`Checks/Laws.lean:225`](../../Checks/Laws.lean#L225) |
 | <a id="D238"></a>D238 | The paper: one derived node, numbered `0`, whose inputs are its claims. | `Evidence.Grades.paper` | [`Evidence/Grades.lean:136`](../../Evidence/Grades.lean#L136) |
 | <a id="D239"></a>D239 | All the evidence the paper's claims carry. | `Evidence.Grades.evidence` | [`Evidence/Grades.lean:140`](../../Evidence/Grades.lean#L140) |
-| <a id="D240"></a>D240 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:180`](../../Evidence/SelfInstance.lean#L180) |
-| <a id="D241"></a>D241 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:187`](../../Evidence/SelfInstance.lean#L187) |
-| <a id="D242"></a>D242 | **The verdict on the paper at its commit**, over its 150 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:207`](../../Evidence/SelfInstance.lean#L207) |
+| <a id="D240"></a>D240 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:179`](../../Evidence/SelfInstance.lean#L179) |
+| <a id="D241"></a>D241 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:186`](../../Evidence/SelfInstance.lean#L186) |
+| <a id="D242"></a>D242 | **The verdict on the paper at its commit**, over its 149 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:206`](../../Evidence/SelfInstance.lean#L206) |
 | <a id="D243"></a>D243 | **The semantic form of Gödel's first incompleteness theorem, at the voucher's face.** No sound computable proof system proves every true divergence claim: some entry names a program that never halts, and no proof of it exists. | `Effective.NonCertifiable.no_sound_complete_prover` | [`Effective/NonCertifiable.lean:288`](../../Effective/NonCertifiable.lean#L288) |
 | <a id="D244"></a>D244 | The collision-extraction reduction: replaying the snapshot `(w, t)` witness/checker verifier against an arbitrary (not-assumed-binding) `Cw`, an accepting `(w', t)` against target `target` either exhibits a genuine witness for `target` itself (`w' = target`) or a `Cw`-collision between `w'` and `target`. | `Factoring.collision_extraction_reduction` | [`Core/Given/Deployed.lean:359`](../../Core/Given/Deployed.lean#L359) |
 | <a id="D245"></a>D245 | Extension soundness up to a collision, for an **arbitrary** `Cw`, with no cryptographic hypothesis. | `Factoring.preimageVC_soundness_up_to_collision` | [`Core/Given/Deployed.lean:397`](../../Core/Given/Deployed.lean#L397) |
@@ -559,30 +558,30 @@ One row per numbered result, named by the title the paper prints beside its numb
 
 | Result | Declarations | Mode | Rests on | In Figure 1 | Section; appendix | Pinned by |
 |:---|:---|:---|:---|:---|:---|:---|
-| The collapse | D28 | spine | nothing | a verified claim reads only the commitment value | question | #flagship, all |
-| The legs | D29, D30, D31, D32, D33 | corollary by proof | the collapse; Determination (#rests_on): nothing | each circle: a verified claim lies inside it | question | #flagship: `Factoring.Verifiable.determined`, `Factoring.Verifiable.monotone`, `Factoring.Verifiable.certifiable`, `Factoring.stratum_face` |
-| Write-once | D41, D23 | corollary by proof | the collapse, at the identity map; Write-once (#rests_on): Determination, Endurance, the characterization's sufficiency | the centre, at the identity map | characterization | #flagship, all |
-| The characterization | D42, D43, D44, D2 | spine | cohesion, which the first grant supplies; (ii) the collapse at the oracle; Incompressibility (#rests_on): Determination, Endurance | the centre region, panel (a) | characterization; A.1, A.2 | #flagship, all |
+| The collapse | D34 | spine | nothing | a verified claim reads only the commitment value | question | #flagship, all |
+| The legs | D35, D36, D37, D38, D39 | corollary by proof | the collapse; Determination (#rests_on): nothing | each circle: a verified claim lies inside it | question | #flagship: `Factoring.Verifiable.determined`, `Factoring.Verifiable.monotone`, `Factoring.Verifiable.certifiable`, `Factoring.stratum_face` |
+| Write-once | D41, D29 | corollary by proof | the collapse, at the identity map; Write-once (#rests_on): Determination, Endurance, the characterization's sufficiency | the centre, at the identity map | characterization | #flagship, all |
+| The characterization | D42, D43, D44, D8 | spine | cohesion, which the first grant supplies; (ii) the collapse at the oracle; Incompressibility (#rests_on): Determination, Endurance | the centre region, panel (a) | characterization; A.1, A.2 | #flagship, all |
 | Failures exhibit a collision | D46 | corollary by proof | the characterization's verifier and cohesion | a failure outside M, along growth | characterization; A.1 | #flagship, all |
 | Erasure | D52 | corollary by proof | Erasure (#rests_on): Endurance, the characterization's sufficiency | presence claims inside M | characterization | #flagship, all |
 | The deployed instance | D57, D58 | corollary by proof | cohesion; the anchor construction | not drawn: the deployed commitment | characterization; A.1 | #flagship: `Factoring.deployed_instance` |
 | The representation theorem | D67, D68, D69 | spine | the characterization, at each of the eight settings | inside every asked circle | representation | #flagship, all |
-| Locality | D73, D67, D29, D30, D31, D74, D75 | corollary by proof | the representation | a setting's verdict is read circle by circle | representation | #flagship, all |
+| Locality | D73, D67, D35, D36, D37, D74, D75 | corollary by proof | the representation | a setting's verdict is read circle by circle | representation | #flagship, all |
 | The factoring is forced | D76 | corollary by proof | the representation, at the three single-condition settings | no other three circles | representation | #flagship, all |
-| All eight occur | D24 | spine | the representation, at the computable stratum | every region inhabited | representation | #flagship, all |
+| All eight occur | D30 | spine | the representation, at the computable stratum | every region inhabited | representation | #flagship, all |
 | Completeness | D81, D82 | spine | the representation, at the computable stratum | a claim's region decides its verdicts | representation | #flagship, all |
 | Three parameters, no fourth | D83, D84, D85, D86, D87, D88 | corollary by proof | the representation (the commitment function drops out); the instance of all eight (each condition moves a verdict) | each circle moves some claim | representation | #flagship, all |
 | Best exits | D105, D106, D107, D108, D109, D110 | corollary by proof | — | the nearest claims inside D and M; none for C | repair; A.3 | #flagship, all |
 | Least owed | D113, D114 | corollary by proof | Least owed (#rests_on): nothing | the witness shrinks as the design records more | repair | #flagship, all |
 | The normal form | D115, D116 | instance by statement | — | C and M on the determined claims | log | #flagship, all |
-| The log | D3, D118, D119, D120, D121 | instance by statement | — | the log: cohesion binding, nothing erased | log | #flagship: `Factoring.prefix_cohesive_iff_binding`, `Factoring.prefix_strict_wf`, `Effective.NormalForm.log_cert_mono_eq_once` |
+| The log | D9, D118, D119, D120, D121 | instance by statement | — | the log: cohesion binding, nothing erased | log | #flagship: `Factoring.prefix_cohesive_iff_binding`, `Factoring.prefix_strict_wf`, `Effective.NormalForm.log_cert_mono_eq_once` |
 | The boundary | D130, D131 | framed | Boundary (#rests_on): Incompressibility | not drawn: the log's folds | log | #flagship, all |
 | Consistency | D140, D141, D142, D143, D144, D145, D146 | instance by statement | the boundary | not drawn: the log's folds | log | #flagship: `Log.Consistency.compactPrefixClaim`, `Log.Consistency.compact_foldBounded`, `Log.Consistency.compactPrefixScheme_certLen`, `Log.Consistency.compactPrefixScheme_certCost`, `Log.Consistency.compactWindow_representation` |
 | The conditions under the formers | D154 | framed | nothing | the formers keep a claim's circles, each under its premise | calculus; B.1 | #flagship, all |
 | Soundness | D163, D164 | corollary by proof | the conditions under the formers, iterated | a type is a region holding its meaning | calculus | #flagship, all |
 | The typing is forced | D167, D168, D169, D170 | corollary by proof | the representation (the domain); the best rule for each former | the cube, every region inhabited | calculus | #flagship, all |
 | Exact for each claim, by some writing | D177, D178, D179 | instance by statement | — | every region written by some term | calculus | #flagship, all |
-| The class equation | D180, D37 | instance by statement | the characterization, for its last clause | the centre region, typed | calculus | #flagship: `Effective.Language.class_equation` |
+| The class equation | D180, D4 | instance by statement | the characterization, for its last clause | the centre region, typed | calculus | #flagship: `Effective.Language.class_equation` |
 | Composition: never by a rule from the parts | D89 | framed | Composition (#rests_on): Determination | not drawn | calculus | #flagship, all |
 | Each former's image | D181, D182, D183, D184 | framed | the conditions under the formers, for necessity | each former's reach between regions | calculus | #flagship, all |
 | The threshold, read | D198 | instance by statement | — | not drawn: the evidence record | evidence | #flagship, all |
