@@ -115,8 +115,8 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-cq"></a>cq | ev-flattening | evidence | mechanized: closes on the reader's re-run | D220, D221 |
 | <a id="claim-cr"></a>cr | ev-closure | evidence | mechanized: closes on the reader's re-run | D222, D350, D166, D220, D221, D116, D3, D223, D224, D207, D219, D225, D226, D351 |
 | <a id="claim-cs"></a>cs | prac-engage | laws | stipulated | — |
-| <a id="claim-ct"></a>ct | prac-table | laws | reasoned: closes on the reader's check of the argument | D233, D227, D52, D34, D69, cites `rfc6962`; `rfc9162`; `ban-1989`; `gilbert-lynch-2002`; `dolstra-2004`; `in-toto`; `slsa`; `nakamoto-2008`; `fre-902` |
-| <a id="claim-cu"></a>cu | prac-placed | laws | reasoned: closes on the reader's check of the argument | D69, D22, D113, D52 |
+| <a id="claim-ct"></a>ct | prac-table | laws | reasoned: closes on the reader's check of the argument | D227, D233, D23, D69, D28, D52, cites `rfc6962`; `rfc9162`; `gilbert-lynch-2002`; `ban-1989`; `nakamoto-2008`; `in-toto`; `slsa`; `fre-902`; `dolstra-2004` |
+| <a id="claim-cu"></a>cu | prac-placed | laws | reasoned: closes on the reader's check of the argument | D69, D22, D113, D52, D28, cites `dolstra-2004`; `rice-1953` |
 | <a id="claim-cv"></a>cv | laws-equivocation | laws | reasoned: closes on the reader's check of the argument | D235, D236, D93, D92, D227, D228, D229, D230, D234, D231, D232, D233, D30, D3, D48, D352, D324, cites `mazieres-shasha-2002`; `sundr-2004` |
 | <a id="claim-cw"></a>cw | laws-five | laws | mechanized: closes on the reader's re-run | D237, D274, D275, D276, D82, D324, D353 |
 | <a id="claim-cx"></a>cx | prac-self | practice | mechanized: closes on the reader's re-run | D238, D239, D354, D240, D241, D355 |
