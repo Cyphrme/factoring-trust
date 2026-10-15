@@ -31,7 +31,7 @@ The theorems account for what must be trusted: a claim owes exactly one party pe
 ```{=latex}
 \begin{figure*}[t]
 \centering
-\input{fig-venn.tex}
+\scalebox{0.95}{\input{fig-venn.tex}}
 \caption{The claims as three circles: a claim verifies at an admissible setting exactly when it lies inside every circle the setting asks, and it owes the party of each circle it lies outside, a witness outside $\mathsf D$ (CAP's face), a voucher outside $\mathsf C$ (Rice's) and a watcher outside $\mathsf M$ (EON's). (a) The verifier as it is asks all three; a claim verifies there exactly when it is enduring, the shaded centre (Theorem~\ref{thm-characterization}). The worked claim $\varphi$, ``some build in the record never finishes'', read at $\Delta^0_1$ over a log, is determined and monotone, and since halting is only semi-decidable no computable checker certifies it: it lies outside $\mathsf C$ alone and fails at (a). It has two exits at $\mathsf C$: (b) a stronger power, here unbounded checking, stops asking $\mathsf C$, and $\varphi$ verifies; or a claim inside $\mathsf C$ replaces it. Short of both, (c) with $\mathsf C$ still asked, $\varphi$ is accepted only on a voucher's word, and the voucher is owed at that setting. Recording the context stops asking $\mathsf D$, and a snapshot stops asking $\mathsf M$. Ordered by owing more, the eight regions are the cube of Figure~\ref{fig-cube}; only incidence carries meaning.}
 \label{fig-venn}
 \end{figure*}
