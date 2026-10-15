@@ -487,19 +487,51 @@ def claim_tags():
 APPENDIX_LETTER = {"A": "A", "C": "B", "D": "C", "E": "D"}
 
 
+_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+_SECTION_CACHE: dict[Path, dict[Path, str]] = {}
+
+
+def _numbered_sections(paper_dir: Path) -> dict[Path, str]:
+    """The printed section of every included body file: its Roman numeral and
+    title. A file that opens with a `# ` heading starts a section; one that
+    does not (the calculus half of the log's section, the practice half of
+    the laws') continues the section before it. Unnumbered headings
+    (acknowledgment, appendices) start none."""
+    if paper_dir not in _SECTION_CACHE:
+        labels: dict[Path, str] = {}
+        current = ""
+        n = 0
+        for f in include_order(paper_dir / "index.qmd")[1:]:
+            if not f.is_file():
+                continue
+            head = next((ln for ln in f.read_text(encoding="utf-8").splitlines()
+                         if ln.startswith("# ")), None)
+            if head is not None and ".unnumbered" not in head:
+                title = re.sub(r"\s*\{.*\}\s*$", "", head[2:]).strip()
+                current = f"{_ROMAN[n]} {title}"
+                n += 1
+            labels[f] = current
+        _SECTION_CACHE[paper_dir] = labels
+    return _SECTION_CACHE[paper_dir]
+
+
 def section_label(f: Path) -> str:
-    """A filename-derived label — deliberately not read from the
-    project's own record (see SELF-CONTAINMENT in the module docstring):
-    'index.qmd' -> 'abstract', '_01-introduction.qmd' -> 'introduction',
-    etc."""
+    """The section the paper prints for a source file: 'index.qmd' ->
+    'abstract', '_06-log.qmd' -> 'VII The log, and the calculus over it',
+    '_C-calculus.qmd' -> 'appendix B'. Read from the files' own headings,
+    not from the project's record (see SELF-CONTAINMENT in the module
+    docstring)."""
     stem = f.stem
     if stem == "index":
         return "abstract"
-    m = re.match(r"^_\d+-(.+)$", stem)
-    if m:
-        return m.group(1).replace("-", " ")
     a = re.match(r"^_([A-Z])-", stem)
-    return f"appendix {APPENDIX_LETTER.get(a.group(1), a.group(1))}" if a else stem
+    if a:
+        return f"appendix {APPENDIX_LETTER.get(a.group(1), a.group(1))}"
+    labels = _numbered_sections(f.parent)
+    if f in labels and labels[f]:
+        return labels[f]
+    m = re.match(r"^_\d+-(.+)$", stem)
+    return m.group(1).replace("-", " ") if m else stem
 
 
 # ---------------------------------------------------------------------------
