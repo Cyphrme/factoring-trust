@@ -36,10 +36,10 @@ def claims : List (String × Grade) := [
   ("intro-identified", .reasoned),  -- l
   ("intro-anchor", .reasoned),  -- m
   ("concl-bits", .reasoned),  -- n
-  ("intro-built", .mechanized),  -- o
-  ("intro-handoff", .given),  -- p
-  ("intro-gossip", .reasoned),  -- q
-  ("intro-contributions", .mechanized),  -- r
+  ("intro-contributions", .mechanized),  -- o
+  ("intro-built", .mechanized),  -- p
+  ("intro-handoff", .given),  -- q
+  ("intro-gossip", .reasoned),  -- r
   ("intro-artifact", .mechanized),  -- s
   ("q-trusted-base", .vouched),  -- t
   ("asm-grants", .given),  -- u
@@ -85,17 +85,17 @@ def claims : List (String × Grade) := [
   ("char-derived", .reasoned),  -- bi
   ("char-prior", .reasoned),  -- bj
   ("rep-engage", .mechanized),  -- bk
-  ("rep-asof", .mechanized),  -- bl
-  ("rep-one-form", .reasoned),  -- bm
-  ("rep-repair", .mechanized),  -- bn
-  ("rep-delta2", .reasoned),  -- bo
-  ("rep-exits", .vouched),  -- bp
-  ("rep-rice", .vouched),  -- bq
-  ("rep-eon", .vouched),  -- br
-  ("rep-calm", .reasoned),  -- bs
+  ("rep-one-form", .reasoned),  -- bl
+  ("rep-repair", .mechanized),  -- bm
+  ("rep-delta2", .reasoned),  -- bn
+  ("rep-exits", .vouched),  -- bo
+  ("rep-rice", .vouched),  -- bp
+  ("rep-eon", .vouched),  -- bq
+  ("rep-calm", .reasoned),  -- br
+  ("rep-asof", .mechanized),  -- bs
   ("rep-asymmetry", .mechanized),  -- bt
-  ("q-least-owed", .mechanized),  -- bu
-  ("rep-close", .given),  -- bv
+  ("rep-close", .given),  -- bu
+  ("q-least-owed", .mechanized),  -- bv
   ("log-engage", .given),  -- bw
   ("log-normal-form", .mechanized),  -- bx
   ("log-erasure", .mechanized),  -- by
