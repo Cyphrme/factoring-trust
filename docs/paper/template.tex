@@ -134,6 +134,10 @@ $body$
 % Bibliography
 %-------------------------------------------------------------------------------
 \bibliographystyle{IEEEtranN}
+% The references are set without font expansion: its discrete steps left
+% one reference line a fraction of a point overfull, and the references
+% do not count toward the page limit.
+\microtypesetup{expansion=false}
 $if(bibliography)$
 \bibliography{$for(bibliography)$$bibliography$$sep$,$endfor$}
 $endif$
