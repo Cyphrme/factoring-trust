@@ -60,7 +60,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-an"></a>an | char-shortfall | characterization | reasoned: closes on the reader's check of the argument | D28, D43 |
 | <a id="claim-ao"></a>ao | char-witnessed | characterization | mechanized: closes on the reader's re-run | D46, D3 |
 | <a id="claim-ap"></a>ap | char-main | characterization | mechanized: closes on the reader's re-run | D42, D43, D2, D28, D47, D51, D48, D49 |
-| <a id="claim-aq"></a>aq | rep-open | characterization | reasoned: closes on the reader's check of the argument | D50, D42, D10, D327, D51, cites `abramsky-1991`; `abramsky-jung-1994`; `vickers-1989`; `smyth-1983` |
+| <a id="claim-aq"></a>aq | rep-open | characterization | reasoned: closes on the reader's check of the argument | D50, D42, D10, D327, D51, cites `abramsky-1991`; `abramsky-jung-1994`; `smyth-1983` |
 | <a id="claim-ar"></a>ar | char-given | characterization | mechanized: closes on the reader's re-run | D53, D2, D44, D52, D54, D324 |
 | <a id="claim-as"></a>as | char-erasure | characterization | reasoned: closes on the reader's check of the argument | D52, D55, D56, D328 |
 | <a id="claim-at"></a>at | char-deployed | characterization | mechanized: closes on the reader's re-run | D57, D62, D59, D60, D61, D246, D247, D248, D329, D249, D330, D46, cites `merkle-1989`; `rfc6962` |
@@ -92,7 +92,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-bt"></a>bt | log-erasure | log | mechanized: closes on the reader's re-run | D118, D52, D335 |
 | <a id="claim-bu"></a>bu | log-key-expiry | log | reasoned: closes on the reader's check of the argument | D122, D336, D337, D123, D72, D57, D99 |
 | <a id="claim-bv"></a>bv | log-recombining | log | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
-| <a id="claim-bw"></a>bw | log-boundary | log | mechanized: closes on the reader's re-run | D338, D124, D125, D126, D127, D128, D129, D292, D130, D131, D133, D134, D132, D339, cites `bird-1986-prg56`; `gibbons-1996`; `myhill-1957`; `rabin-scott-1959` |
+| <a id="claim-bw"></a>bw | log-boundary | log | mechanized: closes on the reader's re-run | D338, D124, D125, D126, D127, D128, D129, D292, D130, D131, D133, D134, D132, D339, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
 | <a id="claim-bx"></a>bx | log-eusynoptic-def | log | reasoned: closes on the reader's check of the argument | D136, D137, D139, D338 |
 | <a id="claim-by"></a>by | log-eusynoptic | log | reasoned: closes on the reader's check of the argument | D140, D141, D142, D143, D144, D145, D146, cites `rfc9162`; `todd-2012`; `transparency-dev-compact-ranges`; `tamassia-triandopoulos-2005` |
 | <a id="claim-bz"></a>bz | log-key-price | log | reasoned: closes on the reader's check of the argument | D151, D340, D149, D150, D152, D153, D147, D148 |
@@ -153,14 +153,14 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-ec"></a>ec | laws-conservation | appendix B | mechanized: closes on the reader's re-run | D274, D275, D276 |
 | <a id="claim-ed"></a>ed | laws-image | appendix B | mechanized: closes on the reader's re-run | D279, D277, D278, D371, D372, D280, cites `lawvere-1969` |
 | <a id="claim-ee"></a>ee | laws-cover | appendix B | mechanized: closes on the reader's re-run | D281, D82, D28, D282, D283, D181, D182, D183, D184, D274, D275, D276 |
-| <a id="claim-ef"></a>ef | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D284, D285, D324, D325, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `vickers-1989`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
+| <a id="claim-ef"></a>ef | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D284, D285, D324, D325, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
 | <a id="claim-eg"></a>eg | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D39, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
 | <a id="claim-eh"></a>eh | log-width-credit | appendix C | cited | D286, cites `buhrman-dewolf-2002` |
 | <a id="claim-ei"></a>ei | log-width | appendix C | mechanized: closes on the reader's re-run | D289, D286, D287, D288, D291, D290, D296 |
 | <a id="claim-ej"></a>ej | log-summaries | appendix C | mechanized: closes on the reader's re-run | D292, D373, D139, D293, D294, D141, D295, cites `gray-data-cube-1997` |
 | <a id="claim-ek"></a>ek | log-members | appendix C | reasoned: closes on the reader's check of the argument | D294, D141 |
 | <a id="claim-el"></a>el | log-separation | appendix C | cited | D296, cites `arora-barak-2009` |
-| <a id="claim-em"></a>em | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `myhill-1957`; `rabin-scott-1959` |
+| <a id="claim-em"></a>em | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
 | <a id="claim-en"></a>en | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D297, D298, D299 |
 | <a id="claim-eo"></a>eo | log-generators | appendix C | mechanized: closes on the reader's re-run | D300, D301, D120 |
 | <a id="claim-ep"></a>ep | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D302, D303, D304, D305, D226, D374, cites `caminada-amgoud-2007` |
