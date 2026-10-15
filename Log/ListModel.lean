@@ -102,10 +102,13 @@ theorem determination_gate {Comm : Type} {Γ : Commitment (prefixGrowth Entry) C
     (hnd : ¬ Determined φ) : ¬ Verifiable oracle () Γ.C Eq φ :=
   fun h => hnd (h.determined fun _ => rfl)
 
-/-- The EON trilemma's pick-two impossibility, the growth face
-    (`growth_face`) at the log: offline, unexpiring, non-monotone — pick two.
-    An enduring scheme forces monotonicity (`characterization_oracle`), so a
-    non-monotone claim has none. -/
+/-- The EON trilemma, the growth face (`growth_face`) at the log: eternal
+    (sound along growth), offline (one verdict, no re-check), now (complete at
+    the present record); for a claim growth can revoke, no verifier has all
+    three. Every `Scheme` is offline by the type of `V` and now by its
+    `complete` field, so the statement is the missing eternity: an enduring
+    scheme forces monotonicity (`characterization_oracle`), so a non-monotone
+    claim has none. -/
 theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hnm : ¬ Monotone (prefixGrowth Entry) φ) :
     ¬ Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
