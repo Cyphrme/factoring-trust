@@ -8,12 +8,18 @@ A verifier holds a record through a commitment to it, and is handed a certificat
 A *record* $x\in\mathcal X$ is what the verifier holds and a *context* $z\in\mathcal Z$ whatever it does not, with no secrecy or agency assumed; every pair occurs. A *claim* is any $\varphi:\mathcal X\times\mathcal Z\to 2=\{\text{true},\text{false}\}$; a record predicate $\psi$ is the claim $\pi^{*}\psi=\psi\circ\pi$, $\pi$ the projection. *Growth* is a reflexive relation $\rightsquigarrow$ on records, such as a log's prefix order, not assumed transitive.$\decl{Factoring.Growth}$
 :::
 
+The running example is a transparency log of key registrations and renewals, each entry stamped with a time: records are its states, growth is appending, and the context is the true time, which the stamps only assert. For a key with expiry $\theta$ and $b$ the first entry stamped at or after $\theta$, three claims recur: K1, "the key has not been renewed"; K2, "the log has at least $b$ entries and none of the first $b$ renews the key"; and K3, "entry $b$ was appended at or after $\theta$", in true time.$\claim{q-example}$
+<!-- obl:q-example final:directive via:the running example (CR219); its claims are the ones §VII proves, K1 Log.QueryProof.movingAbsence_not_monotone, K2 Log.QueryProof.refutationAbsence_enduring_exists and Log.Window.refutationAbsence_iff_count; K3 phrased on the true time so that it fails determination (mathematician CR220) -->
+
 ::: {#def-verification}
 ## Verification
 The verifier reads the record through a *commitment map*, any map $\kappa:\mathcal X\to\mathcal K$. A *stratum* $\Gamma$ is a class of verifier power: the predicates it decides and the maps it computes, on the sets it *encodes*, which include the pair of any two encoded sets$\decl{Factoring.Stratum}$. It is *closed* when closed under $\wedge$, reindexing along its maps and composition, and its maps include the projections and pairing$\decl{Factoring.Stratum.Closed}$; the oracle $2^{(\cdot)}$, which decides every predicate and computes every map, and $\Delta^0_1$, the computable ones, are closed$\decl{Factoring.oracle_closed}$$\decl{Effective.computable_closed}$. Along a *reach* $\triangleright$, growth or equality (the record *frozen*), $\varphi$ *verifies* when a checker $V\in\Gamma$ on $\mathcal K\times P$, for a certificate set $P$ that $\Gamma$ encodes, accepts some certificate at $\kappa x$ whenever $\varphi$ holds, and every certificate it accepts carries $\varphi$ along the reach:
 $$\begin{aligned}&\mathrm{Ver}^{\triangleright}_{\Gamma,\kappa}(\varphi)\iff\exists V\in\Gamma\ \forall x,x',z,c:\\&\qquad\varphi(x,z)\Rightarrow\exists c'\,V(\kappa x,c'),\\&\qquad V(\kappa x,c)\wedge x\triangleright x'\Rightarrow\varphi(x',z).\end{aligned}$$
 Along $\rightsquigarrow$ it is *enduring*: it verifies for good; along equality it verifies as a *snapshot*.$\decl{Factoring.Verifiable}$
 :::
+
+The stratum is abstract because two strata matter, the oracle and $\Delta^0_1$, and one proof serves both; the polynomial stratum is open ([Appendix A.1](#sec-a-grants)).$\claim{q-strata}$
+<!-- obl:q-strata final:proved/reader via:Factoring.characterization_cohesive, Log.characterization_oracle, Effective.characterization; one proof, two instances; the polynomial stratum stated open with its A.1 pointer, no NP in the body (CR221) -->
 
 A verified claim holds exactly when its verifier accepts some certificate at $\kappa x$, so it depends only on $\kappa x$$\decl{Factoring.Verifiable.collapse}$. The question does not fix which facts the verifier holds: that split between record and context is the first parameter. The three parameters are the split, the power $\Gamma$ and the reach; their trivial values are the context recorded, the oracle and the record frozen.$\claim{q-collapse}$
 <!-- obl:q-collapse final:proved/machine via:Factoring.Verifiable.collapse -->
@@ -27,6 +33,9 @@ An *instance* is $(\mathcal X,\mathcal Z,\rightsquigarrow,\Gamma,\kappa)$ with $
 
 The instance is *fully admissible* when every setting is: $\Gamma$ is closed, computes $\kappa$ and decides $=_{\mathcal K}$ and $=_{\mathcal Z}$, and $\kappa$ binds$\decl{Factoring.Setting.premises_of_full}$$\decl{Factoring.cohesive_of_binding}$.$\claim{q-admissible}$
 :::
+
+In the example, recording the context hands the verifier the true time, and a frozen reach asks the verdict only of the log as it stands.$\claim{q-params-example}$
+<!-- obl:q-params-example final:proved/reader via:Factoring.recorded; the glosses are the mathematician's I4 forms: frozen asks the verdict only of the log as it stands, the oracle is an idealized checker, not a trusted party (CR220) -->
 <!-- obl:q-admissible final:proved/machine via:Factoring.Cohesive, Factoring.cohesive_discrete_iff_binding, Factoring.Cohesive.withCtx, Factoring.cohesive_withCtx_iff, Factoring.Setting.Premises, Factoring.premises_iff, Factoring.Setting.Grant, Factoring.Setting.Runs, Factoring.Setting.premises_of_full, Factoring.cohesive_of_binding, Factoring.prefix_cohesive_iff_binding -->
 
 
@@ -71,3 +80,6 @@ Through the legs' pairing (@cor-legs), a setting $S$ is a subset of $\Lambda$, t
 
 Each party supplies what its parameter's trivial value would: the context, a check beyond the power, or a re-check as the record grows. Trust owed depends on the claim and the instance's split, power and growth, not on the setting or $\kappa$$\decl{Factoring.Owes}$.$\claim{q-parties}$
 <!-- obl:q-parties final:proved/machine via:Factoring.Owes (its signature: the claim, the split, the stratum and the growth, no setting and no commitment) -->
+
+In the example, take renewal to be decidable. K1 is fixed by the log and checkable, but one appended renewal undoes it, so it owes a watcher. K3 is not fixed by the log, whose stamps only assert the time, so it owes a witness. K2 meets all three conditions at $\Delta^0_1$, since counting renewals among the first $b$ entries is computable, and owes nothing. The voucher's example is the build that never finishes (@sec-intro).$\claim{q-example-owed}$
+<!-- obl:q-example-owed final:proved/reader via:Log.QueryProof.movingAbsence_not_monotone, Log.QueryProof.refutationAbsence_enduring_exists, Log.Window.refutationAbsence_iff_count, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.Owes; K3's failure of determination is the reader's step on the pattern of Factoring.contextClaim_not_determined, with K3 phrased on the true time (mathematician CR220) -->
