@@ -24,7 +24,8 @@ footprint. Build with `lake build`, or from the Lean shell with
 warnings, and it fails if any project declaration depends on an axiom beyond
 Lean's own three.
 
-> Status: the paper (`docs/paper/`) and its reviewer's guide are part of the
-> repository; their appendices and the guide are generated from the Lean and
-> checked against it (`python3 docs/paper/tools/make_appendices.py --check`).
-> See `AGENTS.md` for the project boundary.
+> Status: the paper (`docs/paper/`) is part of the repository; its reviewer's
+> guide and the paper's self-grading (`Evidence/SelfInstance.lean`) are
+> generated from the paper's claim markers and the Lean, and checked against
+> them (`python3 docs/paper/tools/make_appendices.py --check`). See
+> `AGENTS.md` for the project boundary.
