@@ -23,7 +23,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-c"></a>c | abs-characterization | abstract | mechanized: closes on the reader's re-run | D41, D43, D222, D8 |
 | <a id="claim-d"></a>d | abs-faces | abstract | reasoned: closes on the reader's check of the argument | D92, D37, D93, D94, D95, D96 |
 | <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's re-run | D66, D68, D75, D70, D81, D80, D29 |
-| <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's re-run | D131, D135 |
+| <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's re-run | D149, D152, D150, D151 |
 | <a id="claim-g"></a>g | abs-thesis | abstract | reasoned: closes on the reader's check of the argument | D71, D39 |
 | <a id="claim-h"></a>h | intro-engage | I Introduction | cited | cites `tcsec-1985`; `rfc5914` |
 | <a id="claim-i"></a>i | model-thread | I Introduction | mechanized: closes on the reader's re-run | D1, D2, D3, D4, D5, D6, D92, D38, D29, cites `gilbert-lynch-2002`; `arora-barak-2009` |
