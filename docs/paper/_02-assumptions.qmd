@@ -1,6 +1,6 @@
 # Threat model and grants {#sec-assumptions}
 
-Two grants, the paper's trust assumptions ([Appendix A.1](#sec-a-grants))$\claim{asm-grants}$, carry the three theorems to a running system: the commitment map is cohesive, and the verifier that runs is the one specified. They stay trusted when every check succeeds, common to every claim, as a proof-carrying-code system trusts its proof checker and safety policy [@necula-pcc-1997]; trust owed (@def-owed) is what each claim owes beyond them.$\claim{q-trusted-base}$
+Two grants, the paper's trust assumptions ([Appendix A.1](#sec-a-grants))$\claim{asm-grants}$, carry the three theorems to a running system: the commitment map is cohesive, and the verifier that runs is the one specified. They are common to every claim and stay trusted even when every check succeeds, as a proof-carrying-code system trusts its proof checker and safety policy [@necula-pcc-1997]; trust owed (@def-owed) is what each claim owes beyond them.$\claim{q-trusted-base}$
 <!-- obl:q-trusted-base final:cited via:necula-pcc-1997 (read, [L8]; the consumer trusts the proof checker and the safety policy), Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_nothing_owed; the juxtaposition per the proof-theory synthesis [LPT2], [PP65]; moved from §3 with both grants as what stays trusted (Grothendieck's M5) -->
 <!-- obl:asm-grants final:directive -->
 
