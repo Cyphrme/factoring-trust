@@ -1,6 +1,6 @@
 # Appendix B: The calculus and the laws {#sec-b-calculus .unnumbered}
 
-## B.1 The formers {.unnumbered}
+## B.1 The formers and the typing {.unnumbered}
 
 The pointer conjoins, as $\wedge$; once and the alternative choose (@tbl-formers).
 
@@ -21,8 +21,39 @@ $\blacklozenge$ and $\vee$ are existential and choose one: $\blacklozenge$ the a
 $\decl{Effective.Profiles.and_realized_iff}$$\decl{Effective.Profiles.or_realized_iff}$$\decl{Effective.Profiles.once_realized_iff}$$\decl{Effective.Profiles.not_realized_iff}$ At $\Delta^0_1$, over entries $\mathbb N\oplus\mathbb N$, contexts $\mathrm{Bool}\times\mathrm{Bool}$ and appending, some claims $\varphi$ and $\psi$ owe exactly $T_1$ and $T_2$ while $\varphi\wedge\psi$ owes exactly $T$ if and only if $T\subseteq T_1\cup T_2$, and likewise for $\vee$. Some $\varphi$ owes exactly $T_1$ while $\blacklozenge\varphi$ owes exactly $T$ if and only if $T=T_1$ when $\mathsf M\notin T_1$, and $T\subseteq T_1\setminus\{\mathsf M\}$ when $\mathsf M\in T_1$. Some $\varphi$ owes exactly $T_1$ while $\neg\varphi$ owes exactly $T$ if and only if $\mathsf D\in T_1\iff\mathsf D\in T$, and $\mathsf C\notin T_1\cup T$ whenever $\mathsf M\notin T_1\cup T$.
 :::
 
-These are the formers' laws, exact at this instance. $\neg$ preserves and reflects determination, and a claim monotone together with its negation reads only the context, so over these contexts both are certifiable given it.$\claim{b-images}$
-<!-- obl:b-images final:proved/machine via:Effective.Profiles.and_realized_iff, Effective.Profiles.or_realized_iff, Effective.Profiles.once_realized_iff, Effective.Profiles.not_realized_iff; moved from §VII with Prop. 35 (CR221); the ¬ collapse is the mathematician's FI1 (W6) -->
+These are the formers' laws, exact at this instance. $\neg$ preserves and reflects determination, and a claim monotone together with its negation reads only the context, so over these contexts both are certifiable given it. Soundness alone is cheap: any claim can be written as one atom whose summary is the whole record and whose test reads the context$\decl{Log.Calculus.blind_den}$; that writing is sound and typed as owing everything$\decl{Log.Calculus.blind_kind}$.$\claim{b-images}$
+<!-- obl:b-images final:proved/machine via:Effective.Profiles.and_realized_iff, Effective.Profiles.or_realized_iff, Effective.Profiles.once_realized_iff, Effective.Profiles.not_realized_iff; moved from §VII with Prop. 35 (CR221); the blind writing (Log.Calculus.blind_den, Log.Calculus.blind_kind) moved from §VII's calc-best (nrd's §7 notes); the ¬ collapse is the mathematician's FI1 (W6) -->
+
+::: {#prp-formers}
+## The conditions under the formers
+$\decl{Factoring.conditions_stable_formers}$ Let $\varphi$ owe at most $T$ and $\psi$ at most $U$. At a closed $\Gamma$, $\varphi\wedge\psi$ owes at most $T\cup U$, and so does $\varphi\vee\psi$ where $\mathsf C$ is closed under $\vee$. At every $\Gamma$, $\neg\varphi$ owes $\mathsf D$ only if $\varphi$ does. $\blacklozenge\varphi$ is monotone, determined if $\varphi$ is, and, at a closed $\Gamma$ that certifies the graph of $\rightsquigarrow^{*}$, certifiable given the context if $\varphi$ is.
+:::
+
+A *language* for $\Gamma$ is a set of programs, folds and tests, whose denotations $\Gamma$ certifies; it is *complete for* $\Gamma$ when every claim certifiable given the context is one of its programs over the whole record, with a test that does not read the context wherever the claim is determined.
+
+::: {#prp-forced-instance}
+## The forced typing's instance
+$\decl{Effective.Profiles.cube_realized_pair}$$\decl{Effective.Language.atom_form_best}$ At $\Delta^0_1$ over the log's host, with the stratum's complete language, entries $\mathbb N\oplus\mathbb N$ and contexts $\mathrm{Bool}\times\mathrm{Bool}$: (i) $\tau$ takes every value in $2^{\Lambda}$; (ii) a type read off an atom's form alone, sound on every atom of that form, owes at least that form's calculated type.
+:::
+
+The instance is richer than that of @thm-cube so that each former's rule meets claims on independent halves of entries and contexts (@prp-images). The cube is not postulated: @thm-representation reads it off the verdicts$\decl{Effective.Profiles.profile_minimal_sufficient}$, and (i) realizes all of it; @thm-calc-forced is the best-possible clause at this instance.$\claim{b-forced-instance}$
+<!-- obl:b-forced-instance final:proved/machine via:Effective.Profiles.cube_realized_pair, Effective.Language.atom_form_best, Effective.Profiles.profile_minimal_sufficient; clauses (i)-(ii) of the forced typing, moved from §VII with the cube sentence (nrd's payoff brief, 2026-10-15) -->
+
+::: {#thm-calc-exact}
+## Exact for each claim, by some writing
+$\decl{Log.Calculus.exact_presentation}$ Over the log's host at a closed $\Gamma$, with a language complete for $\Gamma$ and $\mathcal Z$ nonempty, every claim $\varphi$ has a term $t$ with $\llbracket t\rrbracket=\varphi$ and $\vdash t:\tau(\varphi)$. At $\Delta^0_1$ the language of the stratum is complete$\decl{Effective.Language.codeLang_complete}$$\decl{Effective.Language.exact_presentation_computable}$.
+:::
+
+The writing is chosen knowing $\tau(\varphi)$, and given the claim as an index of a $\Sigma^0_1$ set, no procedure finds it, since whether the claim is monotone is a nontrivial property of the set, undecidable by Rice's theorem.$\claim{calc-exact-choice}$
+<!-- obl:calc-exact-choice final:proved/reader via:Log.Calculus.exact_presentation; the non-effectiveness is the module docstring's ("choosing that presentation is not effective"), by Rice, with the claim given as a Σ⁰₁ index (mathematician RR14) -->
+
+::: {#thm-class-equation}
+## The class equation
+$\decl{Effective.Language.class_equation}$$\decl{Effective.Profiles.cert_iff_det_given}$ At the computable stratum over the log's host, with the stratum's complete language and $\mathcal Z$ nonempty, $\{\llbracket t\rrbracket : \vdash t : \varnothing\} = \mathsf D\cap\mathsf C\cap\mathsf M$.
+:::
+
+Soundness gives one inclusion, and the complete language, which types every claim exactly, the other.$\claim{calc-class-equation}$
+<!-- obl:calc-class-equation final:proved/machine via:Effective.Language.class_equation (at foldHost codeLang, [Nonempty X]; mathematician RR-LC2), Effective.Profiles.cert_iff_det_given; the enduring reading is stated once, at the normal form (CR53, F9) -->
 
 ## B.2 The laws {#sec-b-laws .unnumbered}
 
@@ -48,7 +79,7 @@ The laws (@sec-practice), each a theorem, are listed here by rank, with what eac
 
 : The laws by rank, with what each is a corollary of and what it rests on. {#tbl-laws .column-page}
 
-**Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}). Replicated data keeps the presence claim co-safe with grow-only structures and tombstones, as CRDTs do [@shapiro-crdt-2011].$\claim{laws-erasure}$
+**Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}). Replicated data keeps the presence claim co-safe by making its record a monimograph, with grow-only structures and tombstones, as CRDTs do [@shapiro-crdt-2011].$\claim{laws-erasure}$
 <!-- obl:laws-erasure final:cited via:Factoring.presence_endures_iff_erases_nothing, Factoring.erases_nothing_of_presence_verifiable, Factoring.Owes, shapiro-crdt-2011 (read) -->
 
 ::: {#thm-refutation}
@@ -88,3 +119,6 @@ The algebraic laws of programming were presented as self-evident axioms or postu
 
 Two further systems, beside those of @tbl-practice, read against the model. With the stored chain as the record, linked timestamping makes the inclusion of a document monotone, included once and included after, and owes none for inclusion but a watcher for any current claim$\decl{Factoring.isTip_not_monotone}$ [@haber-stornetta-1991, §5.1, §6.1]. Common knowledge is what the meet of the parties' partitions fixes [@aumann-1976], a fact local to each party in Halpern and O'Neill's sense [@halpern-oneill-2002], and owes a witness for what no shared view fixes.$\claim{laws-readings}$
 <!-- obl:laws-readings final:proved/reader via:Factoring.isTip_not_monotone, haber-stornetta-1991 (pending: venue-checked, to read before submission, AR1057), aumann-1976, halpern-oneill-2002 (read in the journal and arXiv versions); the placements are readings, moved from the practice table -->
+
+Copy-on-write file systems and git are mixed cases of Erasure (@thm-erasure). Their stored layer keeps what it stored, the blocks behind snapshots and git's objects, so presence claims there are monotone and that layer is a monimograph, though only while nothing is collected or deleted: git's garbage collection prunes unreachable objects, and deleting a snapshot frees the blocks only it references. Their naming layer overwrites, so "file $f$ holds this content" and "ref $r$ points at commit $c$" are not monotone and owe a watcher. A protected branch, denied force pushes and deletion for everyone, so that it only fast-forwards, makes its history a monimograph: "commit $c$ is on main's history" is monotone, while "main points at $c$" is the newest-build claim of @sec-intro, owing a watcher. Industry thus builds monimographs at different strengths: by layer, while nothing is collected, and by policy.$\claim{laws-mixed}$
+<!-- obl:laws-mixed final:proved/reader via:Factoring.presence_endures_iff_erases_nothing, Factoring.overwrite_presence_not_verifiable, Factoring.isTip_not_monotone; the copy-on-write, git and protected-branch placements are readings from common knowledge, uncited (nrd's book note 2026-10-15-cow-and-git-are-mixed-monimographs.md); pending the mathematician; facts checked in the attribution sweep, AS20 (OpenZFS zfsprops(7): a snapshot's deletion frees the blocks only it references) and AS21 (branch protection must deny force pushes and deletion for everyone; admins bypass by default) -->

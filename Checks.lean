@@ -204,11 +204,13 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   verifier: its extension check lets the claim be checked at an earlier
   record, which is incrementality, not succinctness.
 * *the legs*: the necessity direction of the characterization, one leg per
-  condition, named as the paper's Corollary 6 names them: the Determination
+  condition, named as the paper's Corollary 6 names them: the determination
   leg (an enduring claim is determined, `Verifiable.determined`), the
-  Certifiability leg (certifiable where the stratum is closed and computes
-  the commitment function, `Verifiable.certifiable`) and the Endurance leg
-  (monotone, `Verifiable.monotone`), each read off `Verifiable.collapse`.
+  certifiability leg (certifiable where the stratum is closed and computes
+  the commitment function, `Verifiable.certifiable`) and the monotonicity
+  leg (monotone, `Verifiable.monotone`), each read off
+  `Verifiable.collapse`. Endurance is the name of a law, whose declaration
+  is the monotonicity leg (`Checks.Laws`).
   Neither grant enters them.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.
@@ -3446,6 +3448,33 @@ info: 'Evidence.grades_coarsest' depends on axioms: [propext]
 #flagship Evidence.grades_coarsest
 
 /--
+info: Evidence.baseLandmarks_eq_iff : ∀ (a b : Evidence.Bucket),
+  Evidence.baseLandmarks a = Evidence.baseLandmarks b ↔
+    a = b ∨
+      (a = Evidence.Bucket.vouched ∨ a = Evidence.Bucket.anonymous) ∧
+        (b = Evidence.Bucket.vouched ∨ b = Evidence.Bucket.anonymous)
+---
+info: 'Evidence.baseLandmarks_eq_iff' depends on axioms: [propext]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.baseLandmarks_eq_iff
+
+/--
+info: @Evidence.base_coarsest : ∀ {β : Type} (f : Evidence.Bucket → β)
+  (g : β → Bool × Bool),
+  (∀ (b : Evidence.Bucket), Evidence.baseLandmarks b = g (f b)) →
+    ∀ (a b : Evidence.Bucket),
+      f a = f b →
+        a = b ∨
+          (a = Evidence.Bucket.vouched ∨ a = Evidence.Bucket.anonymous) ∧
+            (b = Evidence.Bucket.vouched ∨ b = Evidence.Bucket.anonymous)
+---
+info: 'Evidence.base_coarsest' depends on axioms: [propext]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.base_coarsest
+
+/--
 info: @Evidence.readable_iff : ∀ {α γ : Type} (g : α → γ) (P : α → Bool),
   (∃ h, ∀ (a : α), P a = h (g a)) ↔ ∀ (a b : α), g a = g b → P a = P b
 ---
@@ -5365,6 +5394,8 @@ flagship_role Log.OffImage.windowScheme_not_imageSound necessity
 flagship_role Evidence.vouched_iff «theorem»
 flagship_role Evidence.landmarks_injective «theorem»
 flagship_role Evidence.grades_coarsest «theorem»
+flagship_role Evidence.baseLandmarks_eq_iff «theorem»
+flagship_role Evidence.base_coarsest «theorem»
 flagship_role Evidence.readable_iff «theorem»
 flagship_role Evidence.corroboration_not_graded realization
 flagship_role Evidence.closedClaim_monotone «theorem»
@@ -5494,7 +5525,7 @@ structures corollary: 18
 structures domain: 28
 structures necessity: 3
 structures realization: 38
-structures theorem: 98
+structures theorem: 100
 -/
 #guard_msgs in
 #tag_scan
