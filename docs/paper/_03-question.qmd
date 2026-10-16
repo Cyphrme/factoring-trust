@@ -1,6 +1,6 @@
 # The question and its three parameters {#sec-question}
 
-A verifier holds a record only through a commitment to it and is handed a certificate, evidence for the claim. It must accept some certificate whenever the claim holds, and a certificate it accepts must show the claim true at the record and, if the verdict is to last, at every record that one grows into. Three things are left open, its *parameters*; each can be *relaxed* to a trivial value at which, under the first grant, it asks nothing of the claim.$\claim{q-question}$
+A verifier holds a record only through a commitment to it and is handed a certificate, evidence for the claim. It must accept some certificate whenever the claim holds, and a certificate it accepts must show the claim true at the record and, if the verdict is to last, at every record that one grows into. Three things are left open, its *parameters*; each can be *relaxed* to a trivial value at which, under the first grant, it imposes nothing on the claim.$\claim{q-question}$
 <!-- obl:q-question final:directive -->
 
 ::: {#def-claims}
