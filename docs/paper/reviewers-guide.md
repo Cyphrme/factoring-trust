@@ -1,8 +1,4 @@
-<!-- GENERATED — DO NOT EDIT.
-     Regenerate with: python3 docs/paper/tools/make_appendices.py
-     Source: the claim markers in every section file index.qmd
-     includes (see that script's docstring for the marker regex and
-     the anchor convention the prose retrofit follows). -->
+<!-- GENERATED — DO NOT EDIT. Generated from the paper's claim markers. -->
 
 # Reviewer's guide
 
@@ -14,176 +10,176 @@ The supplementary companion to *Factoring Trust: An Exact Representation of Veri
 
 ## Claims
 
-Every claim in the body carries a grey letter: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration below, a citation (its key in `references.bib`), or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is attested at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. No claim is anonymous, so the paper meets its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge. The artifact also proves results the paper does not discuss, corollaries and supporting theorems each tagged in the build by its rank and its role ([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to explore.
+Every claim in the body carries a grey letter: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration below, a citation (its key in `references.bib`), or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; an *attested* one is cited at its source; a *given* one is stipulated; and an *anonymous* one is a claim nothing backs yet. A mechanized claim closes on the build's check of its declaration and the reader's check that the statement matches it; a reasoned one on the reader's check of the argument. The claim id is the claim's name in `Evidence/SelfInstance.lean`. No claim is anonymous, so the paper meets its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge. The artifact also proves results the paper does not discuss, corollaries and supporting theorems each tagged in the build by its rank and its role ([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to explore.
 
-| Claim | Obligation | Section | Grade | Backing |
+| Claim | Claim id | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
-| <a id="claim-a"></a>a | abs-question | abstract | cited | cites `tcsec-1985`; `rfc5914` |
+| <a id="claim-a"></a>a | abs-question | abstract | attested: cited | cites `tcsec-1985`; `rfc5914` |
 | <a id="claim-b"></a>b | abs-shape | abstract | reasoned: closes on the reader's check of the argument | D223, D90, D84, D83, D7 |
-| <a id="claim-c"></a>c | abs-characterization | abstract | mechanized: closes on the reader's re-run | D41, D43, D222, D8 |
+| <a id="claim-c"></a>c | abs-characterization | abstract | mechanized: closes on the reader's check of the statement | D41, D43, D222, D8 |
 | <a id="claim-d"></a>d | abs-faces | abstract | reasoned: closes on the reader's check of the argument | D92, D37, D93, D94, D95, D96 |
-| <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's re-run | D66, D68, D75, D70, D81, D29 |
-| <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's re-run | D149, D152, D150, D151, cites `rfc6962`; `rfc9162` |
-| <a id="claim-g"></a>g | abs-provenance | abstract | mechanized: closes on the reader's re-run | D176, D185, D186 |
+| <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's check of the statement | D66, D68, D75, D70, D81, D29 |
+| <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's check of the statement | D149, D152, D150, D151, cites `rfc6962`; `rfc9162` |
+| <a id="claim-g"></a>g | abs-provenance | abstract | mechanized: closes on the reader's check of the statement | D176, D185, D186 |
 | <a id="claim-h"></a>h | abs-thesis | abstract | reasoned: closes on the reader's check of the argument | D71, D39 |
-| <a id="claim-i"></a>i | intro-engage | I Introduction | cited | cites `tcsec-1985`; `rfc5914` |
-| <a id="claim-j"></a>j | model-thread | I Introduction | mechanized: closes on the reader's re-run | D1, D2, D3, D4, D5, D6, D92, D38, D29, cites `gilbert-lynch-2002`; `arora-barak-2009` |
-| <a id="claim-k"></a>k | intro-impossibility | I Introduction | mechanized: closes on the reader's re-run | D92, D37, D93, D94, D95, D96 |
+| <a id="claim-i"></a>i | intro-engage | I Introduction | attested: cited | cites `tcsec-1985`; `rfc5914` |
+| <a id="claim-j"></a>j | model-thread | I Introduction | mechanized: closes on the reader's check of the statement | D1, D2, D3, D4, D5, D6, D92, D38, D29, cites `gilbert-lynch-2002`; `arora-barak-2009` |
+| <a id="claim-k"></a>k | intro-impossibility | I Introduction | mechanized: closes on the reader's check of the statement | D92, D37, D93, D94, D95, D96 |
 | <a id="claim-l"></a>l | intro-identified | I Introduction | reasoned: closes on the reader's check of the argument | D92, D37, cites `gilbert-lynch-2002`; `rice-1953` |
 | <a id="claim-m"></a>m | intro-anchor | I Introduction | reasoned: closes on the reader's check of the argument | D92, D37, D93, D29, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
 | <a id="claim-n"></a>n | concl-bits | I Introduction | reasoned: closes on the reader's check of the argument | D69, D70, D81, D29, D100, D55, D44, cites `kleene-1952` |
-| <a id="claim-o"></a>o | intro-contributions | I Introduction | mechanized: closes on the reader's re-run | D41, D66, D75, D70, D81, D29, D244 |
-| <a id="claim-p"></a>p | char-related | I Introduction | cited | cites `kusters-2010`; `cortier-et-al-2016`; `blaze-feigenbaum-lacy-1996`; `ablp-1993`; `dowling-gunther-herath-stebila-2016`; `melara-et-al-2015`; `tomescu-et-al-2019`; `syta-et-al-2016` |
+| <a id="claim-o"></a>o | intro-contributions | I Introduction | mechanized: closes on the reader's check of the statement | D41, D66, D75, D70, D81, D29, D244 |
+| <a id="claim-p"></a>p | char-related | I Introduction | attested: cited | cites `kusters-2010`; `cortier-et-al-2016`; `blaze-feigenbaum-lacy-1996`; `ablp-1993`; `dowling-gunther-herath-stebila-2016`; `melara-et-al-2015`; `tomescu-et-al-2019`; `syta-et-al-2016` |
 | <a id="claim-q"></a>q | char-derived | I Introduction | reasoned: closes on the reader's check of the argument | D66, D71, D39 |
-| <a id="claim-r"></a>r | intro-built | I Introduction | mechanized: closes on the reader's re-run | D58, D43, D57, D135, D243, D140, D141, D142, D143, D178, D326, D202, D329 |
-| <a id="claim-s"></a>s | intro-handoff | I Introduction | stipulated | — |
+| <a id="claim-r"></a>r | intro-built | I Introduction | mechanized: closes on the reader's check of the statement | D58, D43, D57, D135, D243, D140, D141, D142, D143, D178, D326, D202, D329 |
+| <a id="claim-s"></a>s | intro-handoff | I Introduction | given: stipulated | — |
 | <a id="claim-t"></a>t | intro-gossip | I Introduction | reasoned: closes on the reader's check of the argument | D192, D197, D198, D39 |
-| <a id="claim-u"></a>u | intro-artifact | I Introduction | mechanized: closes on the reader's re-run | D7, D330 |
-| <a id="claim-v"></a>v | asm-count | I Introduction | mechanized: closes on the reader's re-run | D330, D331 |
-| <a id="claim-w"></a>w | q-trusted-base | II Threat model and grants | cited | D71, D66, cites `necula-pcc-1997` |
-| <a id="claim-x"></a>x | asm-grants | II Threat model and grants | stipulated | — |
-| <a id="claim-y"></a>y | asm-grant-one | II Threat model and grants | mechanized: closes on the reader's re-run | D18, D8, D9, D46, D48, D43, D222 |
+| <a id="claim-u"></a>u | intro-artifact | I Introduction | mechanized: closes on the reader's check of the statement | D7, D330 |
+| <a id="claim-v"></a>v | asm-count | I Introduction | mechanized: closes on the reader's check of the statement | D330, D331 |
+| <a id="claim-w"></a>w | q-trusted-base | II Threat model and grants | attested: cited | D71, D66, cites `necula-pcc-1997` |
+| <a id="claim-x"></a>x | asm-grants | II Threat model and grants | given: stipulated | — |
+| <a id="claim-y"></a>y | asm-grant-one | II Threat model and grants | mechanized: closes on the reader's check of the statement | D18, D8, D9, D46, D48, D43, D222 |
 | <a id="claim-z"></a>z | asm-deployed | II Threat model and grants | reasoned: closes on the reader's check of the argument | D45, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016` |
 | <a id="claim-aa"></a>aa | asm-grant-two | II Threat model and grants | reasoned: closes on the reader's check of the argument | — |
-| <a id="claim-ab"></a>ab | asm-power | II Threat model and grants | mechanized: closes on the reader's re-run | D10, D11, D41 |
-| <a id="claim-ac"></a>ac | asm-adversary | II Threat model and grants | stipulated | — |
-| <a id="claim-ad"></a>ad | asm-bounds | II Threat model and grants | stipulated | — |
-| <a id="claim-ae"></a>ae | q-question | III The question and its three parameters | stipulated | — |
-| <a id="claim-af"></a>af | q-example | III The question and its three parameters | stipulated | D121, D122, D154 |
+| <a id="claim-ab"></a>ab | asm-power | II Threat model and grants | mechanized: closes on the reader's check of the statement | D10, D11, D41 |
+| <a id="claim-ac"></a>ac | asm-adversary | II Threat model and grants | given: stipulated | — |
+| <a id="claim-ad"></a>ad | asm-bounds | II Threat model and grants | given: stipulated | — |
+| <a id="claim-ae"></a>ae | q-question | III The question and its three parameters | given: stipulated | — |
+| <a id="claim-af"></a>af | q-example | III The question and its three parameters | given: stipulated | D121, D122, D154 |
 | <a id="claim-ag"></a>ag | q-strata | III The question and its three parameters | reasoned: closes on the reader's check of the argument | D41, D52, D56 |
-| <a id="claim-ah"></a>ah | q-collapse | III The question and its three parameters | stipulated | — |
+| <a id="claim-ah"></a>ah | q-collapse | III The question and its three parameters | given: stipulated | — |
 | <a id="claim-ai"></a>ai | q-params-example | III The question and its three parameters | reasoned: closes on the reader's check of the argument | D19 |
-| <a id="claim-aj"></a>aj | q-admissible | III The question and its three parameters | mechanized: closes on the reader's re-run | D18, D8, D20, D21, D10, D11, D23, D24, D25, D26, D9 |
-| <a id="claim-ak"></a>ak | q-record-certifiable | III The question and its three parameters | mechanized: closes on the reader's re-run | D27, D28 |
+| <a id="claim-aj"></a>aj | q-admissible | III The question and its three parameters | mechanized: closes on the reader's check of the statement | D18, D8, D20, D21, D10, D11, D23, D24, D25, D26, D9 |
+| <a id="claim-ak"></a>ak | q-record-certifiable | III The question and its three parameters | mechanized: closes on the reader's check of the statement | D27, D28 |
 | <a id="claim-al"></a>al | q-standard | III The question and its three parameters | reasoned: closes on the reader's check of the argument | D30, D31, D14, D32, D54, cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `engelhardt-vandermeyden-moses-1998`; `clark-hunt-malacaria-2007`; `cover-thomas-2006`; `kleene-1952`; `lawvere-1969`; `alpern-schneider-1985`; `manna-pnueli-1990` |
-| <a id="claim-am"></a>am | char-legs | III The question and its three parameters | mechanized: closes on the reader's re-run | D33, D34, D35, D36, D27, D37, D223 |
-| <a id="claim-an"></a>an | q-parties | III The question and its three parameters | mechanized: closes on the reader's re-run | D39 |
+| <a id="claim-am"></a>am | char-legs | III The question and its three parameters | mechanized: closes on the reader's check of the statement | D33, D34, D35, D36, D27, D37, D223 |
+| <a id="claim-an"></a>an | q-parties | III The question and its three parameters | mechanized: closes on the reader's check of the statement | D39 |
 | <a id="claim-ao"></a>ao | q-example-owed | III The question and its three parameters | reasoned: closes on the reader's check of the argument | D121, D122, D154, D3, D39, D1 |
-| <a id="claim-ap"></a>ap | char-engage | IV The characterization | stipulated | — |
-| <a id="claim-aq"></a>aq | char-write-once | IV The characterization | mechanized: closes on the reader's re-run | D40 |
-| <a id="claim-ar"></a>ar | char-construction | IV The characterization | mechanized: closes on the reader's re-run | D41, D116, D33, D44, D43, D8, cites `genin-kelly-2017` |
+| <a id="claim-ap"></a>ap | char-engage | IV The characterization | given: stipulated | — |
+| <a id="claim-aq"></a>aq | char-write-once | IV The characterization | mechanized: closes on the reader's check of the statement | D40 |
+| <a id="claim-ar"></a>ar | char-construction | IV The characterization | mechanized: closes on the reader's check of the statement | D41, D116, D33, D44, D43, D8, cites `genin-kelly-2017` |
 | <a id="claim-as"></a>as | char-shortfall | IV The characterization | reasoned: closes on the reader's check of the argument | D33, D42 |
-| <a id="claim-at"></a>at | char-witnessed | IV The characterization | mechanized: closes on the reader's re-run | D45, D9 |
-| <a id="claim-au"></a>au | char-deployed | IV The characterization | mechanized: closes on the reader's re-run | D46, D51, D48, D49, D50, D211, D212, D213, D332, D214, D333, D45, cites `merkle-1989`; `rfc6962`; `tamassia-2003`; `miller-hicks-katz-shi-2014` |
-| <a id="claim-av"></a>av | char-main | IV The characterization | mechanized: closes on the reader's re-run | D41, D42, D8, D33, D52, D56, D53, D54 |
+| <a id="claim-at"></a>at | char-witnessed | IV The characterization | mechanized: closes on the reader's check of the statement | D45, D9 |
+| <a id="claim-au"></a>au | char-deployed | IV The characterization | mechanized: closes on the reader's check of the statement | D46, D51, D48, D49, D50, D211, D212, D213, D332, D214, D333, D45, cites `merkle-1989`; `rfc6962`; `tamassia-2003`; `miller-hicks-katz-shi-2014` |
+| <a id="claim-av"></a>av | char-main | IV The characterization | mechanized: closes on the reader's check of the statement | D41, D42, D8, D33, D52, D56, D53, D54 |
 | <a id="claim-aw"></a>aw | rep-open | IV The characterization | reasoned: closes on the reader's check of the argument | D55, D41, D16, D334, D56, cites `abramsky-1991`; `abramsky-jung-1994`; `smyth-1983` |
-| <a id="claim-ax"></a>ax | char-given | IV The characterization | mechanized: closes on the reader's re-run | D58, D8, D43, D57, D59, D329 |
+| <a id="claim-ax"></a>ax | char-given | IV The characterization | mechanized: closes on the reader's check of the statement | D58, D8, D43, D57, D59, D329 |
 | <a id="claim-ay"></a>ay | char-erasure | IV The characterization | reasoned: closes on the reader's check of the argument | D57, D60, D61, D335 |
-| <a id="claim-az"></a>az | char-local-vectors | V The representation and completeness | mechanized: closes on the reader's re-run | D65, D63, D64 |
-| <a id="claim-ba"></a>ba | char-representation | V The representation and completeness | mechanized: closes on the reader's re-run | D66, D67, D68, D39, D69, D70, D336, D65 |
-| <a id="claim-bb"></a>bb | char-owners | V The representation and completeness | mechanized: closes on the reader's re-run | D71, D92, D37, D93 |
+| <a id="claim-az"></a>az | char-local-vectors | V The representation and completeness | mechanized: closes on the reader's check of the statement | D65, D63, D64 |
+| <a id="claim-ba"></a>ba | char-representation | V The representation and completeness | mechanized: closes on the reader's check of the statement | D66, D67, D68, D39, D69, D70, D336, D65 |
+| <a id="claim-bb"></a>bb | char-owners | V The representation and completeness | mechanized: closes on the reader's check of the statement | D71, D92, D37, D93 |
 | <a id="claim-bc"></a>bc | rep-example | V The representation and completeness | reasoned: closes on the reader's check of the argument | D68, D121, D122, D154 |
-| <a id="claim-bd"></a>bd | char-uniqueness | V The representation and completeness | mechanized: closes on the reader's re-run | D75, D71, D76, D77, D337, D338, cites `birkhoff-1948`; `ore-1944` |
-| <a id="claim-be"></a>be | char-cube | V The representation and completeness | mechanized: closes on the reader's re-run | D29, D78, D79, D62, D3, D6, D80, cites `turing-1936` |
-| <a id="claim-bf"></a>bf | char-armstrong | V The representation and completeness | mechanized: closes on the reader's re-run | D81, D82, D69, D65, D29, D25, cites `abiteboul-hull-vianu` |
-| <a id="claim-bg"></a>bg | intro-short | V The representation and completeness | mechanized: closes on the reader's re-run | D43, D222, D85, D84, D83, D75 |
-| <a id="claim-bh"></a>bh | char-scope | V The representation and completeness | mechanized: closes on the reader's re-run | D89, D90, D91 |
+| <a id="claim-bd"></a>bd | char-uniqueness | V The representation and completeness | mechanized: closes on the reader's check of the statement | D75, D71, D76, D77, D337, D338, cites `birkhoff-1948`; `ore-1944` |
+| <a id="claim-be"></a>be | char-cube | V The representation and completeness | mechanized: closes on the reader's check of the statement | D29, D78, D79, D62, D3, D6, D80, cites `turing-1936` |
+| <a id="claim-bf"></a>bf | char-armstrong | V The representation and completeness | mechanized: closes on the reader's check of the statement | D81, D82, D69, D65, D29, D25, cites `abiteboul-hull-vianu` |
+| <a id="claim-bg"></a>bg | intro-short | V The representation and completeness | mechanized: closes on the reader's check of the statement | D43, D222, D85, D84, D83, D75 |
+| <a id="claim-bh"></a>bh | char-scope | V The representation and completeness | mechanized: closes on the reader's check of the statement | D89, D90, D91 |
 | <a id="claim-bi"></a>bi | char-prior | V The representation and completeness | reasoned: closes on the reader's check of the argument | cites `gollmann-2006`; `suzuki-abe-2026` |
-| <a id="claim-bj"></a>bj | rep-engage | VI Faces and exits | mechanized: closes on the reader's re-run | D92, D37, D93, D34, D36, D35, D94, D95, D96, cites `gilbert-lynch-2002` |
+| <a id="claim-bj"></a>bj | rep-engage | VI Faces and exits | mechanized: closes on the reader's check of the statement | D92, D37, D93, D34, D36, D35, D94, D95, D96, cites `gilbert-lynch-2002` |
 | <a id="claim-bk"></a>bk | rep-one-form | VI Faces and exits | reasoned: closes on the reader's check of the argument | D71, D92, D37, D93, D73 |
-| <a id="claim-bl"></a>bl | rep-eon-thm | VI Faces and exits | mechanized: closes on the reader's re-run | D93, D35, D96 |
-| <a id="claim-bm"></a>bm | rep-repair | VI Faces and exits | mechanized: closes on the reader's re-run | D66, D83, D97, D98, D99 |
+| <a id="claim-bl"></a>bl | rep-eon-thm | VI Faces and exits | mechanized: closes on the reader's check of the statement | D93, D35, D96 |
+| <a id="claim-bm"></a>bm | rep-repair | VI Faces and exits | mechanized: closes on the reader's check of the statement | D66, D83, D97, D98, D99 |
 | <a id="claim-bn"></a>bn | rep-delta2 | VI Faces and exits | reasoned: closes on the reader's check of the argument | — |
-| <a id="claim-bo"></a>bo | rep-exits | VI Faces and exits | cited | D94, cites `gilbert-lynch-2002`; `hellerstein-alvaro-2020` |
-| <a id="claim-bp"></a>bp | rep-rice | VI Faces and exits | cited | D100, cites `kleene-1952`; `rice-1953`; `johnson-1977` |
-| <a id="claim-bq"></a>bq | rep-eon | VI Faces and exits | cited | D102, D104, D103, D96, cites `li-feigenbaum-2001`; `rivest-1998` |
+| <a id="claim-bo"></a>bo | rep-exits | VI Faces and exits | attested: cited | D94, cites `gilbert-lynch-2002`; `hellerstein-alvaro-2020` |
+| <a id="claim-bp"></a>bp | rep-rice | VI Faces and exits | attested: cited | D100, cites `kleene-1952`; `rice-1953`; `johnson-1977` |
+| <a id="claim-bq"></a>bq | rep-eon | VI Faces and exits | attested: cited | D102, D104, D103, D96, cites `li-feigenbaum-2001`; `rivest-1998` |
 | <a id="claim-br"></a>br | rep-calm | VI Faces and exits | reasoned: closes on the reader's check of the argument | D101, D35, cites `ameloot-neven-vandenbussche-2013`; `hellerstein-alvaro-2020` |
-| <a id="claim-bs"></a>bs | rep-asof | VI Faces and exits | mechanized: closes on the reader's re-run | D102, D103, D104 |
-| <a id="claim-bt"></a>bt | rep-asymmetry | VI Faces and exits | mechanized: closes on the reader's re-run | D105, D106, D107, D108, D109, D110, D111, D112 |
-| <a id="claim-bu"></a>bu | rep-close | VI Faces and exits | stipulated | — |
-| <a id="claim-bv"></a>bv | q-least-owed | VI Faces and exits | mechanized: closes on the reader's re-run | D113, D114, D339, D39 |
+| <a id="claim-bs"></a>bs | rep-asof | VI Faces and exits | mechanized: closes on the reader's check of the statement | D102, D103, D104 |
+| <a id="claim-bt"></a>bt | rep-asymmetry | VI Faces and exits | mechanized: closes on the reader's check of the statement | D105, D106, D107, D108, D109, D110, D111, D112 |
+| <a id="claim-bu"></a>bu | rep-close | VI Faces and exits | given: stipulated | — |
+| <a id="claim-bv"></a>bv | q-least-owed | VI Faces and exits | mechanized: closes on the reader's check of the statement | D113, D114, D339, D39 |
 | <a id="claim-bw"></a>bw | log-engage | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D115, D120, D116 |
-| <a id="claim-bx"></a>bx | log-erasure | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D117, D57, D115, D120, D340 |
+| <a id="claim-bx"></a>bx | log-erasure | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D117, D57, D115, D120, D340 |
 | <a id="claim-by"></a>by | log-key-expiry | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D121, D341, D342, D122, D71, D46, D104 |
-| <a id="claim-bz"></a>bz | calc-atoms | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D126, D127, D129, D128, D343, D344, D345, D92, D37, D93 |
-| <a id="claim-ca"></a>ca | calc-sound | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D131, D241, D132, D133, D112, D134, D115, D116 |
-| <a id="claim-cb"></a>cb | calc-best | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D242, D243, D135, D136, D244, D137, D138, D139, cites `cousot-cousot-1979` |
-| <a id="claim-cc"></a>cc | calc-class | VII The log, and the calculus over it | cited | cites `orbaek-1995`; `orbaek-palsberg-1997` |
-| <a id="claim-cd"></a>cd | calc-exact | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D89, D346, D241, D135, cites `giacobazzi-ranzato-scozzari-2000` |
-| <a id="claim-ce"></a>ce | calc-images | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D140, D141, D142, D143 |
-| <a id="claim-cf"></a>cf | log-recombining | VII The log, and the calculus over it | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
-| <a id="claim-cg"></a>cg | log-boundary | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D153, D268, D269, D270, D271, D272, D273, D274, D144, D145, D147, D148, D146, D347, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-bz"></a>bz | calc-atoms | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D126, D127, D129, D128, D343, D344, D345, D92, D37, D93 |
+| <a id="claim-ca"></a>ca | calc-sound | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D131, D241, D132, D133, D112, D134, D115, D116 |
+| <a id="claim-cb"></a>cb | calc-best | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D242, D243, D135, D136, D244, D137, D138, D139, cites `cousot-cousot-1979` |
+| <a id="claim-cc"></a>cc | calc-class | VII The log, and the calculus over it | attested: cited | cites `orbaek-1995`; `orbaek-palsberg-1997` |
+| <a id="claim-cd"></a>cd | calc-exact | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D89, D346, D241, D135, cites `giacobazzi-ranzato-scozzari-2000` |
+| <a id="claim-ce"></a>ce | calc-images | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D140, D141, D142, D143 |
+| <a id="claim-cf"></a>cf | log-recombining | VII The log, and the calculus over it | attested: cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
+| <a id="claim-cg"></a>cg | log-boundary | VII The log, and the calculus over it | mechanized: closes on the reader's check of the statement | D153, D268, D269, D270, D271, D272, D273, D274, D144, D145, D147, D148, D146, D347, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
 | <a id="claim-ch"></a>ch | log-why | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D149, D152, D150, D153, cites `kilian-1992` |
 | <a id="claim-ci"></a>ci | log-eusynoptic-def | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D149, D150, D152, D153, cites `rfc9162`; `kilian-1992` |
 | <a id="claim-cj"></a>cj | log-key-price | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D158, D348, D156, D157, D159, D160, D154, D155 |
-| <a id="claim-ck"></a>ck | ev-engage | VIII What artifacts stand on | stipulated | — |
-| <a id="claim-cl"></a>cl | calc-binds | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D161, D162 |
-| <a id="claim-cm"></a>cm | ev-defs | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D163, D164, D165, D349, D167, D166, D173, D172, D299, D300, D92, D330 |
-| <a id="claim-cn"></a>cn | ev-strip | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D175 |
-| <a id="claim-co"></a>co | ev-threshold | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D176, D350, D351, cites `parno-2008` |
-| <a id="claim-cp"></a>cp | ev-grounding | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D183, D184, D177, D178, D180, D167, D181, D92, D182, D352, D179, D330 |
-| <a id="claim-cq"></a>cq | ev-admission | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D307, D301, D302, D303, D304, D305, D306, D185, D186, D188, D308, cites `antoniou-2001`; `modgil-prakken-2014` |
-| <a id="claim-cr"></a>cr | ev-closure | VIII What artifacts stand on | mechanized: closes on the reader's re-run | D189, D353, D134, D324, D325, D116, D9, D190, D191, D326, D188, D297, D293, D354 |
-| <a id="claim-cs"></a>cs | prac-engage | IX What deployed systems owe, and the laws | stipulated | — |
+| <a id="claim-ck"></a>ck | ev-engage | VIII What artifacts stand on | given: stipulated | — |
+| <a id="claim-cl"></a>cl | calc-binds | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D161, D162 |
+| <a id="claim-cm"></a>cm | ev-defs | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D163, D164, D165, D349, D167, D166, D173, D172, D299, D300, D92, D330 |
+| <a id="claim-cn"></a>cn | ev-strip | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D175 |
+| <a id="claim-co"></a>co | ev-threshold | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D176, D350, D351, cites `parno-2008` |
+| <a id="claim-cp"></a>cp | ev-grounding | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D183, D184, D177, D178, D180, D167, D181, D92, D182, D352, D179, D330 |
+| <a id="claim-cq"></a>cq | ev-admission | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D307, D301, D302, D303, D304, D305, D306, D185, D186, D188, D308, cites `antoniou-2001`; `modgil-prakken-2014` |
+| <a id="claim-cr"></a>cr | ev-closure | VIII What artifacts stand on | mechanized: closes on the reader's check of the statement | D189, D353, D134, D324, D325, D116, D9, D190, D191, D326, D188, D297, D293, D354 |
+| <a id="claim-cs"></a>cs | prac-engage | IX What deployed systems owe, and the laws | given: stipulated | — |
 | <a id="claim-ct"></a>ct | prac-table | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D192, D198, D28, D68, D33, D57, cites `rfc6962`; `rfc9162`; `gilbert-lynch-2002`; `ban-1989`; `nakamoto-2008`; `in-toto`; `slsa`; `fre-902`; `dolstra-2004` |
 | <a id="claim-cu"></a>cu | prac-placed | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D68, D27, D113, D57, D33, cites `dolstra-2004`; `rice-1953` |
 | <a id="claim-cv"></a>cv | laws-equivocation | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D200, D201, D93, D92, D192, D193, D194, D195, D199, D196, D197, D198, D35, D9, D53, D355, D329, cites `mazieres-shasha-2002`; `sundr-2004` |
 | <a id="claim-cw"></a>cw | prac-remedies | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D192, D33, D39, cites `rfc6962` |
-| <a id="claim-cx"></a>cx | laws-five | IX What deployed systems owe, and the laws | mechanized: closes on the reader's re-run | D202, D250, D251, D252, D329, D356 |
+| <a id="claim-cx"></a>cx | laws-five | IX What deployed systems owe, and the laws | mechanized: closes on the reader's check of the statement | D202, D250, D251, D252, D329, D356 |
 | <a id="claim-cy"></a>cy | laws-identity | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D113, D39 |
-| <a id="claim-cz"></a>cz | prac-self | IX What deployed systems owe, and the laws | mechanized: closes on the reader's re-run | D203, D204, D357, D205, D206, D358 |
-| <a id="claim-da"></a>da | prac-verdict | IX What deployed systems owe, and the laws | mechanized: closes on the reader's re-run | D207, D359, D360 |
+| <a id="claim-cz"></a>cz | prac-self | IX What deployed systems owe, and the laws | mechanized: closes on the reader's check of the statement | D203, D204, D357, D205, D206, D358 |
+| <a id="claim-da"></a>da | prac-verdict | IX What deployed systems owe, and the laws | mechanized: closes on the reader's check of the statement | D207, D359, D360 |
 | <a id="claim-db"></a>db | prac-pinned | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D209, D330, D361 |
 | <a id="claim-dc"></a>dc | prac-fixed | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | — |
-| <a id="claim-dd"></a>dd | prac-godel | IX What deployed systems owe, and the laws | cited | D208, cites `godel-1931`; `thompson-1984` |
-| <a id="claim-de"></a>de | concl-instruction | X Conclusion | mechanized: closes on the reader's re-run | D41, D43, D222, D8, D68, D66, D75, D81, D29, D80, D71, D39 |
+| <a id="claim-dd"></a>dd | prac-godel | IX What deployed systems owe, and the laws | attested: cited | D208, cites `godel-1931`; `thompson-1984` |
+| <a id="claim-de"></a>de | concl-instruction | X Conclusion | mechanized: closes on the reader's check of the statement | D41, D43, D222, D8, D68, D66, D75, D81, D29, D80, D71, D39 |
 | <a id="claim-df"></a>df | concl-retro | X Conclusion | reasoned: closes on the reader's check of the argument | cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `kleene-1952`; `hellerstein-alvaro-2020` |
-| <a id="claim-dg"></a>dg | concl-fine | X Conclusion | mechanized: closes on the reader's re-run | D70, D69, D81, D29 |
+| <a id="claim-dg"></a>dg | concl-fine | X Conclusion | mechanized: closes on the reader's check of the statement | D70, D69, D81, D29 |
 | <a id="claim-dh"></a>dh | concl-fields | X Conclusion | reasoned: closes on the reader's check of the argument | D30, D100, D55, D75, D29, D33 |
-| <a id="claim-di"></a>di | concl-payoffs | X Conclusion | stipulated | — |
+| <a id="claim-di"></a>di | concl-payoffs | X Conclusion | given: stipulated | — |
 | <a id="claim-dj"></a>dj | concl-thesis | X Conclusion | reasoned: closes on the reader's check of the argument | D75, D83, D84, D55, D56, cites `turing-1936`; `kleene-1952` |
-| <a id="claim-dk"></a>dk | concl-open | X Conclusion | stipulated | D34, D35, D140, D141, D142, D143 |
-| <a id="claim-dl"></a>dl | concl-parties | X Conclusion | mechanized: closes on the reader's re-run | D39, D71, D66, D92, D37, D93 |
-| <a id="claim-dm"></a>dm | ack-ai | X Conclusion | stipulated | — |
-| <a id="claim-dn"></a>dn | a-grant-one | appendix A | mechanized: closes on the reader's re-run | D18, D8, D9, D45, D209 |
-| <a id="claim-do"></a>do | a-binding | appendix A | mechanized: closes on the reader's re-run | D49, D48, D46, D210, D211, D215, D212, D213, D214, D216, D217, D218, D219, D220, D221, D222, D362, D363 |
+| <a id="claim-dk"></a>dk | concl-open | X Conclusion | given: stipulated | D34, D35, D140, D141, D142, D143 |
+| <a id="claim-dl"></a>dl | concl-parties | X Conclusion | mechanized: closes on the reader's check of the statement | D39, D71, D66, D92, D37, D93 |
+| <a id="claim-dm"></a>dm | ack-ai | X Conclusion | given: stipulated | — |
+| <a id="claim-dn"></a>dn | a-grant-one | appendix A | mechanized: closes on the reader's check of the statement | D18, D8, D9, D45, D209 |
+| <a id="claim-do"></a>do | a-binding | appendix A | mechanized: closes on the reader's check of the statement | D49, D48, D46, D210, D211, D215, D212, D213, D214, D216, D217, D218, D219, D220, D221, D222, D362, D363 |
 | <a id="claim-dp"></a>dp | asm-transfer | appendix A | reasoned: closes on the reader's check of the argument | D209, D210, D215, D223, D34, D35, D36, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016`; `rogaway-2006`; `stevens-et-al-2017` |
 | <a id="claim-dq"></a>dq | a-grant-two | appendix A | reasoned: closes on the reader's check of the argument | D17 |
-| <a id="claim-dr"></a>dr | asm-count-kinds | appendix A | mechanized: closes on the reader's re-run | D330, D331 |
+| <a id="claim-dr"></a>dr | asm-count-kinds | appendix A | mechanized: closes on the reader's check of the statement | D330, D331 |
 | <a id="claim-ds"></a>ds | asm-openers | appendix A | reasoned: closes on the reader's check of the argument | D364, D365, D366 |
-| <a id="claim-dt"></a>dt | asm-structural | appendix A | mechanized: closes on the reader's re-run | D367, D368, D224, D225, D226, D227, D228 |
+| <a id="claim-dt"></a>dt | asm-structural | appendix A | mechanized: closes on the reader's check of the statement | D367, D368, D224, D225, D226, D227, D228 |
 | <a id="claim-du"></a>du | char-error | appendix A | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-dv"></a>dv | asm-polynomial | appendix A | reasoned: closes on the reader's check of the argument | D34, D35, D116 |
 | <a id="claim-dw"></a>dw | char-three | appendix A | reasoned: closes on the reader's check of the argument | D369, D370, cites `kleene-1952`; `cook-reckhow-1979` |
 | <a id="claim-dx"></a>dx | a-table | appendix A | reasoned: closes on the reader's check of the argument | D223, D27, D216, D362, D83, D46, D90, D40, D369 |
-| <a id="claim-dy"></a>dy | a-levers | appendix A | mechanized: closes on the reader's re-run | D90, D223, D12 |
-| <a id="claim-dz"></a>dz | a-monitors | appendix A | cited | cites `alpern-schneider-1985`; `manna-pnueli-1990`; `schneider-2000`; `basin-juge-klaedtke-zalinescu-2013`; `bauer-leucker-schallhart-2011` |
-| <a id="claim-ea"></a>ea | a-moved3 | appendix A | mechanized: closes on the reader's re-run | D230, D28, cites `moses-1988`; `halpern-moses-vardi-1994` |
-| <a id="claim-eb"></a>eb | char-rank | appendix A | mechanized: closes on the reader's re-run | D233, D232, D80, D234, D29, cites `arora-barak-2009`; `bun-2019` |
-| <a id="claim-ec"></a>ec | rep-pins | appendix A | mechanized: closes on the reader's re-run | D235, D236 |
-| <a id="claim-ed"></a>ed | calc-formers | appendix B | mechanized: closes on the reader's re-run | D238, D124, D161, D162, D132, D103, D237, D371, cites `abramsky-1991`; `vickers-2014`; `artemov-fitting-sep`; `basin-klaedtke-marinovic-zalinescu-2015`; `tangwongsan-2015` |
-| <a id="claim-ee"></a>ee | b-images | appendix B | mechanized: closes on the reader's re-run | D140, D141, D142, D143, D239, D240 |
-| <a id="claim-ef"></a>ef | b-forced-instance | appendix B | mechanized: closes on the reader's re-run | D242, D243, D244 |
+| <a id="claim-dy"></a>dy | a-levers | appendix A | mechanized: closes on the reader's check of the statement | D90, D223, D12 |
+| <a id="claim-dz"></a>dz | a-monitors | appendix A | attested: cited | cites `alpern-schneider-1985`; `manna-pnueli-1990`; `schneider-2000`; `basin-juge-klaedtke-zalinescu-2013`; `bauer-leucker-schallhart-2011` |
+| <a id="claim-ea"></a>ea | a-moved3 | appendix A | mechanized: closes on the reader's check of the statement | D230, D28, cites `moses-1988`; `halpern-moses-vardi-1994` |
+| <a id="claim-eb"></a>eb | char-rank | appendix A | mechanized: closes on the reader's check of the statement | D233, D232, D80, D234, D29, cites `arora-barak-2009`; `bun-2019` |
+| <a id="claim-ec"></a>ec | rep-pins | appendix A | mechanized: closes on the reader's check of the statement | D235, D236 |
+| <a id="claim-ed"></a>ed | calc-formers | appendix B | mechanized: closes on the reader's check of the statement | D238, D124, D161, D162, D132, D103, D237, D371, cites `abramsky-1991`; `vickers-2014`; `artemov-fitting-sep`; `basin-klaedtke-marinovic-zalinescu-2015`; `tangwongsan-2015` |
+| <a id="claim-ee"></a>ee | b-images | appendix B | mechanized: closes on the reader's check of the statement | D140, D141, D142, D143, D239, D240 |
+| <a id="claim-ef"></a>ef | b-forced-instance | appendix B | mechanized: closes on the reader's check of the statement | D242, D243, D244 |
 | <a id="claim-eg"></a>eg | calc-exact-choice | appendix B | reasoned: closes on the reader's check of the argument | D245 |
-| <a id="claim-eh"></a>eh | calc-class-equation | appendix B | mechanized: closes on the reader's re-run | D248, D4 |
-| <a id="claim-ei"></a>ei | laws-ranks | appendix B | mechanized: closes on the reader's re-run | D202, D260, D329, D330, D356 |
-| <a id="claim-ej"></a>ej | laws-erasure | appendix B | cited | D57, D372, D39, cites `shapiro-crdt-2011` |
-| <a id="claim-ek"></a>ek | laws-refutation | appendix B | mechanized: closes on the reader's re-run | D249, D104, D373, cites `popper-1959` |
-| <a id="claim-el"></a>el | laws-least-owed | appendix B | mechanized: closes on the reader's re-run | D113, D39, cites `fisher-1922`; `neyman-1935` |
-| <a id="claim-em"></a>em | laws-conservation | appendix B | mechanized: closes on the reader's re-run | D250, D251, D252 |
-| <a id="claim-en"></a>en | laws-image | appendix B | mechanized: closes on the reader's re-run | D255, D253, D254, D374, D375, D256, cites `lawvere-1969` |
-| <a id="claim-eo"></a>eo | laws-cover | appendix B | mechanized: closes on the reader's re-run | D257, D82, D33, D258, D259, D140, D141, D142, D143, D250, D251, D252 |
-| <a id="claim-ep"></a>ep | laws-table | appendix B | mechanized: closes on the reader's re-run | D202, D260, D261, D329, D330, D356, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
+| <a id="claim-eh"></a>eh | calc-class-equation | appendix B | mechanized: closes on the reader's check of the statement | D248, D4 |
+| <a id="claim-ei"></a>ei | laws-ranks | appendix B | mechanized: closes on the reader's check of the statement | D202, D260, D329, D330, D356 |
+| <a id="claim-ej"></a>ej | laws-erasure | appendix B | attested: cited | D57, D372, D39, cites `shapiro-crdt-2011` |
+| <a id="claim-ek"></a>ek | laws-refutation | appendix B | mechanized: closes on the reader's check of the statement | D249, D104, D373, cites `popper-1959` |
+| <a id="claim-el"></a>el | laws-least-owed | appendix B | mechanized: closes on the reader's check of the statement | D113, D39, cites `fisher-1922`; `neyman-1935` |
+| <a id="claim-em"></a>em | laws-conservation | appendix B | mechanized: closes on the reader's check of the statement | D250, D251, D252 |
+| <a id="claim-en"></a>en | laws-image | appendix B | mechanized: closes on the reader's check of the statement | D255, D253, D254, D374, D375, D256, cites `lawvere-1969` |
+| <a id="claim-eo"></a>eo | laws-cover | appendix B | mechanized: closes on the reader's check of the statement | D257, D82, D33, D258, D259, D140, D141, D142, D143, D250, D251, D252 |
+| <a id="claim-ep"></a>ep | laws-table | appendix B | mechanized: closes on the reader's check of the statement | D202, D260, D261, D329, D330, D356, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
 | <a id="claim-eq"></a>eq | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D6, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
 | <a id="claim-er"></a>er | laws-mixed | appendix B | reasoned: closes on the reader's check of the argument | D57, D335, D6 |
-| <a id="claim-es"></a>es | log-width-credit | appendix C | cited | D262, cites `buhrman-dewolf-2002` |
-| <a id="claim-et"></a>et | log-width | appendix C | mechanized: closes on the reader's re-run | D265, D262, D263, D264, D267, D266, D285 |
-| <a id="claim-eu"></a>eu | log-summaries | appendix C | mechanized: closes on the reader's re-run | D274, D376, D152, D275, D276, D277, D278, cites `gray-data-cube-1997` |
+| <a id="claim-es"></a>es | log-width-credit | appendix C | attested: cited | D262, cites `buhrman-dewolf-2002` |
+| <a id="claim-et"></a>et | log-width | appendix C | mechanized: closes on the reader's check of the statement | D265, D262, D263, D264, D267, D266, D285 |
+| <a id="claim-eu"></a>eu | log-summaries | appendix C | mechanized: closes on the reader's check of the statement | D274, D376, D152, D275, D276, D277, D278, cites `gray-data-cube-1997` |
 | <a id="claim-ev"></a>ev | log-members | appendix C | reasoned: closes on the reader's check of the argument | D276, D277 |
 | <a id="claim-ew"></a>ew | log-eusynoptic | appendix C | reasoned: closes on the reader's check of the argument | D279, D277, D280, D281, D282, D283, D284, cites `rfc9162`; `todd-2012`; `transparency-dev-compact-ranges`; `tamassia-triandopoulos-2005` |
-| <a id="claim-ex"></a>ex | log-separation | appendix C | cited | D285, cites `arora-barak-2009` |
-| <a id="claim-ey"></a>ey | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D286, D147, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
-| <a id="claim-ez"></a>ez | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D287, D288, D289 |
-| <a id="claim-fa"></a>fa | log-normal-form | appendix C | mechanized: closes on the reader's re-run | D115, D28, D116, D290 |
-| <a id="claim-fb"></a>fb | log-generators | appendix C | mechanized: closes on the reader's re-run | D291, D292, D119 |
-| <a id="claim-fc"></a>fc | ev-running | appendix D | mechanized: closes on the reader's re-run | D175, D187, D294, D295, D296, D293, D377, cites `caminada-amgoud-2007` |
-| <a id="claim-fd"></a>fd | ev-details | appendix D | mechanized: closes on the reader's re-run | D298, D169, D299, D300 |
-| <a id="claim-fe"></a>fe | ev-bounded-valid | appendix D | mechanized: closes on the reader's re-run | D307 |
-| <a id="claim-ff"></a>ff | ev-neither | appendix D | mechanized: closes on the reader's re-run | D309, D308, D249 |
-| <a id="claim-fg"></a>fg | ev-faults | appendix D | mechanized: closes on the reader's re-run | D310, D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322 |
-| <a id="claim-fh"></a>fh | prac-trace | appendix D | mechanized: closes on the reader's re-run | D205, D206, D378, D379, D323, D380 |
-| <a id="claim-fi"></a>fi | ev-flattening | appendix D | mechanized: closes on the reader's re-run | D324, D325 |
-| <a id="claim-fj"></a>fj | ev-standing | appendix D | mechanized: closes on the reader's re-run | D326, D53, D327, D328 |
+| <a id="claim-ex"></a>ex | log-separation | appendix C | attested: cited | D285, cites `arora-barak-2009` |
+| <a id="claim-ey"></a>ey | log-boundary-credit | appendix C | mechanized: closes on the reader's check of the statement | D286, D147, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-ez"></a>ez | log-boundary-readings | appendix C | mechanized: closes on the reader's check of the statement | D287, D288, D289 |
+| <a id="claim-fa"></a>fa | log-normal-form | appendix C | mechanized: closes on the reader's check of the statement | D115, D28, D116, D290 |
+| <a id="claim-fb"></a>fb | log-generators | appendix C | mechanized: closes on the reader's check of the statement | D291, D292, D119 |
+| <a id="claim-fc"></a>fc | ev-running | appendix D | mechanized: closes on the reader's check of the statement | D175, D187, D294, D295, D296, D293, D377, cites `caminada-amgoud-2007` |
+| <a id="claim-fd"></a>fd | ev-details | appendix D | mechanized: closes on the reader's check of the statement | D298, D169, D299, D300 |
+| <a id="claim-fe"></a>fe | ev-bounded-valid | appendix D | mechanized: closes on the reader's check of the statement | D307 |
+| <a id="claim-ff"></a>ff | ev-neither | appendix D | mechanized: closes on the reader's check of the statement | D309, D308, D249 |
+| <a id="claim-fg"></a>fg | ev-faults | appendix D | mechanized: closes on the reader's check of the statement | D310, D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322 |
+| <a id="claim-fh"></a>fh | prac-trace | appendix D | mechanized: closes on the reader's check of the statement | D205, D206, D378, D379, D323, D380 |
+| <a id="claim-fi"></a>fi | ev-flattening | appendix D | mechanized: closes on the reader's check of the statement | D324, D325 |
+| <a id="claim-fj"></a>fj | ev-standing | appendix D | mechanized: closes on the reader's check of the statement | D326, D53, D327, D328 |
 
 ## Declarations
 
@@ -372,7 +368,7 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D179"></a>D179 | **The open surface of `as`**: everything the roots stand on (`parts as`) minus its `closed` members — every part that classifies into one of the three buckets other than `closed`. | `Evidence.openSurface` | [`Evidence/Accounting.lean:68`](../../Evidence/Accounting.lean#L68) |
 | <a id="D180"></a>D180 | **The conditions of attainability are independent.** Every pattern of the five conditions `attainable_iff` sets is realized, by an artifact, its checks and a policy: no anonymous leaf; every derived part well formed; every derived part passing its closing check; a voucher admitted, and a corroborator admitted, where some part is derived. | `Evidence.attainable_conditions_independent` | [`Evidence/Grounding.lean:467`](../../Evidence/Grounding.lean#L467) |
 | <a id="D181"></a>D181 | A seed anywhere the roots stand on sits in their open surface regardless of `σ` and `P` — structural: seeds classify `given`, never `closed`. | `Evidence.seed_mem_openSurface` | [`Evidence/Accounting.lean:401`](../../Evidence/Accounting.lean#L401) |
-| <a id="D182"></a>D182 | **`surety_ceiling`** — the surety ceiling: the determination failure and the trust owed at the seeds at this domain, under the domain's own `hfiber`, with the verifiable case beside them. | `Evidence.SuretyLite.surety_ceiling` | [`Evidence/SuretyLite.lean:113`](../../Evidence/SuretyLite.lean#L113) |
+| <a id="D182"></a>D182 | **`surety_ceiling`** — the surety ceiling: the determination failure and the trust owed at the seeds at this domain, under the domain's own `hfiber`, with the verifiable case beside them. | `Evidence.SuretyLite.surety_ceiling` | [`Evidence/SuretyLite.lean:112`](../../Evidence/SuretyLite.lean#L112) |
 | <a id="D183"></a>D183 | The table of the trace, pinned: one row per snapshot, with the distinct counts of closed, anonymous, vouched, and seed members, the surface's distinct-part count, the distance, and the two marks. | `Evidence.Trace.table_eq` | [`Evidence/Trace.lean:206`](../../Evidence/Trace.lean#L206) |
 | <a id="D184"></a>D184 | **When each part closes.** The three seeds never close (they are given, so `classify` never places them in `closed`); the derived members 4, 5, 6, 7 and 8 first close at steps 2, 5, 7, 9 and 10, each at the admission that completes its vouch and corroboration (`c4`, `c5`, `v6`, `c7`, `c8`), and the root closes last, at the final step. | `Evidence.Trace.closeStep_eq` | [`Evidence/Trace.lean:258`](../../Evidence/Trace.lean#L258) |
 | <a id="D185"></a>D185 | **Exclusive**: no closure is both bounded and defeasible — a part cannot be both a seed or deduction and a kept presumption. | `Evidence.not_bounded_and_defeasible` | [`Evidence/Premises.lean:140`](../../Evidence/Premises.lean#L140) |
@@ -395,9 +391,9 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D202"></a>D202 | The laws, by rank, with the declarations that state each and what each is a corollary of. | `Checks.Laws.laws` | [`Checks/Laws.lean:225`](../../Checks/Laws.lean#L225) |
 | <a id="D203"></a>D203 | The paper: one derived node, numbered `0`, whose inputs are its claims. | `Evidence.Grades.paper` | [`Evidence/Grades.lean:136`](../../Evidence/Grades.lean#L136) |
 | <a id="D204"></a>D204 | All the evidence the paper's claims carry. | `Evidence.Grades.evidence` | [`Evidence/Grades.lean:140`](../../Evidence/Grades.lean#L140) |
-| <a id="D205"></a>D205 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:196`](../../Evidence/SelfInstance.lean#L196) |
-| <a id="D206"></a>D206 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:203`](../../Evidence/SelfInstance.lean#L203) |
-| <a id="D207"></a>D207 | **The verdict on the paper at its commit**, over its 166 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:223`](../../Evidence/SelfInstance.lean#L223) |
+| <a id="D205"></a>D205 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:195`](../../Evidence/SelfInstance.lean#L195) |
+| <a id="D206"></a>D206 | **The grades are the classifier's verdicts, admitting the reader's check.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:202`](../../Evidence/SelfInstance.lean#L202) |
+| <a id="D207"></a>D207 | **The verdict on the paper's claims**, over its 166 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:222`](../../Evidence/SelfInstance.lean#L222) |
 | <a id="D208"></a>D208 | **The semantic form of Gödel's first incompleteness theorem, at the voucher's face.** No sound computable proof system proves every true divergence claim: some entry names a program that never halts, and no proof of it exists. | `Effective.NonCertifiable.no_sound_complete_prover` | [`Effective/NonCertifiable.lean:288`](../../Effective/NonCertifiable.lean#L288) |
 | <a id="D209"></a>D209 | The collision-extraction reduction: replaying the snapshot `(w, t)` witness/checker verifier against an arbitrary (not-assumed-binding) `Cw`, an accepting `(w', t)` against target `target` either exhibits a genuine witness for `target` itself (`w' = target`) or a `Cw`-collision between `w'` and `target`. | `Factoring.collision_extraction_reduction` | [`Core/Given/Deployed.lean:359`](../../Core/Given/Deployed.lean#L359) |
 | <a id="D210"></a>D210 | Extension soundness up to a collision, for an **arbitrary** `Cw`, with no cryptographic hypothesis. | `Factoring.preimageVC_soundness_up_to_collision` | [`Core/Given/Deployed.lean:397`](../../Core/Given/Deployed.lean#L397) |
@@ -503,16 +499,16 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D310"></a>D310 | **Circular**: the part rests on a different part bearing its own id. | `Evidence.circularPart` | [`Evidence/Faults.lean:53`](../../Evidence/Faults.lean#L53) |
 | <a id="D311"></a>D311 | **Shadowed**: a declared seed shares its id with another part of the closure, so the seed's standing as a given covers a part the record builds or leaves undeclared. | `Evidence.shadowed` | [`Evidence/Faults.lean:70`](../../Evidence/Faults.lean#L70) |
 | <a id="D312"></a>D312 | **Equivocal**: two derived parts share an id with different payloads: one name, two contents. | `Evidence.equivocal` | [`Evidence/Faults.lean:77`](../../Evidence/Faults.lean#L77) |
-| <a id="D313"></a>D313 | **Unentailed**: a deduction, admitted as entailed, that the domain's step check refuses. | `Evidence.unentailedPart` | [`Evidence/Faults.lean:120`](../../Evidence/Faults.lean#L120) |
-| <a id="D314"></a>D314 | **Inflated**: a presentation at `σa` asserts a grade above the one the record computes there. | `Evidence.inflatedPart` | [`Evidence/Faults.lean:128`](../../Evidence/Faults.lean#L128) |
-| <a id="D315"></a>D315 | **Accommodated**: an admitted corroboration of a presumption read a presumption beneath it, a confirmation built from what it confirms. | `Evidence.accommodatedPart` | [`Evidence/Faults.lean:156`](../../Evidence/Faults.lean#L156) |
-| <a id="D316"></a>D316 | Statement: `unentailed_example : unentailedPart id toyEntails (Node.derived 7 false []) = true ∧ unentailedPart id toyEntails proof = false` | `Evidence.Gallery.unentailed_example` | [`Evidence/Faults.lean:281`](../../Evidence/Faults.lean#L281) |
-| <a id="D317"></a>D317 | Statement: `authority_example : inflatedPart id P wf ok assertClosed σ₁ obs = true ∧ classify wf id ok P σ₁ obs = .vouched` | `Evidence.Gallery.authority_example` | [`Evidence/Faults.lean:288`](../../Evidence/Faults.lean#L288) |
-| <a id="D318"></a>D318 | Statement: `accommodation_example : accommodatedPart (Label` | `Evidence.Gallery.accommodation_example` | [`Evidence/Faults.lean:297`](../../Evidence/Faults.lean#L297) |
-| <a id="D319"></a>D319 | **Content addressing excludes all three naming faults.** An id that collision-resistantly digests a payload and its inputs' ids identifies the closure (`Identified`), and `Identified` alone already rules out shadowing, equivocation and circularity: deriving `id` from content rather than declaring or numbering it is not one more check to run, it is a reason the other three never fire. | `Evidence.identified_no_naming_fault` | [`Evidence/Faults.lean:88`](../../Evidence/Faults.lean#L88) |
-| <a id="D320"></a>D320 | Collisions are not local: two clean root sets whose union is shadowed. | `Evidence.collision_not_union_closed` | [`Evidence/Faults.lean:204`](../../Evidence/Faults.lean#L204) |
-| <a id="D321"></a>D321 | Every part the core stands on passes `ok` — the core is fault-free. | `Evidence.core_faultFree` | [`Evidence/Faults.lean:227`](../../Evidence/Faults.lean#L227) |
-| <a id="D322"></a>D322 | The core is the *greatest* fault-free sub-list of roots: any sub-list of `as` every part of whose closure passes `ok` is already inside it. | `Evidence.core_greatest` | [`Evidence/Faults.lean:236`](../../Evidence/Faults.lean#L236) |
+| <a id="D313"></a>D313 | **Unentailed**: a deduction, admitted as entailed, that the domain's step check refuses. | `Evidence.unentailedPart` | [`Evidence/Faults.lean:118`](../../Evidence/Faults.lean#L118) |
+| <a id="D314"></a>D314 | **Inflated**: a presentation at `σa` asserts a grade above the one the record computes there. | `Evidence.inflatedPart` | [`Evidence/Faults.lean:126`](../../Evidence/Faults.lean#L126) |
+| <a id="D315"></a>D315 | **Accommodated**: an admitted corroboration of a presumption read a presumption beneath it, a confirmation built from what it confirms. | `Evidence.accommodatedPart` | [`Evidence/Faults.lean:154`](../../Evidence/Faults.lean#L154) |
+| <a id="D316"></a>D316 | Statement: `unentailed_example : unentailedPart id toyEntails (Node.derived 7 false []) = true ∧ unentailedPart id toyEntails proof = false` | `Evidence.Gallery.unentailed_example` | [`Evidence/Faults.lean:279`](../../Evidence/Faults.lean#L279) |
+| <a id="D317"></a>D317 | Statement: `authority_example : inflatedPart id P wf ok assertClosed σ₁ obs = true ∧ classify wf id ok P σ₁ obs = .vouched` | `Evidence.Gallery.authority_example` | [`Evidence/Faults.lean:286`](../../Evidence/Faults.lean#L286) |
+| <a id="D318"></a>D318 | Statement: `accommodation_example : accommodatedPart (Label` | `Evidence.Gallery.accommodation_example` | [`Evidence/Faults.lean:295`](../../Evidence/Faults.lean#L295) |
+| <a id="D319"></a>D319 | **Names that bind exclude all three naming faults.** `Identified`, names injective over the closure, rules out shadowing, equivocation and circularity; content addressing would supply `Identified`, unmechanized, so it is not one more check to run but a reason the three never fire. | `Evidence.identified_no_naming_fault` | [`Evidence/Faults.lean:86`](../../Evidence/Faults.lean#L86) |
+| <a id="D320"></a>D320 | Collisions are not local: two clean root sets whose union is shadowed. | `Evidence.collision_not_union_closed` | [`Evidence/Faults.lean:202`](../../Evidence/Faults.lean#L202) |
+| <a id="D321"></a>D321 | Every part the core stands on passes `ok` — the core is fault-free. | `Evidence.core_faultFree` | [`Evidence/Faults.lean:225`](../../Evidence/Faults.lean#L225) |
+| <a id="D322"></a>D322 | The core is the *greatest* fault-free sub-list of roots: any sub-list of `as` every part of whose closure passes `ok` is already inside it. | `Evidence.core_greatest` | [`Evidence/Faults.lean:234`](../../Evidence/Faults.lean#L234) |
 | <a id="D323"></a>D323 | The node claim `i` of `n` with this grade is: a given claim a declared seed, an anonymous one an undeclared leaf, a vouched or reasoned one a derived node with no inputs whose payload is its obligation id. | `Evidence.Grades.Grade.node` | [`Evidence/Grades.lean:90`](../../Evidence/Grades.lean#L90) |
 | <a id="D324"></a>D324 | **Flattening.** A part's claim is the conjunction of the own contents of everything it stands on: the pointer binds each part to the closure beneath it, so no content is counted twice or missed. | `Evidence.claim_iff_closure` | [`Evidence/Closure.lean:69`](../../Evidence/Closure.lean#L69) |
 | <a id="D325"></a>D325 | **The roots' claim is the conjunction over everything they stand on.** The claim of a list of roots is the own content of each part of `parts`, once. | `Evidence.roots_iff_parts` | [`Evidence/Closure.lean:93`](../../Evidence/Closure.lean#L93) |
@@ -547,7 +543,7 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D354"></a>D354 | **The instance is inhabited.** A term owing nothing exists, presenting "entry `e` is present", and a term reading the context exists, presenting "the context is `true`". | `Effective.Release.inhabited` | [`Effective/Release.lean:136`](../../Effective/Release.lean#L136) |
 | <a id="D355"></a>D355 | **Rank: structures (3), the log.** Two views of a history are a structure on the log, and every result here is a lower rank read at agreement and at divergence. | `Log/Equivocation.lean` | [`Log/Equivocation.lean:1`](../../Log/Equivocation.lean#L1) |
 | <a id="D356"></a>D356 | The development is one object, trust owed, studied at four ranks. | `Checks/Tags.lean` | [`Checks/Tags.lean:1`](../../Checks/Tags.lean#L1) |
-| <a id="D357"></a>D357 | The verdict a grade names, with or without the reader's re-run admitted: given is given, anonymous unestablished, vouched is vouched and not corroborated, and mechanized and reasoned closed exactly when the reader is admitted. | `Evidence.Grades.Grade.bucket` | [`Evidence/Grades.lean:114`](../../Evidence/Grades.lean#L114) |
+| <a id="D357"></a>D357 | The verdict a grade names, with or without the reader's check admitted: given is given, anonymous unestablished, vouched is vouched and not corroborated, and mechanized and reasoned closed exactly when the reader is admitted. | `Evidence.Grades.Grade.bucket` | [`Evidence/Grades.lean:114`](../../Evidence/Grades.lean#L114) |
 | <a id="D358"></a>D358 | Generated from the paper's claim markers: one entry per claim of the reviewer's guide, in its order, with the claim's obligation id and grade. | `Evidence/SelfInstance.lean` | [`Evidence/SelfInstance.lean:1`](../../Evidence/SelfInstance.lean#L1) |
 | <a id="D359"></a>D359 | Claims counted by bucket: given, anonymous, vouched, closed. | `Evidence.Grades.tally` | [`Evidence/Grades.lean:151`](../../Evidence/Grades.lean#L151) |
 | <a id="D360"></a>D360 | `classify`'s verdict under the policy `P` on each of the paper's claims, against all the evidence the paper carries, with the generator's well-formedness and closure tests. | `Evidence.Grades.verdicts` | [`Evidence/Grades.lean:147`](../../Evidence/Grades.lean#L147) |
@@ -569,8 +565,8 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D376"></a>D376 | **The canonical aligned decomposition of `[a, b)`.** `greedyCover` handles every `a < b`; the `else` branch (`a ≥ b`, the empty window `a = b` included) supplies the single zero-length pin `(b, 0)` directly — `pinsEnd` needs no *separate* pin for `a < b`, since `greedyCover`'s own last block ends at `b` by construction (each step's length is capped so as never to overshoot `b`, and the recursion only stops once the offset reaches `b`). | `Log.Window.binaryCover` | [`Log/Window.lean:752`](../../Log/Window.lean#L752) |
 | <a id="D377"></a>D377 | **Rank: structures (3), the evidence record.** Admission is Write-once read at the evidence record. | `Evidence/Premises.lean` | [`Evidence/Premises.lean:1`](../../Evidence/Premises.lean#L1) |
 | <a id="D378"></a>D378 | The machine-only policy: the authors and cited sources vouch, only the build corroborates. | `Evidence.Grades.machineOnly` | [`Evidence/Grades.lean:122`](../../Evidence/Grades.lean#L122) |
-| <a id="D379"></a>D379 | The reader-admitting policy: as `machineOnly`, and the reader's own re-run of an argument corroborates too. | `Evidence.Grades.readerAdmitting` | [`Evidence/Grades.lean:127`](../../Evidence/Grades.lean#L127) |
-| <a id="D380"></a>D380 | The evidence claim `i` of `n` with this grade carries: the authors' vouch on every derived claim, with a cited source's vouch or the reader's re-run as corroboration, by grade. | `Evidence.Grades.Grade.evidence` | [`Evidence/Grades.lean:102`](../../Evidence/Grades.lean#L102) |
+| <a id="D379"></a>D379 | The reader-admitting policy: as `machineOnly`, and the reader's own check of an argument corroborates too. | `Evidence.Grades.readerAdmitting` | [`Evidence/Grades.lean:127`](../../Evidence/Grades.lean#L127) |
+| <a id="D380"></a>D380 | The evidence claim `i` of `n` with this grade carries: the authors' vouch on every derived claim, with a cited source's vouch or the reader's check as corroboration, by grade. | `Evidence.Grades.Grade.evidence` | [`Evidence/Grades.lean:102`](../../Evidence/Grades.lean#L102) |
 
 ## How the results depend
 
@@ -597,7 +593,7 @@ One row per numbered result, named by the title the paper prints beside its numb
 | The normal form | D115, D116 | instance by statement | — | C and M on the determined claims | VII The log, and the calculus over it | #flagship, all |
 | The log | D9, D117, D118, D119, D120 | instance by statement | — | the log: cohesion binding, nothing erased | VII The log, and the calculus over it | #flagship: `Factoring.prefix_cohesive_iff_binding`, `Factoring.prefix_strict_wf`, `Effective.NormalForm.log_cert_mono_eq_once` |
 | Soundness | D131, D132 | corollary by proof | the conditions under the formers, iterated | a type is a region holding its meaning | VII The log, and the calculus over it | #flagship, all |
-| The typing is forced | D135, D136 | corollary by proof | the best rule for each former, at the instance of Proposition forced-instance | the cube's regions as types | VII The log, and the calculus over it | #flagship, all |
+| The typing is forced | D135, D136 | corollary by proof | the best rule for each former, at the forced typing's instance (Appendix B.1) | the cube's regions as types | VII The log, and the calculus over it | #flagship, all |
 | Composition: no exact rule from the parts | D89 | framed | Composition (#rests_on): Determination | not drawn | VII The log, and the calculus over it | #flagship, all |
 | The boundary | D144, D145 | framed | Boundary (#rests_on): Incompressibility | not drawn: the log's folds | VII The log, and the calculus over it | #flagship, all |
 | The threshold, read | D176 | instance by statement | — | not drawn: the evidence record | VIII What artifacts stand on | #flagship, all |

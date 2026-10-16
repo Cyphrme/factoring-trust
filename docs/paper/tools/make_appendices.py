@@ -334,11 +334,7 @@ MODULE_DOC_RE = re.compile(r"/-!(.*?)-/", re.DOTALL)
 BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)\s*,", re.MULTILINE)
 
 GENERATED_HEADER = (
-    "<!-- GENERATED — DO NOT EDIT.\n"
-    "     Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
-    "     Source: the claim markers in every section file index.qmd\n"
-    "     includes (see that script's docstring for the marker regex and\n"
-    "     the anchor convention the prose retrofit follows). -->\n"
+    "<!-- GENERATED — DO NOT EDIT. Generated from the paper's claim markers. -->\n"
 )
 
 
@@ -549,10 +545,10 @@ def section_label(f: Path) -> str:
 # ---------------------------------------------------------------------------
 
 GRADE_WORDS = {
-    "machine": "mechanized: closes on the reader's re-run",
+    "machine": "mechanized: closes on the reader's check of the statement",
     "reader": "reasoned: closes on the reader's check of the argument",
-    "cited": "cited",
-    "directive": "stipulated",
+    "cited": "attested: cited",
+    "directive": "given: stipulated",
     "anonymous": "anonymous",
 }
 
@@ -1261,7 +1257,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "prp-formers": (FRAMED, "nothing", "the formers keep a claim's circles, each under its premise", "B.1", None),
     "thm-calc-sound": (COROLLARY, "the conditions under the formers, iterated", "a type is a region holding its meaning", "", None),
     "thm-class-equation": (INSTANCE, "the characterization, for its last clause", "the centre region, typed", "", None),
-    "thm-calc-forced": (COROLLARY, "the best rule for each former, at the instance of Proposition forced-instance", "the cube's regions as types", "", None),
+    "thm-calc-forced": (COROLLARY, "the best rule for each former, at the forced typing's instance (Appendix B.1)", "the cube's regions as types", "", None),
     "prp-forced-instance": (INSTANCE, "the representation (the domain)", "the cube, every region inhabited", "B.1", None),
     "thm-calc-exact": (INSTANCE, "", "every region written by some term", "", None),
     "thm-calc-composition": (FRAMED, "", "not drawn", "", "Composition"),
@@ -1400,8 +1396,12 @@ def render_guide(guide_rows: list[GuideRow], decl_tags: dict[str, str]) -> str:
         "declaration below, a citation (its key in `references.bib`), or the "
         "authors' say-so, named plainly rather than folded into prose. A "
         "*closed* claim is closed in the model's sense, mechanized or "
-        "reasoned; a *cited* one is attested at its source; a *stipulated* "
-        "one is given; and an *anonymous* one is a claim nothing backs yet. "
+        "reasoned; an *attested* one is cited at its source; a *given* one is "
+        "stipulated; and an *anonymous* one is a claim nothing backs yet. A "
+        "mechanized claim closes on the build's check of its declaration and "
+        "the reader's check that the statement matches it; a reasoned one on "
+        "the reader's check of the argument. The claim id is the claim's "
+        "name in `Evidence/SelfInstance.lean`. "
         + threshold_sentence(guide_rows) +
         " Check that the grade is right; that is the one thing this table "
         "asks a reviewer to judge. The artifact also proves results the "
@@ -1410,7 +1410,7 @@ def render_guide(guide_rows: list[GuideRow], decl_tags: dict[str, str]) -> str:
         "([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to "
         "explore.\n\n"
     )
-    out.append("| Claim | Obligation | Section | Grade | Backing |\n")
+    out.append("| Claim | Claim id | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
     for r in guide_rows:
         # A row whose obligation no paragraph carries — the abstract's,
@@ -1561,10 +1561,10 @@ def render_verdict(kinds: list[str]) -> str:
         "    kernel checks them in `verdict`. -/\n"
         f"def machineTally : Nat × Nat × Nat × Nat := {machine}\n"
         "\n"
-        "/-- The same, admitting the reader's re-run as well. -/\n"
+        "/-- The same, admitting the reader's check as well. -/\n"
         f"def readerTally : Nat × Nat × Nat × Nat := {reader}\n"
         "\n"
-        f"/-- **The verdict on the paper at its commit**, over its {n} claims:\n"
+        f"/-- **The verdict on the paper's claims**, over its {n} claims:\n"
         "    the claims by bucket (given, anonymous, vouched, closed) under the\n"
         "    machine-only and the reader-admitting policy; whether its claims\n"
         "    meet the provenance threshold, and whether they stand on their\n"
@@ -1635,7 +1635,7 @@ def render_verdict_vars(guide_rows: list[GuideRow]) -> str:
             return "under both policies"
         if not m and not r:
             return "under neither policy"
-        return "under the build alone" if m else "with the reader's re-run"
+        return "under the build alone" if m else "with the reader's check"
 
     th_m, th_r = verdict_holds(machine, False), verdict_holds(reader, False)
     st_m, st_r = verdict_holds(machine, True), verdict_holds(reader, True)
@@ -1671,8 +1671,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
     verdict = render_verdict([r.grade.kind for r in guide_rows])
     return (
         "-- GENERATED — DO NOT EDIT.\n"
-        "--   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
-        "--   Source: the claim markers in every section file index.qmd includes.\n"
+        "--   Generated from the paper's claim markers.\n"
         "import Evidence.Grades\n"
         "\n"
         "/-!\n"
@@ -1683,7 +1682,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "grade. The first two theorems check by kernel evaluation that every claim's\n"
         "grade is `Evidence.classify`'s verdict on it, under the\n"
         "instantiation of `Evidence.Grades`: once admitting only the build as\n"
-        "corroborator, once admitting the reader's re-run of an argument too.\n"
+        "corroborator, once admitting the reader's check of an argument too.\n"
         "The third, `verdict`, states what the paper's claims sum to and whether\n"
         "they meet the provenance threshold and stand on their seeds.\n"
         "-/\n"
@@ -1705,7 +1704,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "  decide +kernel\n"
         "\n"
         "/-- **The grades are the classifier's verdicts, admitting the reader's\n"
-        "    re-run.** As `grades_machineOnly`, except that reasoned and\n"
+        "    check.** As `grades_machineOnly`, except that reasoned and\n"
         "    mechanized claims are closed. -/\n"
         "theorem grades_readerAdmitting :\n"
         "    verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by\n"

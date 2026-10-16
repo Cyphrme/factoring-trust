@@ -104,7 +104,8 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
 * commitment map ↦ `Γ.C`, the commitment function.
 * authenticated data structure ↦ `Commitment`.
 * locality ↦ `LocalVector`, `localVector_iff`.
-* distance ↦ `Evidence.owedCount`, not `Evidence.distance`.
+* distance ↦ `Evidence.owedCount`; the Lean's `Evidence.distance` is a
+  different count (see *the distance* below).
 * entailed and presumed ↦ the step's kind,
   `Evidence.defeasibleStep` false and true (`Evidence.boundedPart`,
   `Evidence.defeasiblePart`).
@@ -421,7 +422,7 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   roots' own grades, it is every root's being `closed` or a seed
   (`Evidence.standsOnSeeds_iff_closed_or_seed`).
 * *the provenance threshold*: a set of roots meets it at an evidence record
-  when every non-seed part it stands on is established there
+  when every non-seed part it stands on is attested or closed there
   (`Evidence.ProvenanceThreshold`); unlike standing on the seeds, it is not
   read off the roots (`Evidence.provenanceThreshold_not_hereditary`).
 * *the distance*: the number of non-seed parts of the closure not yet closed
@@ -463,9 +464,10 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
 * *shadowed*: `Evidence.shadowed`, a declared seed sharing its id with
   another part of the closure.
 * *equivocal*: `Evidence.equivocal`, two derived parts sharing an id with
-  different payloads. Content addressing excludes all three: within an
+  different payloads. Names that bind exclude all three: within an
   `Identified` closure, none of the naming faults fire
-  (`Evidence.identified_no_naming_fault`).
+  (`Evidence.identified_no_naming_fault`); content addressing would supply
+  that, unmechanized.
 * *unentailed*: `Evidence.unentailedPart`, a step offered as entailed that
   the domain's own step check refuses.
 * *inflated*: `Evidence.inflatedPart`, a presentation asserting a grade

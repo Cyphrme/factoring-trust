@@ -11,8 +11,8 @@ next varies:
 
 * `foundation` — the predicate: the characterization, its collapse and
   legs, and the representation with its faces;
-* `given` — the parameters: what the commitment function and the growth
-  must be, read off the verdicts at the oracle;
+* `given` — the frame: what the commitment map and growth must be,
+  read off the verdicts at the oracle;
 * `maps` — the transport of the three bits: the formers and the calculus,
   the exits, the design, retractions and carrying;
 * `structures` — the models: the log, the evidence record and the

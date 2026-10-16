@@ -1,6 +1,5 @@
 -- GENERATED — DO NOT EDIT.
---   Regenerate with: python3 docs/paper/tools/make_appendices.py
---   Source: the claim markers in every section file index.qmd includes.
+--   Generated from the paper's claim markers.
 import Evidence.Grades
 
 /-!
@@ -11,7 +10,7 @@ reviewer's guide, in its order, with the claim's obligation id and
 grade. The first two theorems check by kernel evaluation that every claim's
 grade is `Evidence.classify`'s verdict on it, under the
 instantiation of `Evidence.Grades`: once admitting only the build as
-corroborator, once admitting the reader's re-run of an argument too.
+corroborator, once admitting the reader's check of an argument too.
 The third, `verdict`, states what the paper's claims sum to and whether
 they meet the provenance threshold and stand on their seeds.
 -/
@@ -198,7 +197,7 @@ theorem grades_machineOnly :
   decide +kernel
 
 /-- **The grades are the classifier's verdicts, admitting the reader's
-    re-run.** As `grades_machineOnly`, except that reasoned and
+    check.** As `grades_machineOnly`, except that reasoned and
     mechanized claims are closed. -/
 theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
@@ -209,10 +208,10 @@ theorem grades_readerAdmitting :
     kernel checks them in `verdict`. -/
 def machineTally : Nat × Nat × Nat × Nat := (14, 0, 152, 0)
 
-/-- The same, admitting the reader's re-run as well. -/
+/-- The same, admitting the reader's check as well. -/
 def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 138)
 
-/-- **The verdict on the paper at its commit**, over its 166 claims:
+/-- **The verdict on the paper's claims**, over its 166 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their

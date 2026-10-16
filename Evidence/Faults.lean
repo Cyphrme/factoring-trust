@@ -79,12 +79,10 @@ def equivocal [DecidableEq Payload] (as : List (Node Payload)) : Bool :=
     | .derived i p _, .derived j q _ => i == j && !(decide (p = q))
     | _, _ => false
 
-/-- **Content addressing excludes all three naming faults.** An id that
-    collision-resistantly digests a payload and its inputs' ids identifies
-    the closure (`Identified`), and `Identified` alone already rules out
-    shadowing, equivocation and circularity: deriving `id` from content
-    rather than declaring or numbering it is not one more check to run,
-    it is a reason the other three never fire. -/
+/-- **Names that bind exclude all three naming faults.** `Identified`, names
+    injective over the closure, rules out shadowing, equivocation and
+    circularity; content addressing would supply `Identified`, unmechanized,
+    so it is not one more check to run but a reason the three never fire. -/
 theorem identified_no_naming_fault [DecidableEq Payload] {as : List (Node Payload)}
     (h : Identified as) :
     shadowed as = false ∧ equivocal as = false ∧

@@ -128,20 +128,24 @@ $abstract$
 %-------------------------------------------------------------------------------
 % Body
 %-------------------------------------------------------------------------------
+% The references are set without font expansion: its discrete steps left
+% one reference line a fraction of a point overfull, and the references
+% do not count toward the page limit. Expansion comes back on after them.
+\newcommand{\printpaperbibliography}{%
+  \bibliographystyle{IEEEtranN}%
+  \microtypesetup{expansion=false}%
+$if(bibliography)$
+  \renewcommand{\bibfont}{\footnotesize}%
+  \bibliography{$for(bibliography)$$bibliography$$sep$,$endfor$}%
+$endif$
+  \microtypesetup{expansion=true}}
 $body$
 
 %-------------------------------------------------------------------------------
 % Bibliography
 %-------------------------------------------------------------------------------
-\bibliographystyle{IEEEtranN}
-% The references are set without font expansion: its discrete steps left
-% one reference line a fraction of a point overfull, and the references
-% do not count toward the page limit.
-\microtypesetup{expansion=false}
-$if(bibliography)$
-\renewcommand{\bibfont}{\footnotesize}
-\bibliography{$for(bibliography)$$bibliography$$sep$,$endfor$}
-$endif$
+% Printed by \printpaperbibliography, which index.qmd places after the AI
+% acknowledgment and before the appendices, as IEEE papers order them.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \end{document}

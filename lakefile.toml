@@ -11,10 +11,8 @@ defaultTargets = ["Core", "Log", "Effective", "Evidence", "Checks"]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 
-# Only `Effective` imports Mathlib (the computable stratum's `ComputablePred`/
-# `Primcodable` vocabulary); `Core`, `Log`, and `Evidence` stay
-# Mathlib-free by not importing it, per the project boundary's per-package TCB
-# discipline.
+# Only `Effective` imports Mathlib; `Core`, `Log` and `Evidence` stay
+# Mathlib-free (checked by `Checks/Roots.lean`).
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
