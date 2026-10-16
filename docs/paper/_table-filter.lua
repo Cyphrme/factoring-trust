@@ -128,10 +128,14 @@ local function Table(tbl)
   -- the last row has no \addlinespace: drop the empty tail the loop adds
   local out = { "\\par\\smallskip{\\footnotesize\n\\noindent" .. open .. hd ..
                 "\\end{tabular}\\par\\nobreak" }
+  -- The head is kept with the first rows too, not only the first one, so
+  -- a table never strands its head and one row at the foot of a column.
+  local keep = 3
   for i, row in ipairs(list) do
     local tail = (i == #list) and "\\bottomrule\\noalign{}" or "\\addlinespace[2pt]"
+    local glue = (i < keep and i < #list) and "\\par\\nobreak" or "\\par"
     table.insert(out, "\\nointerlineskip\\noindent" .. open .. "\n" .. row .. tail ..
-                 "\n\\end{tabular}\\par")
+                 "\n\\end{tabular}" .. glue)
   end
   table.insert(out, "}\\smallskip\n")
   return pandoc.RawBlock('latex', table.concat(out, "\n"))

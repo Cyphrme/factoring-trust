@@ -139,6 +139,7 @@ $body$
 % do not count toward the page limit.
 \microtypesetup{expansion=false}
 $if(bibliography)$
+\renewcommand{\bibfont}{\footnotesize}
 \bibliography{$for(bibliography)$$bibliography$$sep$,$endfor$}
 $endif$
 

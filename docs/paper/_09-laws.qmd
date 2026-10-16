@@ -4,7 +4,7 @@ Each system below makes some claims load-bearing and still owes a party for othe
 <!-- obl:prac-engage final:directive -->
 
 | System | Load-bearing claim, and its condition | Party still owed |
-|:------|:----------|:-----------|
+|:------------------|:--------------------------------------|:-----------------------------------------|
 | Certificate Transparency | inclusion and consistency: enduring | a watcher for the tree head's currency; a witness for each signed timestamp's promise; a witness and a watcher for agreement between views |
 | CAP | a register read with the writes recorded: determined | a witness for an answer without the writes |
 | Nix | the path's contents are its inputs' build: determined but unbound | a witness for the build; a voucher for evaluation not rerun; a watcher for the store |
