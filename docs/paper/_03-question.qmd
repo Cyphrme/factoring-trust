@@ -30,6 +30,8 @@ An *instance* is $(\mathcal X,\mathcal Z,\rightsquigarrow,\Gamma,\kappa)$ with $
 - (grant) $\kappa$ is cohesive along $S$'s reach$\decl{Factoring.Setting.Grant}$;
 - (power) if $S$ keeps the power, $\Gamma$ is closed, computes $\kappa$ and has $=_{\mathcal K}\in\Gamma$, and $=_{\mathcal Z}\in\Gamma$ if $S$ relaxes the split$\decl{Factoring.Setting.Runs}$.
 
+So a setting that does not ask $\mathsf M$ needs $\kappa$ to bind, one that asks it needs $\kappa$ cohesive along growth, and one that asks $\mathsf C$ needs the (power) premise (@tbl-settings).
+
 The instance is *fully admissible* when every setting is: $\Gamma$ is closed, computes $\kappa$ and decides $=_{\mathcal K}$ and $=_{\mathcal Z}$, and $\kappa$ binds$\decl{Factoring.Setting.premises_of_full}$$\decl{Factoring.cohesive_of_binding}$.$\claim{q-admissible}$
 :::
 

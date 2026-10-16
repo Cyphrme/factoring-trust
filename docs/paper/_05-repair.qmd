@@ -45,7 +45,7 @@ By (a) and (b), the witness and the watcher each have a best exit; $\blacklozeng
 
 ::: {#prp-design}
 ## Least owed
-$\decl{Factoring.record_all_least_owed}$$\decl{Factoring.record_more_keeps}$ A *design* is a map $o$ on $\mathcal X\times\mathcal Z$, what a domain records beside the record; a verifier under it reads the designed record $(x,o(x,z))$. Write $\tau_o$ for trust owed under $o$ on the full product; $o$ affects only the witness, owed when two contexts that $o$ does not tell apart at a record give $\varphi$ different truth. If $o'$ factors through $(x,o)$, then $\tau_o(\varphi)\subseteq\tau_{o'}(\varphi)$, and the two differ at most in $\mathsf D$.
+$\decl{Factoring.record_all_least_owed}$$\decl{Factoring.record_more_keeps}$ A *design* is a map $o$ on $\mathcal X\times\mathcal Z$ that $\Gamma$ computes, what a domain records beside the record; a verifier under it reads the designed record $(x,o(x,z))$. Write $\tau_o$ for trust owed under $o$ on the full product; $o$ affects only the witness, owed when two contexts that $o$ does not tell apart at a record give $\varphi$ different truth. If $o'$ factors through $(x,o)$, then $\tau_o(\varphi)\subseteq\tau_{o'}(\varphi)$, and the two differ at most in $\mathsf D$.
 :::
 
 Recording more never increases trust owed, so recording every fact the domain can record owes least among the designs that factor through it.$\claim{q-least-owed}$
