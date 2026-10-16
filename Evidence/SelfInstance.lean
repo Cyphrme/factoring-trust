@@ -95,7 +95,7 @@ def claims : List (String × Grade) := [
   ("rep-asymmetry", .mechanized),  -- bs
   ("rep-close", .given),  -- bt
   ("q-least-owed", .mechanized),  -- bu
-  ("log-engage", .given),  -- bv
+  ("log-engage", .reasoned),  -- bv
   ("log-erasure", .mechanized),  -- bw
   ("log-key-expiry", .reasoned),  -- bx
   ("log-recombining", .vouched),  -- by
@@ -207,10 +207,10 @@ theorem grades_readerAdmitting :
 /-- The paper's 166 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (15, 0, 151, 0)
+def machineTally : Nat × Nat × Nat × Nat := (14, 0, 152, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (15, 0, 14, 137)
+def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 138)
 
 /-- **The verdict on the paper at its commit**, over its 166 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the

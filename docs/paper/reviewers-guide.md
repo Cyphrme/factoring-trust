@@ -91,7 +91,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-bs"></a>bs | rep-asymmetry | VI Faces and exits | mechanized: closes on the reader's re-run | D105, D106, D107, D108, D109, D110, D111, D112 |
 | <a id="claim-bt"></a>bt | rep-close | VI Faces and exits | stipulated | — |
 | <a id="claim-bu"></a>bu | q-least-owed | VI Faces and exits | mechanized: closes on the reader's re-run | D113, D114, D336, D39 |
-| <a id="claim-bv"></a>bv | log-engage | VII The log, and the calculus over it | stipulated | — |
+| <a id="claim-bv"></a>bv | log-engage | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D115, D120, D116 |
 | <a id="claim-bw"></a>bw | log-erasure | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D117, D57, D115, D120, D337 |
 | <a id="claim-bx"></a>bx | log-key-expiry | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D121, D338, D339, D122, D71, D46, D104 |
 | <a id="claim-by"></a>by | log-recombining | VII The log, and the calculus over it | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
