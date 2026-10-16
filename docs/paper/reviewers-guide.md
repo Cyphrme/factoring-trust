@@ -118,7 +118,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-ct"></a>ct | prac-table | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D190, D196, D28, D68, D33, D57, cites `rfc6962`; `rfc9162`; `gilbert-lynch-2002`; `ban-1989`; `nakamoto-2008`; `in-toto`; `slsa`; `fre-902`; `dolstra-2004` |
 | <a id="claim-cu"></a>cu | prac-placed | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D68, D27, D113, D57, D33, cites `dolstra-2004`; `rice-1953` |
 | <a id="claim-cv"></a>cv | laws-equivocation | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D198, D199, D93, D92, D190, D191, D192, D193, D197, D194, D195, D196, D35, D9, D53, D352, D326, cites `mazieres-shasha-2002`; `sundr-2004` |
-| <a id="claim-cw"></a>cw | prac-remedies | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D190, D33, D39 |
+| <a id="claim-cw"></a>cw | prac-remedies | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D190, D33, D39, cites `rfc6962` |
 | <a id="claim-cx"></a>cx | laws-five | IX What deployed systems owe, and the laws | mechanized: closes on the reader's re-run | D200, D248, D249, D250, D326, D353 |
 | <a id="claim-cy"></a>cy | laws-identity | IX What deployed systems owe, and the laws | reasoned: closes on the reader's check of the argument | D113, D39 |
 | <a id="claim-cz"></a>cz | prac-self | IX What deployed systems owe, and the laws | mechanized: closes on the reader's re-run | D201, D202, D354, D203, D204, D355 |
