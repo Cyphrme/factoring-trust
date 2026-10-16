@@ -366,6 +366,32 @@ theorem grades_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool
     (hg : ∀ b, landmarks b = g (f b)) : Function.Injective f :=
   fun a b h => landmarks_injective (by rw [hg a, hg b, h])
 
+/-- Grounding's two landmarks read off one part's grade: whether the part is
+    off the open surface (`closed`), and whether it is as standing on the
+    seeds requires of every part (`closed` or `given`). -/
+def baseLandmarks (b : Bucket) : Bool × Bool :=
+  (b == .closed, b == .closed || b == .given)
+
+/-- **Grounding's two landmarks give exactly three grades**: given, closed,
+    and the open grades, anonymous and vouched, taken together. They cannot
+    tell a vouched part from an anonymous one; the provenance threshold's
+    third landmark (`landmarks`) is what splits the open grade in two. -/
+theorem baseLandmarks_eq_iff (a b : Bucket) :
+    baseLandmarks a = baseLandmarks b ↔
+      a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧
+        (b = .vouched ∨ b = .anonymous)) := by
+  cases a <;> cases b <;> simp [baseLandmarks] <;> decide
+
+/-- **No coarser grading defines both**: any grading through which the two
+    base landmarks factor separates given, closed and open. So given, open
+    and closed is forced by Grounding's landmarks alone, and the vouched /
+    anonymous distinction is the provenance threshold's. -/
+theorem base_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool)
+    (hg : ∀ b, baseLandmarks b = g (f b)) (a b : Bucket) (h : f a = f b) :
+    a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧
+      (b = .vouched ∨ b = .anonymous)) :=
+  (baseLandmarks_eq_iff a b).mp (by rw [hg a, hg b, h])
+
 /-- **A threshold on corroboration needs a finer grading**: two parts with
     the same grade, `vouched`, one corroborated and one not. -/
 theorem corroboration_not_graded :
