@@ -61,6 +61,9 @@ $\decl{Factoring.writeOnce_sorts_admission}$ At the oracle, with $\kappa$ the id
 :::
 
 
+Under a sound step check, a bounded closure with no unentailed step claims only what holds at every record$\decl{Evidence.bounded_sound_valid}$.$\claim{ev-bounded-valid}$
+<!-- obl:ev-bounded-valid final:proved/machine via:Evidence.bounded_sound_valid (IM7, mathematician 0cfb4d12); moved from §VII's ev-admission to pay for the running-closure example (nrd 2026-10-16) -->
+
 ::: {#thm-strikes}
 ## Refutation strikes or contradicts
 $\decl{Evidence.strikes_or_contradicts}$ If $\mathrm{Prov}_{\sigma_0}(R)$, then at every $\sigma$ an admitted refutation of any derived part of $\downarrow R$ either strikes, falling on a part with a presumed part at or beneath it, or contradicts, falling on a bounded part.
