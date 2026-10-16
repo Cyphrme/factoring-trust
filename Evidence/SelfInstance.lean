@@ -98,9 +98,9 @@ def claims : List (String × Grade) := [
   ("log-engage", .given),  -- bv
   ("log-erasure", .mechanized),  -- bw
   ("log-key-expiry", .reasoned),  -- bx
-  ("log-why", .reasoned),  -- by
-  ("log-recombining", .vouched),  -- bz
-  ("log-boundary", .mechanized),  -- ca
+  ("log-recombining", .vouched),  -- by
+  ("log-boundary", .mechanized),  -- bz
+  ("log-why", .reasoned),  -- ca
   ("log-eusynoptic-def", .reasoned),  -- cb
   ("log-key-price", .reasoned),  -- cc
   ("calc-atoms", .mechanized),  -- cd

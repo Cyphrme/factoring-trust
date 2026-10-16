@@ -72,9 +72,9 @@ claim	q-least-owed#1	bu
 claim	log-engage#1	bv
 claim	log-erasure#1	bw
 claim	log-key-expiry#1	bx
-claim	log-why#1	by
-claim	log-recombining#1	bz
-claim	log-boundary#1	ca
+claim	log-recombining#1	by
+claim	log-boundary#1	bz
+claim	log-why#1	ca
 claim	log-eusynoptic-def#1	cb
 claim	log-key-price#1	cc
 claim	calc-atoms#1	cd

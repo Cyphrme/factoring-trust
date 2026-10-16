@@ -94,9 +94,9 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-bv"></a>bv | log-engage | VII The log, and the calculus over it | stipulated | — |
 | <a id="claim-bw"></a>bw | log-erasure | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D117, D57, D115, D120, D337 |
 | <a id="claim-bx"></a>bx | log-key-expiry | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D121, D338, D339, D122, D71, D46, D104 |
-| <a id="claim-by"></a>by | log-why | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D128, D131, D129, D132, cites `kilian-1992` |
-| <a id="claim-bz"></a>bz | log-recombining | VII The log, and the calculus over it | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
-| <a id="claim-ca"></a>ca | log-boundary | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D132, D266, D267, D268, D269, D270, D271, D272, D123, D124, D126, D127, D125, D340, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-by"></a>by | log-recombining | VII The log, and the calculus over it | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
+| <a id="claim-bz"></a>bz | log-boundary | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D132, D266, D267, D268, D269, D270, D271, D272, D123, D124, D126, D127, D125, D340, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-ca"></a>ca | log-why | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D128, D131, D129, D132, cites `kilian-1992` |
 | <a id="claim-cb"></a>cb | log-eusynoptic-def | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D128, D129, D131, D132, cites `rfc9162`; `kilian-1992` |
 | <a id="claim-cc"></a>cc | log-key-price | VII The log, and the calculus over it | reasoned: closes on the reader's check of the argument | D137, D341, D135, D136, D138, D139, D133, D134 |
 | <a id="claim-cd"></a>cd | calc-atoms | VII The log, and the calculus over it | mechanized: closes on the reader's re-run | D143, D144, D146, D145, D342, D343, D344, D92, D37, D93 |
