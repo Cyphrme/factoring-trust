@@ -14,6 +14,9 @@ not a taxonomy.
 This repository is the canonical, self-contained home of that result: the Lean
 artifact and the paper, built to be reviewed as one small whole.
 
+`factoring-trust.pdf` is the paper as submitted to CSF 2027, anonymized for
+double-blind review and rendered from commit c05eca7.
+
 ## Reading and building
 
 The development is one object studied at four ranks. `Checks.lean` opens with the
