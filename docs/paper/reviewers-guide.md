@@ -132,8 +132,8 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-dh"></a>dh | concl-fields | X Conclusion | reasoned: closes on the reader's check of the argument | D30, D100, D55, D75, D29, D33 |
 | <a id="claim-di"></a>di | concl-payoffs | X Conclusion | stipulated | — |
 | <a id="claim-dj"></a>dj | concl-thesis | X Conclusion | reasoned: closes on the reader's check of the argument | D75, D83, D84, D55, D56, cites `turing-1936`; `kleene-1952` |
-| <a id="claim-dk"></a>dk | concl-open | X Conclusion | stipulated | — |
-| <a id="claim-dl"></a>dl | concl-parties | X Conclusion | mechanized: closes on the reader's re-run | D39, D71, D66 |
+| <a id="claim-dk"></a>dk | concl-open | X Conclusion | stipulated | D34, D35, D140, D141, D142, D143 |
+| <a id="claim-dl"></a>dl | concl-parties | X Conclusion | mechanized: closes on the reader's re-run | D39, D71, D66, D92, D37, D93 |
 | <a id="claim-dm"></a>dm | ack-ai | X Conclusion | stipulated | — |
 | <a id="claim-dn"></a>dn | a-grant-one | appendix A | mechanized: closes on the reader's re-run | D18, D8, D9, D45, D209 |
 | <a id="claim-do"></a>do | a-binding | appendix A | mechanized: closes on the reader's re-run | D49, D48, D46, D210, D211, D215, D212, D213, D214, D216, D217, D218, D219, D220, D221, D222, D362, D363 |
