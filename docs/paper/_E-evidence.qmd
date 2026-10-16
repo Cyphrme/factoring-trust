@@ -45,13 +45,21 @@ closed & closed & closed & yes & yes & yes\\
 
 :::
 
-Lemma L's closure is bounded, and the release claim's defeasible, through the test run$\decl{Evidence.Worked.classes_of_examples}$. A closure is *struck* when an admitted refutation falls on a part with a presumed part at or beneath it, as at $\sigma_3$. An attestation refuting the release claim itself strikes the closure through the test run beneath it$\decl{Evidence.Worked.transposed_strike}$, reading the refutation back through the entailed step, as transposition does [@caminada-amgoud-2007]; an attestation refuting Lemma L contradicts the closure, and does not strike Lemma L's bounded closure$\decl{Evidence.Worked.contradiction}$. The class follows the mode, not the content: a conjecture drawn from the specification, presumed, makes its closure defeasible$\decl{Evidence.Worked.conjecture_defeasible}$.$\claim{ev-running}$
+Lemma L's closure is bounded, and the release claim's defeasible, through the test run$\decl{Evidence.Worked.classes_of_examples}$. A closure is *struck* when an admitted refutation falls on a part with a presumed part at or beneath it, as at $\sigma_3$. An attestation refuting the release claim itself strikes the closure through the test run beneath it$\decl{Evidence.Worked.transposed_strike}$, reading the refutation back through the entailed step, as transposition does [@caminada-amgoud-2007]; an attestation refuting Lemma L contradicts the closure, and does not strike Lemma L's bounded closure$\decl{Evidence.Worked.contradiction}$. The class follows the mode, not the content: a conjecture drawn from the specification, presumed, makes its closure defeasible$\decl{Evidence.Worked.conjecture_defeasible}$. In the mechanized instance at the computable stratum, Lemma L's closure stands on its seeds at some evidence record, and there its claim is enduring$\decl{Effective.Release.lemmaL_verifies}$; under the closing check "owes nothing", the release claim's closure stands on its seeds at no evidence record, because its test run's claim is not determined and so owes a witness$\decl{Effective.Release.release_never_stands}$.$\claim{ev-running}$
 <!-- obl:ev-running final:proved/machine via:Evidence.Worked.strip_grows, Evidence.Worked.classes_of_examples, Evidence.Worked.transposed_strike, Evidence.Worked.contradiction, Evidence.Worked.conjecture_defeasible, Effective.Release.release_never_stands (the caption's last sentence, mathematician SR23), caminada-amgoud-2007 (read, transposition only, Defs 17–18 p. 20 of the preprint; CR8ae), Evidence/Premises.lean (the four strip theorems, σ₀ to σ₃, at the trivial closing check ok); the content labels (specification, Lemma L, test run, release claim) are a reading of the mechanized nodes axiom0, proof, obs, concl -->
 
 Two details of @sec-evidence sit here. The grades of @def-evidence only rise as evidence arrives$\decl{Evidence.classify_rank_monotone}$, and no coarser grading still distinguishes closed, closed-or-given, and anonymous$\decl{Evidence.grades_coarsest}$.$\claim{ev-details}$
 <!-- obl:ev-details final:proved/machine via:Evidence.classify_rank_monotone, Evidence.grades_coarsest; the derived-part reason is cut, since the closure's stratum certifies the empty conjunction (SV36); moved from §8 (tightening M25, M27; mathematician TM7, TM8; CR154) -->
 
-## D.2 Strikes {.unnumbered}
+## D.2 Admission and strikes {.unnumbered}
+
+For each record $x$, let $\mathcal Z_x\subseteq\mathcal Z$ be the contexts *compatible* with it, extra structure the domain supplies; @def-claims's product of records and contexts is unchanged. A predicate $\psi$ on $\mathcal Z$ is *entailed* at $x$ when it holds on all of $\mathcal Z_x$, *presumed* while it holds somewhere in $\mathcal Z_x$, and *refuted* when it holds nowhere in $\mathcal Z_x$$\decl{Factoring.entailed}$$\decl{Factoring.unrefuted}$. Ways of admitting a claim are judged by their two errors, the false claims admitted and the true ones refused; a way is *undominated* when no different way errs no more in either. Where every $\mathcal Z_x$ is nonempty, the undominated ways run between admitting what is entailed, the only sound one, and admitting what is presumed, the only complete one$\decl{Factoring.undominated_iff}$$\decl{Factoring.sound_undominated_iff}$$\decl{Factoring.complete_undominated_iff}$. By Write-once, the two differ in how long they last.
+
+::: {#thm-admission}
+## Write-once, at the two modes
+$\decl{Factoring.writeOnce_sorts_admission}$ At the oracle, with $\kappa$ the identity, where $x\rightsquigarrow x'\Rightarrow\mathcal Z_{x'}\subseteq\mathcal Z_x$, admitting what is entailed is enduring, and admitting what is presumed is enduring exactly when no growth refutes it (Write-once at $\kappa=\mathrm{id}$, @cor-write-once).
+:::
+
 
 ::: {#thm-strikes}
 ## Refutation strikes or contradicts
@@ -81,5 +89,23 @@ On the running closure the checks separate the parts. Under a check requiring an
 
 ## D.4 One claim through the paper's own instance {.unnumbered}
 
-Trace one claim. The paper's own instance splits the closed grade by what corroborates it: *mechanized*, the build, and *reasoned*, the reader's re-run. The class equation (@thm-class-equation) carries the claim marker ed, graded mechanized. It becomes a sentence part over one input, its declaration part$\decl{Evidence.Grades.Grade.node}$. The authors attest both; the build corroborates the declaration, and the reader's re-run of the statement match corroborates the sentence. The machine-only policy admits the build alone, so the sentence stays attested; admitting the reader's re-run closes it. A sentence marked reasoned, such as the paragraph on the pinned theorem (@sec-practice), carries the reader's re-run alone and is graded the same way: attested under the machine-only policy, closed once the reader is admitted.$\claim{prac-trace}$
+Trace one claim. The paper's own instance splits the closed grade by what corroborates it: *mechanized*, the build, and *reasoned*, the reader's re-run. The class equation (@thm-class-equation) carries the claim marker eb, graded mechanized. It becomes a sentence part over one input, its declaration part$\decl{Evidence.Grades.Grade.node}$. The authors attest both; the build corroborates the declaration, and the reader's re-run of the statement match corroborates the sentence. The machine-only policy admits the build alone, so the sentence stays attested; admitting the reader's re-run closes it. A sentence marked reasoned, such as the paragraph on the pinned theorem (@sec-practice), carries the reader's re-run alone and is graded the same way: attested under the machine-only policy, closed once the reader is admitted.$\claim{prac-trace}$
 <!-- obl:prac-trace final:proved/machine via:Evidence.SelfInstance.grades_machineOnly, Evidence.SelfInstance.grades_readerAdmitting, Evidence.Grades.machineOnly, Evidence.Grades.readerAdmitting, Evidence.Grades.Grade.node, Evidence.Grades.Grade.evidence -->
+
+## D.5 Flattening and standing {.unnumbered}
+
+::: {#thm-flattening}
+## Flattening
+$\decl{Evidence.claim_iff_closure}$$\decl{Evidence.roots_iff_parts}$`\newline`{=latex} $\mathrm{claim}(m)\iff\bigwedge_{m'\in\downarrow m}\nu_{m'}$, and`\newline`{=latex} $\bigwedge_{r\in R}\mathrm{claim}(r)\iff\bigwedge_{m'\in\downarrow R}\nu_{m'}$.
+:::
+
+A part shared by two roots counts once.$\claim{ev-flattening}$
+<!-- obl:ev-flattening final:proved/machine via:Evidence.claim_iff_closure, Evidence.roots_iff_parts -->
+
+::: {#prp-standing}
+## Standing endures along evidence
+$\decl{Evidence.standsOnSeeds_enduring}$ With the roots, the checks and the policy fixed, $\mathrm{Stands}_\sigma(R)$ is enduring at the oracle along the evidence record's growth by inclusion, read through the identity.
+:::
+
+With $R$ fixed, the claim reads $\sigma$ alone, so it is determined, and it is monotone: the *distance* $d_\sigma(R)$, the non-seed parts of the closure not yet closed, only falls as evidence grows$\decl{Evidence.owedCount_anti}$ and is zero exactly when $R$ stands on its seeds$\decl{Evidence.owedCount_eq_zero_iff}$. Whether evidence can bring it to zero is Grounding's question (@thm-grounding).$\claim{ev-standing}$
+<!-- obl:ev-standing final:proved/machine via:Evidence.standsOnSeeds_enduring (a corollary of Factoring.non_crossing_hidden_oracle_G), Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff -->
