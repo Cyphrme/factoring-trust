@@ -3,7 +3,7 @@
 Each system below makes some claims load-bearing and still owes a party for others (@tbl-practice). Deployed systems name the parties they trust case by case; here a claim owes exactly the parties of the conditions it fails, each owed exactly where the setting asking only its condition fails (@thm-representation), so for each claim the theorems name every party it owes, and only those.$\claim{prac-engage}$
 <!-- obl:prac-engage final:directive -->
 
-| System | Load-bearing claim, and its condition | Party still owed |
+| System | Load-bearing claim, and the condition met or failed | Party still owed |
 |:------------------|:--------------------------------------|:-----------------------------------------|
 | Certificate Transparency | inclusion and consistency: enduring | a watcher for the tree head's currency; a witness for each signed timestamp's promise; a witness and a watcher for agreement between views |
 | CAP | a register read with the writes recorded: determined | a witness for an answer without the writes |
