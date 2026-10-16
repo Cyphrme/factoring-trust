@@ -1398,8 +1398,8 @@ def render_guide(guide_rows: list[GuideRow], decl_tags: dict[str, str]) -> str:
         "*closed* claim is closed in the model's sense, mechanized or "
         "reasoned; an *attested* one is cited at its source; a *given* one is "
         "stipulated; and an *anonymous* one is a claim nothing backs yet. A "
-        "mechanized claim closes on the reader's check that the statement "
-        "matches its declaration, which the build checks; a reasoned one on "
+        "mechanized claim closes on the build's check of its declaration and "
+        "the reader's check that the statement matches it; a reasoned one on "
         "the reader's check of the argument. The claim id is the claim's "
         "name in `Evidence/SelfInstance.lean`. "
         + threshold_sentence(guide_rows) +

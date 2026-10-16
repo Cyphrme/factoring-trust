@@ -35,20 +35,20 @@ is `classify`'s verdict on it.
   for what it is cited for; a reasoned claim's corroboration is the argument
   in the text, run by the reader. A mechanized claim has two parts: the build
   that elaborates `Checks.lean` corroborates its declaration part, which
-  checks that the declaration exists and elaborates, and the reader's re-run
+  checks that the declaration exists and elaborates, and the reader's check
   of the statement match corroborates the sentence, since the build does not
   check that the sentence says what the declaration states.
 * **The policies** admit the authors and cited sources as vouchers. The
   machine-only policy (`machineOnly`) admits the build alone as corroborator;
   the reader-admitting policy (`readerAdmitting`) admits the reader's own
-  re-run as well.
+  check as well.
 
 Under both policies a given claim is given, an anonymous one
 is not established, and a vouched one is established and not
 corroborated. A reasoned claim and a mechanized one are vouched under the
 machine-only policy and closed under the reader-admitting one
 (`Grade.bucket`): what closes them is the reader's admission of their own
-re-run, a relativity the classifier itself never resolves. Nothing that
+check, a relativity the classifier itself never resolves. Nothing that
 checks less than the sentence corroborates it, so the build alone closes only
 a mechanized claim's declaration part, never the sentence.
 
@@ -94,10 +94,10 @@ def Grade.node (n i : Nat) (obl : String) : Grade → Node String
   | .mechanized => .derived i obl [.derived (n + i) (obl ++ "#decl") []]
 
 /-- The evidence claim `i` of `n` with this grade carries: the authors' vouch
-    on every derived claim, with a cited source's vouch or the reader's re-run
+    on every derived claim, with a cited source's vouch or the reader's check
     as corroboration, by grade. A mechanized claim: the authors vouch for the
     sentence and for its declaration, the build corroborates the declaration,
-    and the reader's re-run of the statement match corroborates the
+    and the reader's check of the statement match corroborates the
     sentence. -/
 def Grade.evidence (n i : Nat) (obl : String) : Grade → EvidenceRecord Signer String
   | .given | .anonymous => []
@@ -107,7 +107,7 @@ def Grade.evidence (n i : Nat) (obl : String) : Grade → EvidenceRecord Signer 
       [.vouch .authors i obl, .corroboration .reader i,
        .vouch .authors (n + i) (obl ++ "#decl"), .corroboration .build (n + i)]
 
-/-- The verdict a grade names, with or without the reader's re-run admitted:
+/-- The verdict a grade names, with or without the reader's check admitted:
     given is given, anonymous unestablished, vouched is vouched and not
     corroborated, and mechanized and reasoned closed exactly when the reader
     is admitted. -/
@@ -122,7 +122,7 @@ def Grade.bucket (readerAdmitted : Bool) : Grade → Bucket
 def machineOnly : Policy Signer :=
   ⟨fun s => s == .build, fun s => s == .authors || s == .source⟩
 
-/-- The reader-admitting policy: as `machineOnly`, and the reader's own re-run
+/-- The reader-admitting policy: as `machineOnly`, and the reader's own check
     of an argument corroborates too. -/
 def readerAdmitting : Policy Signer :=
   ⟨fun s => s == .build || s == .reader, fun s => s == .authors || s == .source⟩
