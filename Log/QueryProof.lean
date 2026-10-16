@@ -119,8 +119,8 @@ rather than baked into `Log.Window.BlockOpener`. -/
 
 /-- The refutation measure: an entry contributes itself when it refutes the claim under
     audit, nothing otherwise. Parametric in `refutes` — the abstract predicate is the
-    whole interface; what makes an entry a refutation is the follow-up paper's
-    business, not this one's. -/
+    whole interface; what makes an entry a refutation is beyond this paper's
+    scope. -/
 def refuteMeasure (refutes : Entry → Bool) (e : Entry) : List Entry :=
   if refutes e then [e] else []
 

@@ -23,13 +23,12 @@ witnesses are the divergence claims of `Effective.NonCertifiable`.
 The trust owed at the seeds, at the build domain, is the **surety ceiling**. This
 instance is deliberately light: no format or parse
 checks, no corroboration quorum, no generator or Rice–Shapiro tightness
-result. The full build-domain treatment is a follow-up paper, cited and not
-reproduced here.
+result. The full build-domain treatment is beyond this paper's scope.
 
 `LitePayload` has exactly three fields, `declaredClass`, `wellFormed` and
 `closureModeOk`, and leaves both checks uninterpreted: giving them a concrete
-format, parse or reproducibility reading belongs to the follow-up treatment,
-not to this witness.
+format, parse or reproducibility reading is beyond this paper's scope,
+not part of this witness.
 -/
 
 namespace Evidence.SuretyLite
@@ -43,8 +42,8 @@ variable (ClassName : Type) [DecidableEq ClassName]
 
 /-- The surety-lite payload — one `Label` field plus two opaque wellFormed-shaped
     `Bool`s, and that is the whole mechanical content. `wellFormed`/
-    `closureModeOk` are left uninterpreted: the follow-up paper is where
-    they get a concrete format/parse/reproducibility reading. -/
+    `closureModeOk` are left uninterpreted: a concrete
+    format/parse/reproducibility reading is beyond this paper's scope. -/
 structure LitePayload where
   declaredClass : ClassName
   wellFormed : Bool

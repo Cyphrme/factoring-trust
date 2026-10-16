@@ -1,5 +1,4 @@
-# Lean toolchain shell — scoped apart from shell.nix so that rendering the
-# paper never pulls a prover, and building the model never pulls texlive.
+# Lean toolchain shell.
 #
 #   nix-shell lean.nix --run "lake build"
 #
