@@ -94,6 +94,12 @@ date: 2026-07-24
 
 {{< include _12-acknowledgment.qmd >}}
 
+::: {.content-visible when-format="pdf"}
+```{=latex}
+\printpaperbibliography
+```
+:::
+
 {{< include _A-foundation.qmd >}}
 
 {{< include _C-calculus.qmd >}}
