@@ -46,5 +46,8 @@ Two further readings of the boundary (@thm-boundary). Without non-over-revealing
 
 ## C.3 The generators of a monotone claim {.unnumbered}
 
+The up-sets of single records form a basis of the upper-set topology of $\rightsquigarrow^{*}$, so every monotone claim is the union of its claims as of each record$\decl{Factoring.monotone_basis}$ (@sec-characterization, [openness](#par-open)), which gives @thm-normal-form.$\claim{log-normal-form}$
+<!-- obl:log-normal-form final:proved/machine via:Factoring.cert_mono_eq_once, Factoring.certifiable_iff_det_given_at, Factoring.verifiable_iff_certifiable_monotone, Factoring.monotone_basis; the second clause composes cert_mono_eq_once with verifiable_iff_certifiable_monotone (mathematician S78-1); moved from §VI to C.3 to pay for the eusynoptic significance (nrd's §7 notes) -->
+
 Which claims $\alpha$ have $\blacklozenge\alpha=\varphi$, for a monotone $\varphi$, is fixed too; the normal form's generators (@thm-normal-form) are those of them certifiable from the record. Where strict growth, $x\rightsquigarrow^{*}y$ with $x\ne y$, is well founded, $\varphi$ is $\blacklozenge\alpha$ exactly when $\alpha$ lies between $\varphi$ and its first records, the records where $\varphi$ holds and held at none before$\decl{Factoring.anchors_interval}$: the generating claims form an interval, with $\varphi$ the greatest and its first records the least. At the log each monotone claim's first records are its shortest satisfying prefixes$\decl{Factoring.log_anchors_interval}$.$\claim{log-generators}$
 <!-- obl:log-generators final:proved/machine via:Factoring.anchors_interval, Factoring.log_anchors_interval, Factoring.prefix_strict_wf -->

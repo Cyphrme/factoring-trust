@@ -96,22 +96,22 @@ def claims : List (String × Grade) := [
   ("rep-close", .given),  -- bt
   ("q-least-owed", .mechanized),  -- bu
   ("log-engage", .given),  -- bv
-  ("log-normal-form", .mechanized),  -- bw
-  ("log-erasure", .mechanized),  -- bx
-  ("log-key-expiry", .reasoned),  -- by
-  ("log-recombining", .vouched),  -- bz
-  ("log-boundary", .mechanized),  -- ca
-  ("log-eusynoptic-def", .reasoned),  -- cb
-  ("log-eusynoptic", .reasoned),  -- cc
-  ("log-key-price", .reasoned),  -- cd
-  ("calc-atoms", .mechanized),  -- ce
-  ("calc-sound", .mechanized),  -- cf
-  ("calc-best", .mechanized),  -- cg
-  ("calc-class", .vouched),  -- ch
-  ("calc-exact-choice", .reasoned),  -- ci
-  ("calc-class-equation", .mechanized),  -- cj
-  ("calc-exact", .mechanized),  -- ck
-  ("calc-images", .mechanized),  -- cl
+  ("log-erasure", .mechanized),  -- bw
+  ("log-key-expiry", .reasoned),  -- bx
+  ("log-recombining", .vouched),  -- by
+  ("log-boundary", .mechanized),  -- bz
+  ("log-eusynoptic-def", .reasoned),  -- ca
+  ("log-eusynoptic", .reasoned),  -- cb
+  ("log-key-price", .reasoned),  -- cc
+  ("calc-atoms", .mechanized),  -- cd
+  ("calc-sound", .mechanized),  -- ce
+  ("calc-best", .mechanized),  -- cf
+  ("calc-class", .vouched),  -- cg
+  ("calc-exact-choice", .reasoned),  -- ch
+  ("calc-class-equation", .mechanized),  -- ci
+  ("calc-exact", .mechanized),  -- cj
+  ("calc-images", .mechanized),  -- ck
+  ("calc-close", .reasoned),  -- cl
   ("calc-binds", .mechanized),  -- cm
   ("ev-engage", .given),  -- cn
   ("ev-defs", .mechanized),  -- co
@@ -173,12 +173,13 @@ def claims : List (String × Grade) := [
   ("log-separation", .vouched),  -- es
   ("log-boundary-credit", .mechanized),  -- et
   ("log-boundary-readings", .mechanized),  -- eu
-  ("log-generators", .mechanized),  -- ev
-  ("ev-running", .mechanized),  -- ew
-  ("ev-details", .mechanized),  -- ex
-  ("ev-neither", .mechanized),  -- ey
-  ("ev-faults", .mechanized),  -- ez
-  ("prac-trace", .mechanized)  -- fa
+  ("log-normal-form", .mechanized),  -- ev
+  ("log-generators", .mechanized),  -- ew
+  ("ev-running", .mechanized),  -- ex
+  ("ev-details", .mechanized),  -- ey
+  ("ev-neither", .mechanized),  -- ez
+  ("ev-faults", .mechanized),  -- fa
+  ("prac-trace", .mechanized)  -- fb
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -195,15 +196,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 157 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 158 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (14, 0, 143, 0)
+def machineTally : Nat × Nat × Nat × Nat := (14, 0, 144, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 129)
+def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 130)
 
-/-- **The verdict on the paper at its commit**, over its 157 claims:
+/-- **The verdict on the paper at its commit**, over its 158 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
