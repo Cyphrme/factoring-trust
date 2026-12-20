@@ -1,5 +1,6 @@
 import Core
 import Log.ListModel
+import Log.Equivocation
 import Mathlib.Computability.Halting
 
 /-!
@@ -322,5 +323,73 @@ theorem present_enduring_incl (Context : Type) (e : Entry) :
       (inclIdCommitment (Entry := Entry)).C (inclGrowth Entry).grow (present Context e) :=
   (characterization inclIdCommitment Computable.id inclComputable _).mpr
     ⟨present_certifiable Context e, fun _ _ _ h hincl => hincl e h⟩
+
+/-! ## Equivocation at the computable stratum -/
+
+private theorem agreeClaim_computablePred {E : Type} [Primcodable E]
+    (p₁ p₂ : Record Entry → Record E) (hp₁ : Computable p₁) (hp₂ : Computable p₂) :
+    ComputablePred (fun w : Record Entry => Consistent (prefixGrowth E) (p₁ w) (p₂ w)) := by
+  have hf1 : Computable (fun w : Record Entry => (p₁ w, p₂ w, ())) :=
+    hp₁.pair (hp₂.pair (Computable.const ()))
+  have hf2 : Computable (fun w : Record Entry => (p₂ w, p₁ w, ())) :=
+    hp₂.pair (hp₁.pair (Computable.const ()))
+  have h1 := ComputablePred.comp (extComputable (Entry := E)) hf1
+  have h2 := ComputablePred.comp (extComputable (Entry := E)) hf2
+  obtain ⟨d1, c1⟩ := h1
+  obtain ⟨d2, c2⟩ := h2
+  refine ⟨fun w => @instDecidableOr _ _ (d1 w) (d2 w), ?_⟩
+  exact (Computable₂.comp Primrec.or.to_comp c1 c2).of_eq fun w =>
+    (@Bool.decide_or _ _ (@instDecidableOr _ _ (d1 w) (d2 w)) (d1 w) (d2 w)).symm
+
+/-- Agreement of two computable log views is computably certifiable. -/
+theorem agreeClaim_certifiable {E : Type} [Primcodable E] (Context : Type)
+    (p₁ p₂ : Record Entry → Record E) (hp₁ : Computable p₁) (hp₂ : Computable p₂) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (agreeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
+  ⟨Unit, inferInstance, fun w _ => Consistent (prefixGrowth E) (p₁ w) (p₂ w),
+    ComputablePred.comp (agreeClaim_computablePred p₁ p₂ hp₁ hp₂) Computable.fst,
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
+/-- Disagreement of two computable log views is computably certifiable. -/
+theorem divergeClaim_certifiable {E : Type} [Primcodable E] (Context : Type)
+    (p₁ p₂ : Record Entry → Record E) (hp₁ : Computable p₁) (hp₂ : Computable p₂) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (divergeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
+  ⟨Unit, inferInstance, fun w _ => ¬ Consistent (prefixGrowth E) (p₁ w) (p₂ w),
+    ComputablePred.not
+      (ComputablePred.comp (agreeClaim_computablePred p₁ p₂ hp₁ hp₂) Computable.fst),
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
+/-- **Agreement of two computable views has a computable snapshot verifier**
+    over any commitment to the log whose commitment function is computable:
+    the commitment binds (`prefix_commitment_binds`), so `Factoring.snapshot`
+    applies directly via `agreeClaim_certifiable` and `computable_dec_eq`. -/
+theorem agreeClaim_snapshot_computable {E Comm : Type} [Primcodable E] [Primcodable Comm]
+    (Context : Type) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (hC : Computable Γ.C)
+    (p₁ p₂ : Record Entry → Record E) (hp₁ : Computable p₁) (hp₂ : Computable p₂) :
+    Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C Eq
+      (agreeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
+  (Factoring.snapshot computable_closed Γ.C
+    (cohesive_of_binding _ (prefix_commitment_binds Γ)) hC computable_dec_eq _).mpr
+    (agreeClaim_certifiable Context p₁ p₂ hp₁ hp₂)
+
+/-- **Disagreement of two computable growing views has a computable enduring
+    verifier** over any commitment to the log whose commitment function and
+    extension check are computable: via `Effective.characterization`,
+    `divergeClaim_certifiable`, and `divergence_monotone`. -/
+theorem divergeClaim_enduring_computable {E Comm : Type} [Primcodable E] [Primcodable Comm]
+    (Context : Type) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    [Primcodable Γ.VCProof] (hC : Computable Γ.C)
+    (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2))
+    (p₁ p₂ : Record Entry → Record E) (hp₁ : Computable p₁) (hp₂ : Computable p₂)
+    (hm₁ : ∀ w w', w ⊑ w' → p₁ w ⊑ p₁ w')
+    (hm₂ : ∀ w w', w ⊑ w' → p₂ w ⊑ p₂ w') :
+    Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C
+      (prefixGrowth Entry).grow (divergeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
+  (characterization Γ hC hVC _).mpr
+    ⟨divergeClaim_certifiable Context p₁ p₂ hp₁ hp₂,
+      divergence_monotone (fun _ _ _ => ext_trans)
+        (fun _ _ _ ha hb => prefix_consistent_below ha hb) p₁ p₂ hm₁ hm₂⟩
 
 end Effective

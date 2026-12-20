@@ -103,6 +103,60 @@ theorem certifiable_rePred {R X : Type} [Primcodable R] {φ : R → X → Prop}
     refine Nat.rfind_dom.2 ⟨Encodable.encode t, ?_, fun {_} _ => trivial⟩
     simp [PFun.coe_val, Encodable.encodek, (hgiff w t).1 ht]
 
+/-- **Converse of `certifiable_rePred` (Kleene normal form):** a determined
+    claim whose projection at a fixed context `ξ₀` is `REPred` is certifiable
+    at the computable stratum. The certificate is a step bound `k : ℕ`, and the
+    checker runs the bounded evaluator `Nat.Partrec.Code.evaln` on the record's
+    encoding. -/
+theorem rePred_certifiable {R X : Type} [Primcodable R] {φ : R → X → Prop}
+    (hd : Determined φ) (ξ₀ : X) (hre : REPred fun w => φ w ξ₀) :
+    Factoring.Certifiable computable (inferInstance : Primcodable R) φ := by
+  obtain ⟨e, he⟩ := Nat.Partrec.Code.exists_code.1 hre
+  have hdec : ComputablePred
+      (fun p : R × ℕ => (Nat.Partrec.Code.evaln p.2 e (Encodable.encode p.1)).isSome = true) :=
+    PrimrecPred.computablePred
+      (Primrec.eq.comp
+        (Primrec.option_isSome.comp
+          (Nat.Partrec.Code.primrec_evaln.comp
+            (Primrec.pair (Primrec.pair Primrec.snd (Primrec.const e))
+              (Primrec.encode.comp Primrec.fst))))
+        (Primrec.const true))
+  refine ⟨ℕ, inferInstance,
+    fun w k => (Nat.Partrec.Code.evaln k e (Encodable.encode w)).isSome = true,
+    hdec, fun w ξ => ?_⟩
+  rw [hd w ξ ξ₀]
+  have hdom : (Nat.Partrec.Code.eval e (Encodable.encode w)).Dom ↔ φ w ξ₀ := by
+    rw [he]
+    simp only [Encodable.encodek, Part.coe_some, Part.bind_some, Part.map_Dom]
+    exact ⟨fun ⟨h, _⟩ => h, fun h => ⟨h, trivial⟩⟩
+  rw [← hdom]
+  constructor
+  · intro h
+    obtain ⟨x, hx⟩ := Part.dom_iff_mem.mp h
+    obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp hx
+    exact ⟨k, Option.isSome_iff_exists.mpr ⟨x, hk⟩⟩
+  · rintro ⟨k, hk⟩
+    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp hk
+    exact Part.dom_iff_mem.mpr ⟨x, Nat.Partrec.Code.evaln_sound hx⟩
+
+/-- **Certifiability at the computable stratum is recursive enumerability**:
+    for a determined claim, certifiability at `computable` holds iff its
+    projection at a fixed context `ξ₀` is `REPred`. -/
+theorem certifiable_iff_rePred {R X : Type} [Primcodable R] {φ : R → X → Prop}
+    (hd : Determined φ) (ξ₀ : X) :
+    Factoring.Certifiable computable (inferInstance : Primcodable R) φ ↔
+      REPred fun w => φ w ξ₀ :=
+  ⟨fun h => certifiable_rePred h ξ₀, rePred_certifiable hd ξ₀⟩
+
+/-- **Certifiability given the context at the computable stratum is recursive
+    enumerability on record–context pairs.** -/
+theorem certifiableGiven_iff_rePred {R X : Type} [Primcodable R] [Primcodable X]
+    {φ : R → X → Prop} :
+    Factoring.CertifiableGiven computable (inferInstance : Primcodable R)
+      (inferInstance : Primcodable X) φ ↔
+      REPred fun p : R × X => φ p.1 p.2 :=
+  certifiable_iff_rePred (fun _ _ _ => Iff.rfl) ()
+
 /-- `REPred` is closed under precomposition with a `Computable` map — the restriction
     step both refutations take. Stated here because `REPred` unfolds to `Partrec`, so
     dot notation on an `REPred` hypothesis goes looking for a nonexistent

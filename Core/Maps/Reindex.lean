@@ -90,6 +90,15 @@ theorem Certifiable.pull {S : Stratum.{u}} (hS : S.Closed) {eR : S.Enc R} {eR' :
       (hS.fn_pair (hS.fn_comp hf hS.fn_fst) hS.fn_snd),
     fun w ξ => hφ (f w) ξ⟩
 
+/-- **Certifiability given the context is stable under reindexing along an
+    admissible map**, at a closed stratum: the checker reads the record's image
+    alongside the unchanged context. -/
+theorem CertifiableGiven.pull {S : Stratum.{u}} (hS : S.Closed) {eR : S.Enc R} {eR' : S.Enc R'}
+    {eX : S.Enc X} (r : R' → R) (hr : S.Fn eR' eR r) {φ : R → X → Prop}
+    (h : CertifiableGiven S eR eX φ) :
+    CertifiableGiven S eR' eX (reindex r φ) :=
+  Certifiable.pull hS (hS.fn_pair (hS.fn_comp hr hS.fn_fst) hS.fn_snd) h
+
 /-- **Reflection along a retraction.** If `r ∘ s` is the identity and the
     class `P` receives the reindexing along `s` of every member of `P'`, then
     `P` holds of `φ` whenever `P'` holds of `reindex r φ`: reindexing that back
@@ -214,6 +223,17 @@ theorem conservation_certifiable_iff (hS : S.Closed) {eR : S.Enc R} {eR' : S.Enc
     Certifiable S eR' (reindex r φ) ↔ Certifiable S eR φ :=
   ⟨reflect (Certifiable S eR) (Certifiable S eR') r s hrs (fun _ h => Certifiable.pull hS hs h),
     Certifiable.pull hS hr⟩
+
+/-- **Conservation, certifiability given the context**, at a closed stratum:
+    reindexing along an admissible map with an admissible section preserves and
+    reflects certifiability given the context. -/
+theorem conservation_certifiableGiven_iff (hS : S.Closed) {eR : S.Enc R} {eR' : S.Enc R'}
+    {eX : S.Enc X} (r : R' → R) (s : R → R') (hrs : ∀ w, r (s w) = w) (hr : S.Fn eR' eR r)
+    (hs : S.Fn eR eR' s) {φ : R → X → Prop} :
+    CertifiableGiven S eR' eX (reindex r φ) ↔ CertifiableGiven S eR eX φ :=
+  ⟨reflect (CertifiableGiven S eR eX) (CertifiableGiven S eR' eX) r s hrs
+      (fun _ h => CertifiableGiven.pull hS s hs h),
+    CertifiableGiven.pull hS r hr⟩
 
 end Conservation
 
