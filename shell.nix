@@ -24,9 +24,12 @@ mkShell {
       # placeholder is a trap — present, so listings look supported, but the
       # first highlighted block fails the build. The paper has no listing
       # today; this makes the placeholder honest rather than latent.
+      # cclicenses/enumitem added: lmcs.cls (docs/paper-1/) requires both
+      # unconditionally when compiling the LMCS/arXiv manuscript.
       inherit (texlive)
         scheme-medium pgfplots standalone tools ieeetran
-        tcolorbox fontawesome5 environ pgfopts tikzfill pdfcol framed;
+        tcolorbox fontawesome5 environ pgfopts tikzfill pdfcol framed
+        cclicenses enumitem;
     })
   ];
 }
