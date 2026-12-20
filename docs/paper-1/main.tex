@@ -1134,7 +1134,7 @@ Three natural boundaries fall outside the present paper and remain open or reser
 
 Verification over a growing record is neither an open-ended checklist of ad hoc defenses nor a collection of unrelated impossibilities. Given two explicit grants---a commitment map cohesive along growth, and faithful execution of the specified verifier---offline verification factors completely and uniquely into three orthogonal conditions: determination, certifiability, and monotonicity. When verification succeeds, those three conditions explain why; when it fails, the exact set of failed conditions names the trust owed, identifies the party who must carry it, places the obstruction on a face of the Boolean cube alongside CAP, Rice, and EON, and bounds every structural exit available to the designer.
 
-Whether Definition~\ref{def:scheme} exhausts the intuitive notion of non-interactive, error-free verification from one commitment with unbounded certificates is itself a falsifiable thesis, analogous in evidentiary structure to Church's thesis~\cite[\S9]{turing-1936}\cite[\S62]{kleene-1952}: any verification notion within that scope whose verdicts trust owed does not decide would refute it. Like Church's thesis, it rests on three independent lines of evidence established here---concrete domain instantiation (Section~\ref{sec:logs}), structural forcing and uniqueness of the model's parameters (Theorems~\ref{thm:cohesion}, \ref{thm:erasure}, and~\ref{thm:rep}, Corollary~\ref{cor:rep-structure}), and exact coincidence on determined claims with Kleene's $\Sigma^0_1$ hierarchy at $\Delta^0_1$ and topological verifiability at the oracle (Proposition~\ref{prop:coincidences}).
+Whether Definition~\ref{def:scheme} exhausts the intuitive notion of non-interactive, error-free verification from one commitment with unbounded certificates is itself a falsifiable thesis, analogous in evidentiary structure to Church's thesis~\cite[\S9]{turing-1936}, \cite[\S62]{kleene-1952}: any verification notion within that scope whose verdicts trust owed does not decide would refute it. Like Church's thesis, it rests on three independent lines of evidence established here---concrete domain instantiation (Section~\ref{sec:logs}), structural forcing and uniqueness of the model's parameters (Theorems~\ref{thm:cohesion}, \ref{thm:erasure}, and~\ref{thm:rep}, Corollary~\ref{cor:rep-structure}), and exact coincidence on determined claims with Kleene's $\Sigma^0_1$ characterization at $\Delta^0_1$ and topological verifiability at the oracle (Proposition~\ref{prop:coincidences}).
 
 \section*{Acknowledgments}
 
@@ -1170,7 +1170,7 @@ A dedicated audit library (\texttt{Checks.lean} and \texttt{Checks/*.lean}) runs
 
 Tables~\ref{tab:lean-index-a}--\ref{tab:lean-index-c} map each numbered result in Sections~\ref{sec:model}--\ref{sec:logs} to its Lean~4 module and primary declaration name(s). Unless otherwise qualified, declarations in \texttt{Core} and \texttt{Log} live in namespace \texttt{Factoring}; declarations in \texttt{Effective.Computable} and \texttt{Effective.Adequacy} live in namespace \texttt{Effective}, while the remaining \texttt{Effective} modules use their module names as namespaces.
 
-\begin{table}[t]
+\begin{table}[hbp]
 \centering
 \caption{Lean~4 declaration index for Sections~\ref{sec:model} and~\ref{sec:char}.}
 \label{tab:lean-index-a}
