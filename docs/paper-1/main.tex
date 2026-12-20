@@ -1,16 +1,23 @@
 \documentclass{lmcs}
 
 \usepackage{amssymb}
+\usepackage{booktabs}
 \usetikzlibrary{arrows.meta,patterns,positioning}
 
 % Notation aligned with docs/paper-1-blueprint.yaml and TikZ figures.
 \newcommand{\cX}{\mathcal{X}}
 \newcommand{\cZ}{\mathcal{Z}}
 \newcommand{\cK}{\mathcal{K}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cP}{\mathcal{P}}
 \newcommand{\Dcond}{\mathsf{D}}
 \newcommand{\Ccond}{\mathsf{C}}
 \newcommand{\Mcond}{\mathsf{M}}
 \newcommand{\Ver}{\mathrm{Ver}}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\Dec}{\mathrm{Dec}}
+\newcommand{\Fn}{\mathrm{Fn}}
+\newcommand{\lean}[1]{{\small\texttt{\nolinkurl{#1}}}}
 \newcommand{\figcubethmref}{\ref{thm:completeness}}
 
 \begin{document}
@@ -98,7 +105,7 @@ The main characterization assumes \emph{non-interactive}, \emph{error-free} veri
 Rather than sketching analogies across half a dozen deployed systems, Section~\ref{sec:logs} develops \emph{one} real domain end-to-end as a direct formal instance of the theory: certificate and key transparency logs. Modeling two client views of a log via reindexing, we prove that (i)~lone-view agreement fails determination and owes a witness at \emph{every} stratum and commitment map, mathematically forcing gossip; (ii)~joint-view agreement after gossip is verifiable only as a snapshot and owes a watcher at every stratum, forcing continuous monitoring; (iii)~detected equivocation (disagreement) is enduring, and crucially requires \emph{downward linearity} of the growth relation---a non-obvious structural precondition backed by a formal counterexample when downward linearity fails; and (iv)~revocation must be appended rather than deleting prior entries, while off-log key custody permanently owes a witness under every log design. Informal connections to other systems are explicitly fenced off as remarks rather than presented as theorem instances.
 
 \paragraph{Mechanization.}
-Every theorem, proposition, corollary, and counterexample stated in this paper is machine-checked in Lean~4 (v4.29.1) with zero custom axioms beyond Lean's standard three (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and no trust escapes (\texttt{opaque}, \texttt{unsafe}, or external overrides). The core semantic development (\texttt{Core}) and log formalization (\texttt{Log}) are Mathlib-free; Mathlib enters only in \texttt{Effective} for the computable stratum $\Delta^0_1$ and topological coincidences. Rather than cluttering prose with inline tags, we note the corresponding Lean declaration quietly on numbered results and provide a complete one-to-one cross-reference table in Appendix~\ref{app:lean}, together with build instructions for the archived artifact.% TODO: add permanent Zenodo DOI and public GitHub repository URL before arXiv upload.
+Every theorem, proposition, corollary, and counterexample stated in this paper is machine-checked in Lean~4 (v4.29.1) with zero custom axioms beyond Lean's standard three (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and no trust escapes (\texttt{opaque}, \texttt{unsafe}, or external overrides). The core semantic development (\texttt{Core}) and log formalization (\texttt{Log}) are Mathlib-free; Mathlib enters only in \texttt{Effective} for the computable stratum $\Delta^0_1$ and topological coincidences. Rather than cluttering mathematical prose or theorem headings with raw proof-assistant identifiers, we provide a complete one-to-one cross-reference table mapping every numbered result in this paper to its exact Lean~4 module and declaration in Appendix~\ref{app:lean}, together with build instructions for the archived artifact.% TODO: add permanent Zenodo DOI and public GitHub repository URL before arXiv upload.
 
 \subsection{Paper organization}\label{subsec:intro-org}
 
@@ -106,11 +113,199 @@ Section~\ref{sec:model} defines the verification model, the two grants, deployed
 
 \section{The Verification Model and Two Grants}\label{sec:model}
 
-Section stub covering the verifier signature, records and contexts, the two grants (cohesion of the commitment function and faithful execution of the specified verifier), and collision extraction for deployed commitments.
+We now set out the formal model of a non-interactive, error-free verifier observing a growing record through a commitment map. Throughout, we separate the minimal signature needed to state the verification problem from the two explicit grants under which the characterization holds.
 
-\begin{defi}[Placeholder Definition]\label{def:sample}
-A claim $\varphi$ is \emph{determined} if its truth value is fixed by the recorded data independently of any hidden context.
+\subsection{Records, contexts, strata, and schemes}\label{subsec:model-sig}
+
+A verification problem fixes four spaces and relations:
+\begin{itemize}
+  \item a \emph{record space} $\cX$ equipped with a reflexive \emph{growth relation} $\rightsquigarrow\,\subseteq \cX \times \cX$ (written $x \rightsquigarrow x'$ when $x'$ is a later state of $x$); neither transitivity nor antisymmetry is assumed in general. We write $\rightsquigarrow^*$ for the reflexive--transitive closure of $\rightsquigarrow$;
+  \item a \emph{context space} $\cZ$ representing information outside the record that the verifier does not hold, with projection $\pi : \cX \times \cZ \to \cX$ and pullback $\pi^*\psi = \psi \circ \pi$ for any $\psi : \cX \to 2$;
+  \item a \emph{commitment map} $\kappa : \cX \to \cK$ mapping each record to the committed value the verifier actually sees;
+  \item a \emph{verifier stratum} $\Gamma$, specifying what the verifier is permitted to compute.
+\end{itemize}
+A \emph{claim} is an arbitrary predicate $\varphi : \cX \times \cZ \to 2$, where $\Phi = 2^{\cX \times \cZ}$ is ordered pointwise ($\varphi \le \psi$ means $\forall x,z,\; \varphi(x,z) \implies \psi(x,z)$).
+
+\begin{defi}[Stratum and closure]\label{def:stratum}
+A \emph{stratum} $\Gamma$ assigns to each type $\alpha$ a type of encodings $\Enc_\Gamma(\alpha)$, a pair encoding $\mathrm{prod}_\Gamma : \Enc_\Gamma(\alpha) \to \Enc_\Gamma(\beta) \to \Enc_\Gamma(\alpha \times \beta)$, a class of \emph{verifier predicates} $\Dec_\Gamma(e_\alpha) \subseteq 2^\alpha$, and a class of \emph{admissible maps} $\Fn_\Gamma(e_\alpha, e_\beta) \subseteq \beta^\alpha$.
+
+A stratum $\Gamma$ is \emph{closed} if:
+\begin{enumerate}
+  \item $\Dec_\Gamma$ is closed under pullback along admissible maps ($p \in \Dec_\Gamma(e_\beta)$ and $f \in \Fn_\Gamma(e_\alpha, e_\beta)$ imply $p \circ f \in \Dec_\Gamma(e_\alpha)$) and under conjunction ($p,q \in \Dec_\Gamma(e_\alpha)$ imply $p \wedge q \in \Dec_\Gamma(e_\alpha)$);
+  \item $\Fn_\Gamma$ is closed under composition, contains the two product projections $\mathrm{fst}, \mathrm{snd}$, and is closed under pairing ($\langle f, g \rangle \in \Fn_\Gamma(e_\alpha, \mathrm{prod}_\Gamma(e_\beta, e_\gamma))$ whenever $f \in \Fn_\Gamma(e_\alpha, e_\beta)$ and $g \in \Fn_\Gamma(e_\alpha, e_\gamma)$).
+\end{enumerate}
+The \emph{oracle stratum}, denoted $2^{(\cdot)}$, takes trivial encodings with every predicate in $\Dec$ and every function in $\Fn$; it is closed immediately.
 \end{defi}
+
+Notice what Definition~\ref{def:stratum} leaves open: $\Gamma$ encodes pairs but not sums, and requires neither disjunction closure nor negation closure of $\Dec_\Gamma$. That minimal interface suffices for the entire characterization and representation theory, covers both the oracle $2^{(\cdot)}$ and the computable predicates $\Delta^0_1$ (via finite encodings and Turing-decidable predicates), and isolates future resource-bounded complexity strata without hardcoding a machine model into the foundation. When the encodings are clear from context, we write simply $p \in \Dec_\Gamma(\alpha)$ and $f \in \Fn_\Gamma(\alpha, \beta)$.
+
+\begin{defi}[Verification scheme and verifiability]\label{def:scheme}
+Fix a stratum $\Gamma$, a commitment map $\kappa : \cX \to \cK$, and a claim $\varphi : \cX \times \cZ \to 2$. A \emph{scheme} for $\varphi$ at $\Gamma$ over $\kappa$ consists of an encoded certificate type $\cW$, a verifier predicate $V \in \Dec_\Gamma(\cK \times \cW)$, and \emph{completeness}:
+\[
+  \forall x \in \cX,\; \forall z \in \cZ,\quad \varphi(x,z) \implies \exists c \in \cW,\; V(\kappa(x), c).
+\]
+Given any reflexive relation $\triangleright\,\subseteq \cX \times \cX$ (the \emph{reach}), the scheme is \emph{sound along $\triangleright$} if
+\[
+  \forall x \in \cX,\; \forall c \in \cW,\quad V(\kappa(x), c) \implies \forall x' \in \cX,\; \forall z \in \cZ,\; (x \mathrel{\triangleright} x' \implies \varphi(x', z)).
+\]
+Soundness along $\rightsquigarrow$ is called \emph{enduring soundness}; soundness along equality ($=$) is called \emph{snapshot soundness}. We write $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ if there exists a scheme for $\varphi$ at $\Gamma$ over $\kappa$ that is sound along $\triangleright$.
+\end{defi}
+
+Two design choices in Definition~\ref{def:scheme} are deliberate. First, $V$ receives only $(\kappa(x), c)$---never the raw record $x$, the hidden context $z$, or a clock---capturing an offline verifier that sees the record solely through its commitment. Second, completeness asserts the \emph{existence} of a certificate rather than bundling an efficient prover algorithm; bundling a computable prover with a computable verifier and commitment would immediately decide the claim's record projection without certificates. Soundness is what carries the bite: a trivially complete scheme always exists (accept everything).
+
+\subsection{The three conditions}\label{subsec:model-conditions}
+
+We now define the three conditions directly on a claim $\varphi : \cX \times \cZ \to 2$, independent of any commitment map or scheme.
+
+\begin{defi}[Determination, certifiability, and monotonicity]\label{def:conditions}
+Fix $(\cX, \rightsquigarrow)$, $\cZ$, and a stratum $\Gamma$ with encodings for $\cX$ and $\cZ$.
+\begin{enumerate}
+  \item \emph{Determination}: $\varphi \in \Dcond$ if its truth value at every record is independent of the context,
+  \[
+    \forall x \in \cX,\; \forall z, z' \in \cZ,\quad \varphi(x,z) \iff \varphi(x,z').
+  \]
+  Equivalently, $\Dcond = \pi^* 2^{\cX}$, the claims that factor through the record projection $\pi$.
+  \item \emph{Certifiability from the record} and \emph{certifiability given the context}: $\varphi \in \Ccond_{\cX}$ if there exist an encoded witness type $\cW$ and a checker $\chi \in \Dec_\Gamma(\cX \times \cW)$ such that
+  \[
+    \forall x \in \cX,\; \forall z \in \cZ,\quad \varphi(x,z) \iff \exists w \in \cW,\; \chi(x, w).
+  \]
+  We write $\varphi \in \Ccond$ (certifiable \emph{given the context}) if the same holds for a checker $\chi \in \Dec_\Gamma((\cX \times \cZ) \times \cW)$ reading both $x$ and $z$:
+  \[
+    \forall x \in \cX,\; \forall z \in \cZ,\quad \varphi(x,z) \iff \exists w \in \cW,\; \chi((x, z), w).
+  \]
+  \item \emph{Monotonicity}: $\varphi \in \Mcond$ if truth persists along every growth step with the context held fixed,
+  \[
+    \forall x, x' \in \cX,\; \forall z \in \cZ,\quad (\varphi(x,z) \wedge x \rightsquigarrow x') \implies \varphi(x', z).
+  \]
+\end{enumerate}
+\end{defi}
+
+The distinction between $\Ccond_{\cX}$ and $\Ccond$ is essential for factoring trust. A record-only checker ($\Ccond_{\cX}$) cannot read $z$, so $\Ccond_{\cX} \subseteq \Dcond$ automatically at every stratum; $\Ccond$ isolates the purely computational condition that remains once a witness supplies the context. In Section~\ref{sec:char} we verify that at any closed stratum, $\Ccond_{\cX} = \Dcond \cap \Ccond$.
+
+Two immediate structural facts clarify the roles of $\cZ$ and $\rightsquigarrow^*$.
+
+\begin{prop}[Context non-triviality and growth closure]\label{prop:model-basics}
+\leavevmode
+\begin{enumerate}
+  \item If $\cZ$ has at most one element, then every claim $\varphi \in \Phi$ is determined. Conversely, whenever $\cX$ is nonempty and $\cZ$ has two distinct elements $z_1 \ne z_2$, the claim $\varphi(x,z) := (z = z_1)$ fails determination.
+  \item Define the persistence modality $(\Box\varphi)(x,z) := \forall x' \in \cX,\; (x \rightsquigarrow^* x' \implies \varphi(x', z))$. Then $\varphi \in \Mcond$ if and only if $\varphi \le \Box\varphi$, equivalently $\varphi = \Box\varphi$. In particular, monotonicity along $\rightsquigarrow$ coincides with monotonicity along $\rightsquigarrow^*$.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) If $\forall z,z' \in \cZ,\; z = z'$, then $\varphi(x,z) \iff \varphi(x,z')$ holds by reflexivity. Given $x_0 \in \cX$ and $z_1 \ne z_2$, determination of $\varphi(x,z) := (z = z_1)$ at $(x_0, z_1, z_2)$ would yield $z_2 = z_1$, a contradiction.
+
+(2) Since $\rightsquigarrow^*$ is reflexive, $\Box\varphi \le \varphi$ always holds, so $\varphi \le \Box\varphi \iff \varphi = \Box\varphi$. If $\varphi \in \Mcond$, induction on the derivation of $x \rightsquigarrow^* x'$ shows $\varphi(x,z) \implies \varphi(x',z)$, hence $\varphi \le \Box\varphi$. Conversely, if $\varphi \le \Box\varphi$ and $x \rightsquigarrow x'$, then $x \rightsquigarrow^* x'$ in one step, so $\varphi(x,z) \implies (\Box\varphi)(x,z) \implies \varphi(x',z)$.
+\end{proof}
+
+\subsection{The two grants and the model signature}\label{subsec:model-grants}
+
+A verifier that sees only $\kappa(x)$ cannot distinguish two records mapped to the same commitment. The minimal assumption on $\kappa$ required for enduring verification is not full injectivity, but \emph{cohesion} along growth.
+
+\begin{defi}[Cohesion]\label{def:cohesive}
+A commitment map $\kappa : \cX \to \cK$ is \emph{cohesive} along $\rightsquigarrow$ if records it identifies are mutually reachable under growth closure:
+\[
+  \forall x, x' \in \cX,\quad \kappa(x) = \kappa(x') \implies x \rightsquigarrow^* x'.
+\]
+(By symmetry of equality, $\kappa(x) = \kappa(x')$ implies both $x \rightsquigarrow^* x'$ and $x' \rightsquigarrow^* x$.) Along discrete growth ($=$), cohesion is precisely injectivity (\emph{binding}): $\forall x, x',\; \kappa(x) = \kappa(x') \implies x = x'$.
+\end{defi}
+
+The main results stand on exactly \textbf{two grants}---trust assumptions that the framework makes explicit rather than hiding:
+\begin{enumerate}
+  \item \textbf{Grant~1 (Cohesion):} the deployed commitment map $\kappa$ is cohesive along the setting's reach (binding along equality).
+  \item \textbf{Grant~2 (Faithful verifier execution):} the verifier that runs is the specified check in $\Gamma$, meaning $\Gamma$ is closed, computes $\kappa$ ($\kappa \in \Fn_\Gamma(\cX, \cK)$), and decides equality on $\cK$ (and on $\cZ$ when contexts are recorded).
+\end{enumerate}
+In the representation theorem (Section~\ref{sec:rep}), a setting is \emph{admissible} precisely when Grant~1 holds for its reach and Grant~2 holds whenever its stratum is bounded to $\Gamma$ rather than the oracle. Grant~1 is mechanized as an explicit theorem hypothesis and shown necessary in Section~\ref{sec:char}; the physical claim that real hardware faithfully executes the specified code of $V$ is the unmechanized boundary of Grant~2.
+
+Table~\ref{tab:signature} summarizes every component of the model and its exact status. Nothing in the model is an unexamined free knob: every item is either the input claim, one of the three varied parameters (context split, verifier power, growth reach), forced or absorbed by a theorem, part of the two grants, or a clause defining offline verification.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Components of the verification model and their formal roles (Appendix~\ref{app:lean}).}
+  \label{tab:signature}
+  \begin{tabular}{@{}p{4.1cm}p{2.5cm}p{6.2cm}@{}}
+    \toprule
+    Component & Role & Reason / governing result \\
+    \midrule
+    Claim $\varphi : \cX \times \cZ \to 2$ & Input & Arbitrary predicate under test \\
+    Context space $\cZ$ & Parameter (split) & Hidden state; trivial if $|\cZ|\le 1$ (Prop.~\ref{prop:model-basics}) \\
+    Stratum $\Gamma$ & Parameter (power) & Verifier's computational class; oracle is $2^{(\cdot)}$ \\
+    Reach $\triangleright$ ($\rightsquigarrow$ or $=$) & Parameter (reach) & Enduring vs.\ snapshot soundness \\
+    Commitment map $\kappa : \cX \to \cK$ & Absorbed & Invariant across admissible settings (Thm.~\ref{thm:rep}) \\
+    Cohesion of $\kappa$ along $\triangleright$ & Grant~1 & Forced by oracle exactness (Thm.~\ref{thm:cohesion}) \\
+    $\Gamma$ closed, computes $\kappa$, decides $=$ & Grant~2 & Admissibility for $\Gamma$ to run $V$ \\
+    Extension check $E$ & Deployed object & Supplies Grant~1; equivalent on transitive $\rightsquigarrow$ (Thm.~\ref{thm:deployed}) \\
+    Reflexivity of $\rightsquigarrow$ & Question & Verdict must hold at the committed record itself \\
+    Offline, error-free $V(\kappa(x),c)$ & Question & Definition of non-interactive verification \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Deployed commitments and collision extraction}\label{subsec:model-deployed}
+
+In practice---as in Certificate Transparency's Merkle tree consistency proofs---a deployed system pairs a commitment map $\kappa$ with an \emph{extension check} certifying that one committed record grew from another. We formalize this object and show two results: exactly when a commitment map admits an extension check (and when that forces binding), and how dropping ideal binding yields an explicit collision extractor.
+
+\begin{defi}[Deployed commitment and neighbourhood equivalence]\label{def:deployed}
+A \emph{deployed commitment} to $(\cX, \rightsquigarrow)$ over $\cK$ is a triple $(\kappa, \mathcal{P}, E)$ consisting of $\kappa : \cX \to \cK$, an extension-proof type $\mathcal{P}$, and an extension check $E \subseteq \cK \times \cK \times \mathcal{P}$ that is both sound and complete for $\rightsquigarrow$:
+\[
+  \forall x_0, x \in \cX,\quad \bigl(\exists \eta \in \mathcal{P},\; E(\kappa(x_0), \kappa(x), \eta)\bigr) \iff x_0 \rightsquigarrow x.
+\]
+Two records $x, x' \in \cX$ are \emph{neighbourhood-equivalent}, written $x \approx x'$, if they have identical in- and out-neighbourhoods under $\rightsquigarrow$:
+\[
+  (\forall v \in \cX,\; v \rightsquigarrow x \iff v \rightsquigarrow x') \;\wedge\; (\forall v \in \cX,\; x \rightsquigarrow v \iff x' \rightsquigarrow v).
+\]
+\end{defi}
+
+\begin{prop}[Kernel, exact extension checks, and forced binding]\label{prop:ker-nbhd}
+Fix a reflexive growth relation $(\cX, \rightsquigarrow)$.
+\begin{enumerate}
+  \item A map $\kappa : \cX \to \cK$ admits a sound and complete extension check $E$ for $\rightsquigarrow$ if and only if $\kappa$ identifies only neighbourhood-equivalent records: $\forall x,x',\; \kappa(x) = \kappa(x') \implies x \approx x'$.
+  \item Every deployed commitment to $(\cX, \rightsquigarrow)$ is injective (binds) if and only if neighbourhood equivalence implies equality: $\forall x,x',\; x \approx x' \implies x = x'$.
+  \item When $\rightsquigarrow$ is transitive (a preorder), $x \approx x'$ coincides with mutual growth ($x \rightsquigarrow x' \wedge x' \rightsquigarrow x$), so every deployed commitment binds if and only if $\rightsquigarrow$ is antisymmetric.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) Forward: suppose $(\kappa, \mathcal{P}, E)$ is a deployed commitment and $\kappa(x) = \kappa(x')$. For any $v \in \cX$, if $v \rightsquigarrow x$, completeness gives $\eta$ with $E(\kappa(v), \kappa(x), \eta)$; rewriting $\kappa(x) = \kappa(x')$ and applying soundness gives $v \rightsquigarrow x'$. Symmetry and the dual argument for $x \rightsquigarrow v$ yield $x \approx x'$.
+
+Backward: assume $\kappa(x) = \kappa(x') \implies x \approx x'$. Take $\mathcal{P} = \cX \times \cX$ and define the \emph{preimage-carrying check}
+\[
+  E_{\mathrm{pre}}(k_0, k, (a,b)) \;\mathrel{:=}\; \kappa(a) = k_0 \;\wedge\; \kappa(b) = k \;\wedge\; a \rightsquigarrow b.
+\]
+Completeness is immediate via $\eta = (x_0, x)$. For soundness, if $E_{\mathrm{pre}}(\kappa(x_0), \kappa(x), (a,b))$ holds, then $a \approx x_0$ and $b \approx x$. From $a \rightsquigarrow b$ and $a \approx x_0$ (equal out-neighbourhoods) we obtain $x_0 \rightsquigarrow b$; from $b \approx x$ (equal in-neighbourhoods) we then obtain $x_0 \rightsquigarrow x$.
+
+(2) If $x \approx x' \implies x = x'$, then part~(1) forces every deployed commitment to be injective. Conversely, the \emph{neighbourhood quotient} $\kappa_{\mathrm{nbhd}}(x) := (\{v : v \rightsquigarrow x\}, \{v : x \rightsquigarrow v\})$ satisfies $\kappa_{\mathrm{nbhd}}(x) = \kappa_{\mathrm{nbhd}}(x') \iff x \approx x'$, hence admits a deployed commitment by part~(1); if every deployed commitment binds, then $x \approx x'$ forces $x = x'$.
+
+(3) Reflexivity always yields $(x \approx x') \implies (x \rightsquigarrow x' \wedge x' \rightsquigarrow x)$; transitivity yields the converse, reducing part~(2) directly to antisymmetry.
+\end{proof}
+
+\begin{exa}[Binding without antisymmetry]\label{exa:triad}
+Transitivity in Proposition~\ref{prop:ker-nbhd}(3) is genuinely needed. Consider the three-record space $\{a, b, c\}$ with reflexive growth $a \rightsquigarrow b$, $b \rightsquigarrow a$, and $b \rightsquigarrow c$ (with $a \not\rightsquigarrow c$). This relation is not antisymmetric because $a$ and $b$ grow into each other despite $a \ne b$. Yet $b$ reaches $c$ while $a$ does not, so no two distinct records are neighbourhood-equivalent; by Proposition~\ref{prop:ker-nbhd}(2), every deployed commitment to this triad binds.
+\end{exa}
+
+Real cryptographic hashes such as SHA-256 compress an unbounded record space into fixed-length digests and are therefore never mathematically injective. The following theorem places deployed commitments cleanly inside our abstract model and gives a hypothesis-free collision extraction reduction for arbitrary (non-binding) commitment functions.
+
+Given a checker $\chi : \cX \times \cW \to 2$ and an extension check $E$, the \emph{anchor verifier} $V^{\blacklozenge}_{\chi,E}$ accepts a commitment $k$ and certificate $(x_0, w, \eta)$ when $\chi(x_0, w)$ and $E(\kappa(x_0), k, \eta)$ both hold: the certificate proves that the claim held at an anchor record $x_0$ and that $k$ extends $\kappa(x_0)$.
+
+\begin{thm}[Deployed instance and collision extraction]\label{thm:deployed}
+Fix $(\cX, \rightsquigarrow)$ and any commitment map $\kappa : \cX \to \cK$.
+\begin{enumerate}
+  \item Every deployed commitment $(\kappa, \mathcal{P}, E)$ satisfies Grant~1: $\kappa$ is cohesive along $\rightsquigarrow$. Conversely, if $\rightsquigarrow$ is transitive and $\kappa$ is cohesive along $\rightsquigarrow$, then $\kappa$ admits a sound and complete extension check for $\rightsquigarrow$.
+  \item \emph{Collision extraction (hypothesis-free on $\kappa$).} Let $\varphi \in \Mcond$ be monotone and checked by $\chi$ (meaning $\forall x,z,\; \varphi(x,z) \iff \exists w,\; \chi(x,w)$). Run the anchor verifier $V^{\blacklozenge}_{\chi, E_{\mathrm{pre}}}$ with the preimage-carrying check $E_{\mathrm{pre}}$ over an \emph{arbitrary} map $\kappa$. Whenever a certificate $(x_0, w, (a,b))$ is accepted at $\kappa(x)$ while $\neg\varphi(x', z)$ holds for some $x'$ with $x \rightsquigarrow x'$ and some $z \in \cZ$, at least one of the certificate's carried preimages exhibits a distinguishable $\kappa$-collision:
+  \[
+    \bigl(\kappa(a) = \kappa(x_0) \;\wedge\; a \not\approx x_0\bigr) \;\lor\; \bigl(\kappa(b) = \kappa(x) \;\wedge\; b \not\approx x\bigr).
+  \]
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+(1) If $(\kappa, \mathcal{P}, E)$ is a deployed commitment and $\kappa(x) = \kappa(x')$, Proposition~\ref{prop:ker-nbhd}(1) gives $x \approx x'$; by reflexivity $x \rightsquigarrow x'$, hence $x \rightsquigarrow^* x'$. Conversely, if $\rightsquigarrow$ is transitive and $\kappa$ is cohesive, induction on $\rightsquigarrow^*$ shows $\kappa(x) = \kappa(x')$ implies $x \rightsquigarrow x'$ and $x' \rightsquigarrow x$, which by Proposition~\ref{prop:ker-nbhd}(3) implies $x \approx x'$; Proposition~\ref{prop:ker-nbhd}(1) then constructs an exact extension check.
+
+(2) Acceptance of $(x_0, w, (a,b))$ at $\kappa(x)$ gives $\chi(x_0, w)$, $\kappa(a) = \kappa(x_0)$, $\kappa(b) = \kappa(x)$, and $a \rightsquigarrow b$. Suppose for contradiction that both $a \approx x_0$ and $b \approx x$ held. As in Proposition~\ref{prop:ker-nbhd}(1), $a \rightsquigarrow b$ and $a \approx x_0$ yield $x_0 \rightsquigarrow b$, and $b \approx x$ then yields $x_0 \rightsquigarrow x$ (note that transitivity of $\rightsquigarrow$ is never used). Since $\chi(x_0, w)$ holds, $\varphi(x_0, z)$ holds; applying monotonicity twice---along $x_0 \rightsquigarrow x$ and $x \rightsquigarrow x'$---yields $\varphi(x', z)$, contradicting $\neg\varphi(x', z)$. Hence either $a \not\approx x_0$ or $b \not\approx x$, and the certificate explicitly names the colliding pair.
+\end{proof}
+
+Theorem~\ref{thm:deployed} clarifies the exact bridge between our error-free semantic theory and deployed cryptography. On any transitive, antisymmetric growth---in particular on append-only logs---neighbourhood equivalence is equality, so any violation of enduring soundness over a real hash function directly extracts a concrete hash collision $(a \ne x_0, \kappa(a) = \kappa(x_0))$ or $(b \ne x, \kappa(b) = \kappa(x))$ from the accepted certificate itself. Thus the zero-error characterization in Section~\ref{sec:char} governs deployed hash-based systems up to collision resistance.
 
 \section{The Characterization, Cohesion, and Monimographs}\label{sec:char}
 
@@ -120,9 +315,17 @@ Section stub covering the characterization theorem, its three necessity legs, pu
 At every admissible setting, a claim verifies if and only if it satisfies determination, certifiability given the context, and monotonicity.
 \end{thm}
 
+\begin{thm}[Placeholder Cohesion]\label{thm:cohesion}
+Exactness at the oracle forces cohesion of the commitment map along growth.
+\end{thm}
+
 \section{The Exact Representation and Computable Completeness}\label{sec:rep}
 
 Section stub covering the eight-setting representation theorem, commitment invariance, duality of trust owed, locality, faithfulness, Boolean rank three, computable completeness at $\Delta^0_1$ (with the concrete eight-case table in the main body), and classical coincidences. Figure~\ref{fig:cube} displays the Boolean lattice of trust owed and verifier settings.
+
+\begin{thm}[Placeholder Representation]\label{thm:rep}
+At every admissible setting $S$, $S \Vdash \varphi \iff \tau(\varphi) \cap S = \varnothing$, independent of the admissible commitment map $\kappa$.
+\end{thm}
 
 \begin{thm}[Placeholder Completeness]\label{thm:completeness}
 At the computable stratum $\Delta^0_1$ over an append-only log with two contexts, every subset $T \subseteq \Lambda$ is realized as $\tau(\varphi)$ for some claim $\varphi$.
