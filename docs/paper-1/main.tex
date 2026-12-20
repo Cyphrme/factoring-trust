@@ -734,7 +734,169 @@ On finite-list prefix orders $(\mathrm{List}(\Sigma), \sqsubseteq)$, every direc
 
 \section{Faces, Exits, and Structural Transport}\label{sec:transport}
 
-Section stub covering the three faces (CAP, Rice, EON), exits and refutation, design and least trust owed, and reindexing conservation.
+Sections~\ref{sec:char} and~\ref{sec:rep} established when a claim verifies and showed how failed conditions determine trust owed across settings. We now turn to the operational consequences of that representation: what each failed condition makes impossible across all settings on its face, what structural exits exist short of trusting the owed party, how recording additional facts changes trust owed, and why neutral repackaging of records conserves trust owed.
+
+\subsection{The three faces: CAP, Rice, and EON}\label{subsec:trans-faces}
+
+Each condition $K \in \Lambda$ defines a \emph{face} of the cube---the four settings $S \subseteq \Lambda$ with $K \in S$. Whereas the positive direction of Theorem~\ref{thm:rep} requires Grant~1 and stratum admissibility, the negative (impossibility) direction on each face requires neither grant on $\Dcond$ and $\Mcond$, and only minimal stratum closure on $\Ccond$.
+
+\begin{thm}[The three impossibility faces]\label{thm:faces}
+Fix $(\cX, \rightsquigarrow)$, $\cZ$, and a claim $\varphi \in \Phi$.
+\begin{enumerate}
+  \item \emph{Determination face:} If $\varphi \notin \Dcond$, then $\neg\Ver^{\triangleright}_{T,\kappa}(\varphi)$ for every stratum $T$, every commitment map $\kappa : \cX \to \cK$ with encoded $\cK$, and every reflexive reach $\triangleright$ (with context hidden).
+  \item \emph{Stratum face:} Let $\Gamma$ be a closed stratum encoding $\cX$. If $\varphi \notin \Ccond_{\cX}$, then $\neg\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ for every $\kappa \in \Fn_\Gamma(\cX, \cK)$ and reflexive $\triangleright$ (context hidden). If $\Gamma$ also encodes $\cZ$ and $\varphi \notin \Ccond$, then $\neg\Ver^{\triangleright}_{\Gamma,\hat{\kappa}}(\hat{\varphi})$ for every $\hat{\kappa} \in \Fn_\Gamma(\cX \times \cZ, \cK)$ and reflexive reach $\triangleright$ on $\cX \times \cZ$ (context recorded).
+  \item \emph{Growth face:} If $\varphi \notin \Mcond$, then $\neg\Ver^{\rightsquigarrow}_{T,\kappa}(\varphi)$ (context hidden) and $\neg\Ver^{\hat{\rightsquigarrow}}_{T,\hat{\kappa}}(\hat{\varphi})$ (context recorded) for every stratum $T$ and every commitment map $\kappa$ (or $\hat{\kappa}$).
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+All three clauses follow directly from Lemma~\ref{lem:collapse}: (1)~any verifying scheme along a reflexive reach $\triangleright$ forces $\varphi \in \Dcond$ by Lemma~\ref{lem:collapse}(2); (2)~at a closed stratum computing $\kappa$ (or $\hat{\kappa}$), any verifying scheme forces $\varphi \in \Ccond_{\cX}$ (respectively $\hat{\varphi} \in \Ccond_{\cX \times \cZ}$, i.e., $\varphi \in \Ccond$) by Lemma~\ref{lem:collapse}(3); (3)~any scheme sound along $\rightsquigarrow$ forces $\varphi \in \Mcond$ by Lemma~\ref{lem:collapse}(2), and for recorded contexts any scheme sound along $\hat{\rightsquigarrow}$ forces $\hat{\varphi} \in \Mcond_{\hat{\rightsquigarrow}}$, which is equivalent to $\varphi \in \Mcond$.
+\end{proof}
+
+Each face aligns with a foundational impossibility:
+\begin{itemize}
+  \item \emph{CAP at the determination face:} Brewer's conjecture~\cite{brewer-2000}, proved by Gilbert and Lynch~\cite{gilbert-lynch-2002}, shows that a replicated store cannot simultaneously guarantee consistency, availability, and partition tolerance. Read for an offline verifier, the proof turns on the determination face: a partitioned node's local state does not fix the register's current value, so no verifier reading only that state can decide it without external information. (We identify this obstruction with the determination face rather than re-deriving Gilbert and Lynch's asynchronous linearizability model.)
+  \item \emph{Rice's theorem at the stratum face:} No computable static analysis of a nontrivial semantic property of programs is simultaneously sound, complete, and automatic~\cite{rice-1953,cousot-giacobazzi-ranzato-2018}, with the semi-decidable boundary characterized by Rice--Shapiro~\cite{johnson-1977}. At $\Gamma = \Delta^0_1$, non-$\Sigma^0_1$ claims such as $B_{\{\Ccond\}}$ in Table~\ref{tab:eight} lie strictly on the stratum face: no computable certificate scheme exists at any reach or context visibility.
+  \item \emph{The EON trilemma at the growth face:} Specialized to an append-only log (or any growth relation), Theorem~\ref{thm:faces}(3) yields a third impossibility, which we call \emph{EON}: for a claim that growth can revoke ($\varphi \notin \Mcond$), no verifier can be simultaneously \emph{eternal} (sound along growth), \emph{offline} (issuing a single non-interactive verdict with no re-checking), and \emph{now} (complete at the present record). Every scheme in Definition~\ref{def:scheme} is offline by the signature of $V$ and complete at the present record; Theorem~\ref{thm:faces}(3) rules out eternity. On inflationary stores, the monotonicity necessity leg is shared with the CALM theorem~\cite{ameloot-neven-vandenbussche-2013,hellerstein-alvaro-2020}, which characterizes coordination-free distributed consistency via logical monotonicity; whereas CALM addresses distributed execution over fact bases, EON isolates the offline-verification trilemma, its exits, and its owed party (the watcher).
+\end{itemize}
+
+\subsection{Two exits, the monotone reflector \texorpdfstring{$\blacklozenge$}{once}, and Refutation}\label{subsec:trans-exits}
+
+Read contrapositively, Theorem~\ref{thm:faces} bounds every possible engineering remedy for a failed verification.
+
+\begin{prop}[Two exits, or trust owed]\label{prop:exits}
+Let $\varphi \in \Phi$ fail a condition $K \in \Lambda$. Any verification scheme keeping $K$'s parameter live (with context hidden for $K = \Dcond$; at a closed stratum computing $\kappa$ for $K = \Ccond$; along growth $\rightsquigarrow$ or $\hat{\rightsquigarrow}$ for $K = \Mcond$) can verify a claim $\varphi'$ only if $\varphi' \in \Phi_K$ and $\varphi' \ne \varphi$.
+\end{prop}
+
+\begin{proof}
+Immediate from Theorem~\ref{thm:faces}: if $\varphi'$ verifies with $K$'s parameter live, then $\varphi' \in \Phi_K$, which forces $\varphi' \ne \varphi$ since $\varphi \notin \Phi_K$.
+\end{proof}
+
+Proposition~\ref{prop:exits} states a strict operational trichotomy for every failure $K \in \tau(\varphi)$: either (i)~relax $K$'s parameter (record the missing context, raise verifier power, or freeze growth to a snapshot), (ii)~replace $\varphi$ with a genuinely different claim $\varphi' \in \Phi_K$, or (iii)~accept $\varphi$ by trusting $K$'s party (witness, voucher, or watcher). No modification to the other two parameters can exit $K$'s face.
+
+When replacing $\varphi$ with a monotone claim (exit~(ii) on the growth face), there is a canonical best upper approximation---the past-time modality ``once'' (``$\varphi$ has held'').
+
+\begin{defi}[The monotone reflector $\blacklozenge$]\label{def:once}
+For any reflexive growth $(\cX, \rightsquigarrow)$ and claim $\varphi \in \Phi$, define $\blacklozenge\varphi \in \Phi$ by
+\[
+  (\blacklozenge\varphi)(x, z) \;\mathrel{:=}\; \exists x_0 \in \cX,\; x_0 \rightsquigarrow^* x \;\wedge\; \varphi(x_0, z).
+\]
+\end{defi}
+
+\begin{prop}[Universal property of $\blacklozenge$ and its certifiability boundary]\label{prop:once}
+Fix $(\cX, \rightsquigarrow)$ and $\cZ$.
+\begin{enumerate}
+  \item \emph{Left adjoint to $\Mcond \hookrightarrow \Phi$:} For every $\varphi \in \Phi$, $\varphi \le \blacklozenge\varphi$ and $\blacklozenge\varphi \in \Mcond$; for every $\psi \in \Mcond$ with $\varphi \le \psi$, we have $\blacklozenge\varphi \le \psi$. In particular, $\blacklozenge\varphi = \varphi$ if and only if $\varphi \in \Mcond$.
+  \item \emph{Preservation of $\Dcond$ and $\Ccond$:} If $\varphi \in \Dcond$ then $\blacklozenge\varphi \in \Dcond$. If $\Gamma$ is a closed stratum encoding $\cX$ and $\cZ$, and the graph of growth closure $\{(x_0, x) \in \cX \times \cX : x_0 \rightsquigarrow^* x\}$ lies in $\exists\Gamma(\cX \times \cX)$, then $\varphi \in \Ccond \implies \blacklozenge\varphi \in \Ccond$ (and $\varphi \in \Ccond_{\cX} \implies \blacklozenge\varphi \in \Ccond_{\cX}$).
+  \item \emph{Necessity of the graph hypothesis:} Let $\Gamma$ be a closed stratum encoding $\cX$, and take $\cZ = \cX$. If the equality claim $\varphi_{\mathrm{eq}}(x, z) := (x = z)$ lies in $\Ccond$ and $\blacklozenge\varphi_{\mathrm{eq}} \in \Ccond$, then the graph of $\rightsquigarrow^*$ lies in $\exists\Gamma(\cX \times \cX)$.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) Reflexivity of $\rightsquigarrow^*$ gives $\varphi \le \blacklozenge\varphi$. If $(\blacklozenge\varphi)(x,z)$ holds via $x_0 \rightsquigarrow^* x$ and $x \rightsquigarrow x'$, then $x_0 \rightsquigarrow^* x'$, so $\blacklozenge\varphi \in \Mcond$. If $\varphi \le \psi \in \Mcond$ and $x_0 \rightsquigarrow^* x$ with $\varphi(x_0, z)$, then $\psi(x_0, z)$ holds, and growth-closure monotonicity yields $\psi(x, z)$.
+
+(2) Determination is immediate because $x_0 \rightsquigarrow^* x$ does not depend on $z$. For $\Ccond$, let $\chi \in \Dec_\Gamma((\cX \times \cZ) \times \cW)$ certify $\varphi$ and let $\chi_R \in \Dec_\Gamma((\cX \times \cX) \times \mathcal{V})$ certify the graph of $\rightsquigarrow^*$. Define a checker over certificate type $\cX \times (\cW \times \mathcal{V})$ by
+\[
+  \chi'((x, z), (x_0, w, v)) \;\mathrel{:=}\; \chi((x_0, z), w) \;\wedge\; \chi_R((x_0, x), v).
+\]
+By closure of $\Gamma$, $\chi'$ lies in $\Dec_\Gamma$, and $\exists (x_0, w, v),\; \chi'((x,z), (x_0, w, v))$ holds if and only if $\exists x_0,\; x_0 \rightsquigarrow^* x \wedge \varphi(x_0, z)$, i.e., $(\blacklozenge\varphi)(x,z)$.
+
+(3) Observe that $(\blacklozenge\varphi_{\mathrm{eq}})(x, z) \iff \exists x_0,\; x_0 \rightsquigarrow^* x \wedge x_0 = z \iff z \rightsquigarrow^* x$. Given a checker $\chi \in \Dec_\Gamma((\cX \times \cX) \times \cW)$ for $\blacklozenge\varphi_{\mathrm{eq}}$, pulling $\chi$ back along the admissible swap map $((x_0, x), w) \mapsto ((x, x_0), w)$ certifies $\{(x_0, x) : x_0 \rightsquigarrow^* x\}$ in $\Gamma$.
+\end{proof}
+
+Both $\Dcond$ and $\Mcond$ admit best approximations from either side: for $\Dcond$, the universal and existential projections $\pi^*\forall_\pi\varphi \le \varphi \le \pi^*\exists_\pi\varphi$; for $\Mcond$, the persistence and once modalities $(\Box\varphi)(x,z) := \forall x'\,(x \rightsquigarrow^* x' \implies \varphi(x', z))$ and $\blacklozenge\varphi$ satisfying $\Box\varphi \le \varphi \le \blacklozenge\varphi$. By contrast, at $\Delta^0_1$ over any computably encoded record and context spaces, a claim outside $\Ccond$ admits neither a least upper bound nor a greatest lower bound in $\Ccond$: any certifiable bound must differ from $\varphi$ at some point $(x, z)$, and removing or adjoining that single point yields a strictly tighter certifiable bound.
+
+A particularly useful special case of the monotone exit is pinning a revocable claim to a fixed anchor record $x_t$ (the \emph{as-of restriction}), which together with monimographs yields the law of Refutation.
+
+\begin{thm}[As-of pinning and Refutation]\label{thm:refutation}
+Fix $(\cX, \rightsquigarrow)$ and $\cZ$.
+\begin{enumerate}
+  \item \emph{As-of pinning (arbitrary growth):} For any anchor $x_t \in \cX$ and claim $\varphi \in \Phi$, define $(\mathrm{asOf}_{x_t}\varphi)(x, z) := (x_t \rightsquigarrow^* x) \wedge \varphi(x_t, z)$. Then $\mathrm{asOf}_{x_t}\varphi$ is the least monotone claim agreeing with $\varphi$ at $x_t$. Moreover, if $\varphi \in \Dcond$ and $\kappa$ is cohesive along $\rightsquigarrow$, then $\mathrm{asOf}_{x_t}\varphi$ verifies for good at the oracle over $\kappa$: $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\mathrm{asOf}_{x_t}\varphi)$.
+  \item \emph{Refutation (on a monimograph):} Let $(\mathrm{List}(\Sigma), \rightsquigarrow)$ be a monimograph, let $\kappa$ be cohesive along $\rightsquigarrow$, let $v \in \Sigma$ be an entry, and let $\mathrm{refutes} : \Sigma \to 2$ be any domain predicate identifying entries that refute $v$. Then the joint claim
+  \[
+    \varphi_{\mathrm{ref}}(x, z) \;\mathrel{:=}\; v \in x \;\wedge\; \exists e \in x,\; \mathrm{refutes}(e)
+  \]
+  verifies for good at the oracle over $\kappa$: $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\varphi_{\mathrm{ref}})$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+(1) Clearly $\mathrm{asOf}_{x_t}\varphi \in \Mcond$ (since $x_t \rightsquigarrow^* x$ and $x \rightsquigarrow x'$ imply $x_t \rightsquigarrow^* x'$) and $(\mathrm{asOf}_{x_t}\varphi)(x_t, z) \iff \varphi(x_t, z)$ by reflexivity. If $\psi \in \Mcond$ satisfies $\forall z,\; \varphi(x_t, z) \implies \psi(x_t, z)$, then growth-closure monotonicity transfers $\psi(x_t, z)$ along $x_t \rightsquigarrow^* x$, proving $\mathrm{asOf}_{x_t}\varphi \le \psi$. If $\varphi \in \Dcond$, then $\mathrm{asOf}_{x_t}\varphi \in \Dcond \cap \Mcond$, so Theorem~\ref{thm:rep}(1) at setting $\Dcond\Mcond$ gives $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\mathrm{asOf}_{x_t}\varphi)$.
+
+(2) The claim $\varphi_{\mathrm{ref}}$ ignores $z$, so $\varphi_{\mathrm{ref}} \in \Dcond$. Because $(\mathrm{List}(\Sigma), \rightsquigarrow)$ is a monimograph, $x \rightsquigarrow x'$ implies $x \subseteq_{\mathrm{ent}} x'$, which preserves both $v \in x$ and $\exists e \in x,\; \mathrm{refutes}(e)$; hence $\varphi_{\mathrm{ref}} \in \Mcond$. Applying Theorem~\ref{thm:rep}(1) at $\Dcond\Mcond$ yields $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\varphi_{\mathrm{ref}})$.
+\end{proof}
+
+Theorem~\ref{thm:refutation}(2) pairs directly with Erasure (Theorem~\ref{thm:erasure}): to keep both an original record $v$ and its subsequent refutation enduring, refutation must be recorded as a new entry on a monimograph rather than by deleting or overwriting $v$. Deleting $v$ destroys the monimograph invariant and forces every presence claim to owe a watcher.
+
+\subsection{Design and Least Owed}\label{subsec:trans-design}
+
+So far the record space $\cX$ was fixed. In system engineering, however, a designer chooses which observable facts from the world are captured inside the record. We model this choice as a \emph{design} $o : \cX \times \cZ \to D$, so that the verifier sees the \emph{designed record} $(x, o(x, z)) \in \cX \times D$.
+
+\begin{defi}[Determination, certifiability, and trust owed under a design]\label{def:design}
+Fix $(\cX, \rightsquigarrow)$, $\cZ$, $\Gamma$ (encoding $\cX, \cZ$), and a design $o : \cX \times \cZ \to D$.
+\begin{enumerate}
+  \item A claim $\varphi \in \Phi$ is \emph{determined under $o$}, written $\varphi \in \Dcond_o$, if two contexts indistinguishable by the designed record agree on $\varphi$:
+  \[
+    \forall x \in \cX,\; \forall z, z' \in \cZ,\quad o(x, z) = o(x, z') \implies (\varphi(x, z) \iff \varphi(x, z')).
+  \]
+  When $\Gamma$ encodes $D$, $\varphi$ is \emph{certifiable under $o$} ($\varphi \in \Ccond_o$) if some $\chi \in \Dec_\Gamma((\cX \times D) \times \cW)$ satisfies $\forall x,z,\; \varphi(x,z) \iff \exists w,\; \chi((x, o(x,z)), w)$.
+  \item The \emph{trust owed under $o$}, denoted $\tau_o(\varphi) \subseteq \Lambda$, replaces $\Dcond$ with $\Dcond_o$: $\Dcond \in \tau_o(\varphi) \iff \varphi \notin \Dcond_o$, while $\Ccond \in \tau_o(\varphi) \iff \varphi \notin \Ccond$ and $\Mcond \in \tau_o(\varphi) \iff \varphi \notin \Mcond$.
+\end{enumerate}
+\end{defi}
+
+A design changes what the record carries, not how growth evolves or what remains to be checked once the full context is known; at the trivial design recording a constant value, $\tau_o(\varphi) = \tau(\varphi)$. Moreover, every design reduces cleanly to the bare-record theory of Sections~\ref{sec:char}--\ref{sec:rep}, and recording more facts can only shrink trust owed.
+
+\begin{prop}[Design reduction and Least Owed]\label{prop:design}
+Fix $(\cX, \rightsquigarrow)$, $\cZ$, and a stratum $\Gamma$ encoding $\cX$ and $\cZ$.
+\begin{enumerate}
+  \item \emph{Reduction to the bare record:} Given a design $o : \cX \times \cZ \to D$, equip $\cX \times D$ with the reflexive growth $(x, d) \rightsquigarrow_o (x', d')$ holding when $(x, d) = (x', d')$ or when $x \rightsquigarrow x'$ and $\exists z \in \cZ,\; o(x,z) = d \wedge o(x',z) = d'$. Then $\varphi \in \Dcond_o$ if and only if $\varphi$ factors through $(x, z) \mapsto (x, o(x,z))$ via some context-free claim $\psi : (\cX \times D) \times \{*\} \to 2$; for any such factor $\psi$, $\psi \in \Mcond_{\rightsquigarrow_o} \iff \varphi \in \Mcond$. Similarly, $\varphi \in \Ccond_o$ if and only if $\varphi$ admits a factor $\psi$ certifiable on $\cX \times D$.
+  \item \emph{Recording more keeps and can gain determination:} If $o : \cX \times \cZ \to D$ factors through $o' : \cX \times \cZ \to D'$ via some $f : \cX \times D' \to D$ (i.e., $o(x,z) = f(x, o'(x,z))$), then $\Dcond_o \subseteq \Dcond_{o'}$ (and $\Ccond_o \subseteq \Ccond_{o'}$ whenever $\Gamma$ is closed and $f \in \Fn_\Gamma(\cX \times D', D)$). Conversely, if $o'(x, z) \ne o'(x, z')$ while $o(x, z) = o(x, z')$ for some $x, z, z'$, then the claim $\varphi(v, \zeta) := (o'(v, \zeta) = o'(x, z))$ lies in $\Dcond_{o'} \setminus \Dcond_o$.
+  \item \emph{Least Owed:} Fix a domain's maximal recordable projection $\mathrm{rec} : \cX \times \cZ \to A$. For every design $o(x, z) := d(x, \mathrm{rec}(x, z))$ (with arbitrary $d : \cX \times A \to D$) and every claim $\varphi \in \Phi$,
+  \[
+    \tau_{\mathrm{rec}}(\varphi) \;\subseteq\; \tau_o(\varphi).
+  \]
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) If $\varphi \in \Dcond_o$, define $\psi((x, d), *) := \exists z \in \cZ,\; o(x,z) = d \wedge \varphi(x, z)$; then $\varphi(x,z) \iff \psi((x, o(x,z)), *)$ by $\varphi \in \Dcond_o$. The converse is immediate. Given any such factor $\psi$, if $\psi \in \Mcond_{\rightsquigarrow_o}$ and $\varphi(x,z)$ with $x \rightsquigarrow x'$, then $(x, o(x,z)) \rightsquigarrow_o (x', o(x',z))$, giving $\psi((x', o(x',z)), *)$ and hence $\varphi(x', z)$. Conversely, if $\varphi \in \Mcond$ and $\psi((x, d), *)$ holds with $(x, d) \rightsquigarrow_o (x', d')$ nontrivially via $z$, then $d = o(x,z)$ and $d' = o(x',z)$, so $\varphi(x,z)$ implies $\varphi(x',z)$, giving $\psi((x', d'), *)$. The certifiability equivalence is immediate from Definition~\ref{def:design}(1).
+
+(2) If $o(x,z) = f(x, o'(x,z))$ and $o'(x,z) = o'(x,z')$, then $o(x,z) = o(x,z')$, so $\varphi \in \Dcond_o$ implies $\varphi \in \Dcond_{o'}$; for $\Ccond_o$, precomposing a checker with $(x, d') \mapsto (x, f(x, d'))$ preserves $\Dec_\Gamma$ at a closed stratum. For the strict gain, $\varphi(v, \zeta) := (o'(v, \zeta) = o'(x, z))$ clearly lies in $\Dcond_{o'}$, yet at $(x, z, z')$ we have $o(x, z) = o(x, z')$ while $\varphi(x, z)$ holds and $\varphi(x, z')$ fails.
+
+(3) On $\Ccond$ and $\Mcond$, $\tau_{\mathrm{rec}}(\varphi)$ and $\tau_o(\varphi)$ coincide by definition. On $\Dcond$, part~(2) gives $\Dcond_o \subseteq \Dcond_{\mathrm{rec}}$, hence $\varphi \notin \Dcond_{\mathrm{rec}} \implies \varphi \notin \Dcond_o$.
+\end{proof}
+
+Proposition~\ref{prop:design}(1) justifies stating our foundation (Sections~\ref{sec:model}--\ref{sec:rep}) at the bare record: any design is absorbed by passing to $(\cX \times D, \rightsquigarrow_o)$. Meanwhile, Proposition~\ref{prop:design}(3) states an engineering optimum relative to what a domain can physically record ($\mathrm{rec}$): recording less can never reduce trust owed, and any witness still owed under $\mathrm{rec}$---such as off-log key custody---is irreducible across every design of the domain.
+
+\subsection{Reindexing and Conservation}\label{subsec:trans-reindex}
+
+Finally, claims settled over one record space are routinely carried into a larger record space---for instance, extending a log's entry alphabet with new event types, or bundling two client views of a log into a single composite record (Section~\ref{sec:logs}). Given a map of records $r : \cX' \to \cX$ and a claim $\varphi : \cX \times \cZ \to 2$, its \emph{reindexing} is $(r^*\varphi)(x', z) := \varphi(r(x'), z)$.
+
+\begin{prop}[Reindexing stability and Conservation]\label{prop:conservation}
+Let $(\cX, \rightsquigarrow)$ and $(\cX', \rightsquigarrow')$ be reflexive record spaces, let $\cZ$ be a context space, and let $r : \cX' \to \cX$ be a map of records.
+\begin{enumerate}
+  \item \emph{Stability:} For every $\varphi \in \Phi$:
+  \begin{enumerate}
+    \item $\varphi \in \Dcond \implies r^*\varphi \in \Dcond$;
+    \item if $r$ preserves growth ($\forall x'_1, x'_2,\; x'_1 \rightsquigarrow' x'_2 \implies r(x'_1) \rightsquigarrow r(x'_2)$), then $\varphi \in \Mcond_{\rightsquigarrow} \implies r^*\varphi \in \Mcond_{\rightsquigarrow'}$;
+    \item if $\Gamma$ is a closed stratum encoding $\cX$ and $\cX'$ with $r \in \Fn_\Gamma(\cX', \cX)$, then $\varphi \in \Ccond_{\cX} \implies r^*\varphi \in \Ccond_{\cX'}$ (and $\varphi \in \Ccond \implies r^*\varphi \in \Ccond$ when $\Gamma$ encodes $\cZ$).
+  \end{enumerate}
+  \item \emph{Conservation along a retraction:} Suppose $r$ admits a section $s : \cX \to \cX'$ satisfying $r(s(x)) = x$ for all $x \in \cX$. Then for every $\varphi \in \Phi$:
+  \begin{enumerate}
+    \item $r^*\varphi \in \Dcond \iff \varphi \in \Dcond$;
+    \item if both $r$ and $s$ preserve growth, then $r^*\varphi \in \Mcond_{\rightsquigarrow'} \iff \varphi \in \Mcond_{\rightsquigarrow}$;
+    \item if $\Gamma$ is closed and $r \in \Fn_\Gamma(\cX', \cX)$, $s \in \Fn_\Gamma(\cX, \cX')$, then $r^*\varphi \in \Ccond_{\cX'} \iff \varphi \in \Ccond_{\cX}$ (and $r^*\varphi \in \Ccond \iff \varphi \in \Ccond$).
+  \end{enumerate}
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) Determination holds because $r$ acts only on the record coordinate; monotonicity holds because $x'_1 \rightsquigarrow' x'_2$ gives $r(x'_1) \rightsquigarrow r(x'_2)$ and hence $\varphi(r(x'_1), z) \implies \varphi(r(x'_2), z)$; certifiability holds by pulling a checker $\chi$ back along the admissible map $(x', w) \mapsto (r(x'), w)$ (or $((x', z), w) \mapsto ((r(x'), z), w)$ for $\Ccond$).
+
+(2) Because $r \circ s = \mathrm{id}_{\cX}$, we have $s^*(r^*\varphi) = \varphi$ for every $\varphi \in \Phi$. Each reverse implication therefore follows by applying part~(1) along $s$ to $r^*\varphi$.
+\end{proof}
+
+Proposition~\ref{prop:conservation}(2) is a conservation law for trust owed: embedding a record inside a neutral container that projects back onto it neither cures a failed condition nor introduces a new one. We now use reindexing along a pair of projections to analyze two views of one transparency log.
 
 \section{Formal Case Study: Certificate and Key Transparency Logs}\label{sec:logs}
 
