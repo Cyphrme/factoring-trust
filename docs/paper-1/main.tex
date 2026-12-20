@@ -1079,8 +1079,98 @@ The authors used large language models (Anthropic Claude and Google Gemini) as r
 
 \section{Lean 4 Mechanization and Declaration Index}\label{app:lean}
 
-Appendix stub documenting the zero-custom-axiom audit gates and mapping each definition, theorem, proposition, corollary, and counterexample in the paper to its Lean~4 declaration.
+Every definition, theorem, proposition, lemma, corollary, and counterexample in Sections~\ref{sec:model}--\ref{sec:logs}---with the single exception of the finite-distribution conditional-entropy corollary in Proposition~\ref{prop:coincidences}(1), which is stated and proved directly in prose---is mechanized in Lean~4 (\texttt{leanprover/lean4:v4.29.1}) and checked by \texttt{lake build} with zero warnings.% TODO: add permanent repository URL and Zenodo DOI / SWHID at release.
 
+\subsection{Library architecture and build-enforced audit gates}\label{subsec:app-gates}
+
+The Lean workspace mirrors the paper's four-rank hierarchy:
+\begin{itemize}
+  \item \emph{Rank~0 (\texttt{Core/Foundation/}):} the verification model (\texttt{Model.lean}), the characterization theorem and its collapse and pullback legs (\texttt{Characterization.lean}), and trust owed, the representation theorem, locality, faithfulness, Boolean rank three, and the three faces (\texttt{Representation.lean}), closing with the log example (\texttt{AtTheLog.lean}).
+  \item \emph{Rank~1 (\texttt{Core/Given/}):} cohesion and Incompressibility (\texttt{Cohesion.lean}), deployed commitments and preimage collision extraction (\texttt{Deployed.lean}), Erasure (\texttt{Erasure.lean}), and the log's binding and finite-digest corollaries (\texttt{AtTheLog.lean}).
+  \item \emph{Rank~2 (\texttt{Core/Maps/}):} structural exits, the monotone reflector $\blacklozenge$, as-of pinning, and Refutation (\texttt{Exits.lean}), designs and Least Owed (\texttt{Design.lean}, \texttt{DesignReduction.lean}), and reindexing and Conservation (\texttt{Reindex.lean}).
+  \item \emph{Rank~3 (\texttt{Log/} and \texttt{Effective/}):} two-view equivocation, gossip, and down-linearity necessity (\texttt{Log/Equivocation.lean}, \texttt{Log/ListModel.lean}), and the computable stratum $\Delta^0_1$ (\texttt{Computable.lean}, \texttt{NonCertifiable.lean}, \texttt{Profiles.lean}, \texttt{NoBestRepair.lean}, and \texttt{Adequacy.lean} under \texttt{Effective/}).
+\end{itemize}
+The libraries \texttt{Core} and \texttt{Log} import no external dependencies (in particular, no Mathlib). Only \texttt{Effective} imports Mathlib, solely for the upper-set topology (\texttt{Topology.IsUpperSet}) and standard computable encodings (\texttt{Primcodable}, \texttt{ComputablePred}, \texttt{REPred}, \texttt{Partrec.Code}). (The repository also contains additional Rank~2--3 modules on compositional claim calculi, window summaries, and provenance closures belonging to companion papers; none is imported by the results indexed here.)
+
+A dedicated audit library (\texttt{Checks.lean} and \texttt{Checks/*.lean}) runs on every \texttt{lake build} and fails compilation if any of the following invariants is violated:
+\begin{enumerate}
+  \item \emph{Axiom footprint (\texttt{\#axiom\_scan}, \texttt{\#flagship}):} no project module declares an \texttt{axiom}, no declaration depends on \texttt{sorryAx}, and every declaration uses at most Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); every flagship statement is pinned by exact type and axiom footprint.
+  \item \emph{No trust escapes (\texttt{\#trust\_escape\_scan}):} no project declaration uses \texttt{opaque}, \texttt{unsafe}, \texttt{@[extern]}, or \texttt{@[implemented\_by]}.
+  \item \emph{Core path and rank stratification (\texttt{\#core\_path\_guard}, \texttt{\#rank\_guard}, \texttt{\#rank\_check}):} the import closure of the representation theorem is strictly \texttt{Core/Foundation/}, and no declaration references a higher-rank module.
+  \item \emph{Library isolation and hypothesis accounting:} \texttt{Checks/Roots.lean} enforces that \texttt{Core} and \texttt{Log} remain Mathlib-free, \texttt{Checks/ListsOnly.lean} keeps list-specific definitions outside general \texttt{Core} modules, and \texttt{\#hypothesis\_scan} requires every flagship hypothesis to be explicitly classified.
+\end{enumerate}
+
+\subsection{Declaration index}\label{subsec:app-index}
+
+Tables~\ref{tab:lean-index-a} and~\ref{tab:lean-index-b} map each numbered result in Sections~\ref{sec:model}--\ref{sec:logs} to its Lean~4 module and primary declaration name(s). Unless otherwise qualified, declarations in \texttt{Core} and \texttt{Log} live in the \texttt{Factoring} namespace; declarations in \texttt{Effective} live in their module's namespace.
+
+\begin{table}[t]
+\centering
+\caption{Lean~4 declaration index for Sections~\ref{sec:model} and~\ref{sec:char}.}
+\label{tab:lean-index-a}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+Paper item & Lean module & Primary declaration(s) \\
+\midrule
+Def.~\ref{def:stratum} & \texttt{Core.Foundation.Model} & \texttt{Stratum}, \texttt{Stratum.Closed}, \texttt{oracle}, \texttt{oracle\_closed} \\
+Def.~\ref{def:scheme} & \texttt{Core.Foundation.Model} & \texttt{Scheme}, \texttt{EnduringSound}, \texttt{SnapshotSound}, \texttt{Verifiable} \\
+Def.~\ref{def:conditions} & \texttt{Core.Foundation.Model} & \texttt{Determined}, \texttt{Certifiable}, \texttt{CertifiableGiven}, \texttt{Monotone} \\
+Def.~\ref{def:cohesive} & \texttt{Core.Foundation.Characterization} & \texttt{Cohesive} \\
+Def.~\ref{def:deployed} & \texttt{Core.Foundation.Model}, \texttt{Core.Given.Deployed} & \texttt{Commitment}, \texttt{NbhdEq} \\
+Prop.~\ref{prop:ker-nbhd} & \texttt{Core.Given.Deployed} & \texttt{commitment\_iff\_ker\_nbhd}, \texttt{binding\_iff\_nbhd\_separates}, \texttt{binding\_iff\_antisymm} \\
+Exa.~\ref{exa:triad} & \texttt{Core.Given.Deployed} & \texttt{Triad}, \texttt{triadGrowth\_not\_antisymm}, \texttt{every\_commitment\_binds} \\
+Thm.~\ref{thm:deployed} & \texttt{Core.Given.Deployed} & \texttt{deployed\_instance}, \texttt{preimageVC}, \texttt{enduring\_sound\_or\_distinguishable\_collision} \\
+\midrule
+Lem.~\ref{lem:collapse} & \texttt{Core.Foundation.Characterization} & \texttt{enduringVerifier\_sound}, \texttt{enduringVerifier\_accepts\_iff}, \texttt{Verifiable.determined}, \texttt{Verifiable.monotone}, \texttt{Verifiable.certifiable} \\
+Thm.~\ref{thm:pullback} & \texttt{Core.Foundation.Characterization} & \texttt{verifiable\_iff\_pullback} \\
+Cor.~\ref{cor:write-once} & \texttt{Core.Foundation.Characterization} & \texttt{writeOnce\_iff} \\
+Lem.~\ref{lem:split-cert} & \texttt{Core.Foundation.Characterization} & \texttt{certifiable\_iff\_det\_given\_at} \\
+Thm.~\ref{thm:char} & \texttt{Core.Foundation.Characterization} & \texttt{verifiable\_iff\_certifiable\_monotone}, \texttt{characterization\_cohesive}, \texttt{snapshot} \\
+Thm.~\ref{thm:cohesion} & \texttt{Core.Given.Cohesion} & \texttt{oracle\_cohesive\_iff}, \texttt{snapshot\_eq\_iff\_kernel\_eq}, \texttt{binding\_of\_uniform\_snapshot} \\
+Prop.~\ref{prop:growth-closure} & \texttt{Core.Given.Erasure} & \texttt{enduring\_le\_iff\_star\_le} \\
+Thm.~\ref{thm:erasure} & \texttt{Core.Given.Erasure} & \texttt{ErasesNothing}, \texttt{erases\_nothing\_iff}, \texttt{presence\_endures\_iff\_erases\_nothing} \\
+Def.~\ref{def:monimograph} & \texttt{Core.Given.Erasure} & \texttt{ErasesNothing} (on \texttt{List Entry}) \\
+Prop.~\ref{prop:log-basics} & \texttt{Core.Foundation.AtTheLog}, \texttt{Core.Given.AtTheLog} & \texttt{prefixGrowth}, \texttt{prefix\_erases\_nothing}, \texttt{prefix\_cohesive\_iff\_binding}, \texttt{no\_uniform\_soundness\_finite} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Lean~4 declaration index for Sections~\ref{sec:rep},~\ref{sec:transport}, and~\ref{sec:logs}.}
+\label{tab:lean-index-b}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+Paper item & Lean module & Primary declaration(s) \\
+\midrule
+Def.~\ref{def:admissible-owed} & \texttt{Core.Foundation.Representation} & \texttt{Setting}, \texttt{Owes}, \texttt{OwedAt}, \texttt{verdictAt}, \texttt{premises\_iff} \\
+Thm.~\ref{thm:rep} & \texttt{Core.Foundation.Representation} & \texttt{non\_crossing}, \texttt{verdictAt\_iff\_live}, \texttt{verdictAt\_commitment\_invariant}, \texttt{verdictAt\_iff\_nothing\_owed} \\
+Cor.~\ref{cor:rep-structure} & \texttt{Core.Foundation.Representation} & \texttt{verdictAt\_iff\_each\_only}, \texttt{localVector\_iff}, \texttt{verdicts\_iff\_profile}, \texttt{verdictAt\_forced}, \texttt{three\_cover}, \texttt{no\_two\_cover}, \texttt{three\_cover\_unique} \\
+Thm.~\ref{thm:completeness} & \texttt{Effective.Profiles} & \texttt{cube\_realized}, \texttt{completeness}, \texttt{verdicts\_complete}, \texttt{each\_parameter\_moves} \\
+Prop.~\ref{prop:coincidences} & \texttt{Effective.NonCertifiable}, \texttt{Effective.Language}, \texttt{Effective.Adequacy} & (1)~prose only; (2)~\texttt{certifiable\_rePred}, \texttt{exists\_evaln\_iff}; (3)~\texttt{verifiable\_iff\_isOpen} \\
+\midrule
+Thm.~\ref{thm:faces} & \texttt{Core.Foundation.Representation} & \texttt{determination\_face}, \texttt{stratum\_face}, \texttt{growth\_face} \\
+Prop.~\ref{prop:exits} & \texttt{Core.Maps.Exits} & \texttt{repair\_determination}, \texttt{repair\_certifiable}, \texttt{repair\_monotone} \\
+Def.~\ref{def:once} & \texttt{Core.Maps.Exits} & \texttt{once} \\
+Prop.~\ref{prop:once} & \texttt{Core.Maps.Exits}, \texttt{Effective.NoBestRepair} & \texttt{le\_once}, \texttt{once\_monotone}, \texttt{once\_least}, \texttt{once\_determined}, \texttt{once\_certifiableGiven}, \texttt{once\_graph\_necessary}; \texttt{no\_least\_above\_given}, \texttt{no\_greatest\_below\_given} (remark) \\
+Thm.~\ref{thm:refutation} & \texttt{Core.Maps.Exits} & \texttt{asOfStar}, \texttt{asOfStar\_least}, \texttt{asOfStar\_verifiable}, \texttt{refuted\_verifiable} \\
+Def.~\ref{def:design} & \texttt{Core.Maps.Design} & \texttt{DeterminedUnder}, \texttt{CertifiableUnder}, \texttt{OwesUnder} \\
+Prop.~\ref{prop:design} & \texttt{Core.Maps.DesignReduction}, \texttt{Core.Maps.Design} & \texttt{designGrowth}, \texttt{determinedUnder\_iff\_factors}, \texttt{monotone\_design\_iff}, \texttt{record\_more\_keeps}, \texttt{record\_more\_gains}, \texttt{record\_all\_least\_owed} \\
+Prop.~\ref{prop:conservation} & \texttt{Core.Maps.Reindex} & \texttt{reindex}, \texttt{conservation\_determined\_iff}, \texttt{conservation\_monotone\_iff}, \texttt{conservation\_certifiable\_iff} \\
+\midrule
+Def.~\ref{def:views} & \texttt{Log.Equivocation} & \texttt{Consistent}, \texttt{DownLinear}, \texttt{agreeClaim}, \texttt{divergeClaim} \\
+Lem.~\ref{lem:prefix-downlinear} & \texttt{Log.Equivocation} & \texttt{prefix\_consistent\_below}, \texttt{singleton\_not\_consistent} \\
+Thm.~\ref{thm:equivocation} & \texttt{Log.Equivocation} & \texttt{oneView\_agreement\_no\_scheme}, \texttt{no\_enduring\_scheme\_for\_view\_consistency}, \texttt{agreement\_snapshot}, \texttt{divergence\_monotone}, \texttt{divergence\_permanent}, \texttt{divergence\_enduring}, \texttt{firstView}, \texttt{secondView}, \texttt{gossip\_fork} \\
+Prop.~\ref{prop:downlinear-necessary} & \texttt{Log.Equivocation} & \texttt{divergence\_monotone\_needs\_downLinear} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
 \bibliographystyle{alphaurl}
 \bibliography{references}
 
