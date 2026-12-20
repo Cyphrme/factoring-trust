@@ -1,0 +1,143 @@
+% fig-two-views: two views of a growing record, upward cones, and necessity of
+% down-linearity. All three panels grow bottom-to-top at identical vertical
+% tiers (base y=1.55, fork y=2.68, future horizon/join y=3.85). Drawn at
+% 15.0 x 5.25 cm (1:1 inside LMCS \textwidth = 15.24 cm).
+% Uses the same Okabe-Ito palette as fig-venn and fig-cube: ftD blue only in
+% Panel (a) for the hidden context xi in Z; ftM green for growth and upward
+% cones; ftG absent.
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
+  \definecolor{ftD}{HTML}{0072B2}% hidden context xi, determination, witness
+  \definecolor{ftM}{HTML}{009E73}% growth, upward cones, monotonicity, watcher
+  \tikzset{
+    f6/.style={font=\fontsize{6}{7.2}\selectfont},
+    f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
+    sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
+    dot/.style={circle, fill=black, inner sep=0pt, minimum size=3.4pt},
+    hdot/.style={circle, fill=white, draw=black!55, line width=0.8pt, inner sep=0pt, minimum size=3.4pt},
+    lbl/.style={inner sep=1pt},
+    garr/.style={ftM, line width=0.95pt, -{Stealth[length=3.8pt]}},
+  }
+  \path[use as bounding box] (0,0) rectangle (15.0,5.25);
+
+  % ============== Panel (a): Lone view (Theorem 6.4(1)) ==============
+  \node[f8b, lbl, anchor=west] at (0.0,5.05) {(a) Lone view};
+  \node[f7, lbl, text=black!65, anchor=west] at (0.0,4.76) {hidden peer $\xi \in \mathcal{Z}$};
+
+  \node[dot, fill=black!55] (a0) at (1.90,1.55) {};
+  \node[f7, lbl, anchor=north] at (1.90,1.43) {$[]$};
+
+  \draw[garr] (a0) -- (1.02,2.68);
+  \draw[garr] (a0) -- (2.78,2.68);
+
+  % Known record x = [e_1] and hidden alternative [e_2], ringed in ftD
+  \draw[ftD, line width=1.0pt] (1.02,2.68) circle (0.15);
+  \draw[ftD, line width=1.0pt] (2.78,2.68) circle (0.15);
+  \node[dot] (a1) at (1.02,2.68) {};
+  \node[hdot] (a2) at (2.78,2.68) {};
+
+  \node[f7, lbl, anchor=east] at (0.83,2.58) {$x = [e_1]$};
+  \node[f7, lbl, anchor=west] at (2.97,2.58) {$[e_2]$};
+  \node[f6, lbl, text=black!75, anchor=south east] at (0.88,2.87) {$\mathrm{Cons}$};
+  \node[f6, lbl, text=black!75, anchor=south west] at (2.92,2.87) {$\neg\mathrm{Cons}$};
+
+  % Context ambiguity arc
+  \draw[ftD, densely dashed, line width=0.85pt,
+        {Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}]
+    (1.14,2.85) to[bend left=36] node[f7, ftD, lbl, above=2pt] {$\xi \in \mathcal{Z}$} (2.66,2.85);
+
+  \node[f7, lbl, anchor=center] at (1.90,0.28)
+    {$\varphi_{\mathrm{lone}} \notin \textcolor{ftD}{\mathsf{D}}$ {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{(witness)}}};
+
+  % ============== Panel (b): Down-linear log (Thm. 6.4, Cor. 6.5) ==============
+  \node[f8b, lbl, anchor=west] at (4.20,5.05) {(b) Down-linear log};
+  \node[f7, lbl, text=black!65, anchor=west] at (4.20,4.76) {$(\mathrm{List}(\Sigma), \sqsubseteq)$};
+
+  % Upward cones (open-top wedges, wider outer walls & generous inner gap)
+  \fill[ftM!9] (6.15,2.68) -- (4.75,4.28) -- (6.52,4.28) -- cycle;
+  \draw[ftM, sM, line width=0.8pt] (4.75,4.28) -- (6.15,2.68) -- (6.52,4.28);
+  \node[f7, ftM, lbl, anchor=south] at (5.64,4.31) {$\uparrow x_1$};
+
+  \fill[ftM!9] (8.45,2.68) -- (8.08,4.28) -- (9.85,4.28) -- cycle;
+  \draw[ftM, sM, line width=0.8pt] (8.08,4.28) -- (8.45,2.68) -- (9.85,4.28);
+  \node[f7, ftM, lbl, anchor=south] at (8.96,4.31) {$\uparrow x_2$};
+
+  % Disjointness label stacked cleanly inside the wide white gap
+  \node[f6, ftM, lbl, anchor=center, align=center] at (7.30,3.82)
+    {$\uparrow x_1 \cap \uparrow x_2$\\[-1pt]$= \varnothing$};
+
+  % Linear stem [] -> c
+  \node[dot] (bRoot) at (7.30,0.86) {};
+  \node[dot] (bC) at (7.30,1.55) {};
+  \draw[garr] (bRoot) -- (bC);
+  \node[f7, lbl, anchor=east] at (7.18,0.86) {$[]$};
+  \node[f7, lbl, anchor=east] at (7.18,1.55) {$c$};
+  \node[f7, lbl, anchor=west] at (7.45,1.50) {$p_1(x) = p_2(x) = c$};
+
+  % Fork edges c -> x_1, x_2
+  \node[dot] (b1) at (6.15,2.68) {};
+  \node[dot] (b2) at (8.45,2.68) {};
+  \draw[garr] (bC) -- (b1);
+  \draw[garr] (bC) -- (b2);
+  \node[f6, lbl, text=black!65, anchor=center] at (7.30,2.68) {$\neg\mathrm{Cons}$};
+
+  \node[f7, lbl, anchor=east, align=right] at (6.00,2.62)
+    {$x_1 = p_1(x')$\\[-1.5pt]{\fontsize{6}{7.2}\selectfont\textcolor{black!65}{$c \mathbin{+\!\!+} [e_1]$}}};
+  \node[f7, lbl, anchor=west, align=left] at (8.60,2.62)
+    {$x_2 = p_2(x')$\\[-1.5pt]{\fontsize{6}{7.2}\selectfont\textcolor{black!65}{$c \mathbin{+\!\!+} [e_2]$}}};
+
+  % Future extensions centered well inside their upward cones
+  \node[dot] (b1u) at (5.82,3.54) {};
+  \node[dot] (b2u) at (8.78,3.54) {};
+  \draw[garr, line width=0.85pt] (b1) -- (b1u);
+  \draw[garr, line width=0.85pt] (b2) -- (b2u);
+  \node[f7, lbl, anchor=south] at (5.80,3.66) {$x_1 \mathbin{+\!\!+} u_1$};
+  \node[f7, lbl, anchor=south] at (8.80,3.66) {$x_2 \mathbin{+\!\!+} u_2$};
+
+  \node[f7, lbl, anchor=center] at (7.30,0.28)
+    {$\tau(\varphi_{\mathrm{agree}}) = \{\textcolor{ftM}{\mathsf{M}}\}$ {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{(watcher)}} $\;\cdot\;$ $\tau(\varphi_{\mathrm{div}}) = \varnothing$};
+
+  % ============== Panel (c): Grow-only set diamond (Prop. 6.6) ==============
+  \node[f8b, lbl, anchor=west] at (10.75,5.05) {(c) Grow-only set};
+  \node[f7, lbl, text=black!65, anchor=west] at (10.75,4.76) {$(\mathcal{P}(\{\mathrm{true},\mathrm{false}\}), \subseteq)$};
+
+  % Upward cone capsules for {true} and {false}, with darker overlap lens at top join
+  \begin{scope}
+    \fill[ftM!9, rounded corners=0.25cm, shift={(12.475,3.265)}, rotate=54]
+      (-0.98,-0.25) rectangle (0.98,0.25);
+    \fill[ftM!9, rounded corners=0.25cm, shift={(13.325,3.265)}, rotate=126]
+      (-0.98,-0.25) rectangle (0.98,0.25);
+  \end{scope}
+  \begin{scope}
+    \clip[rounded corners=0.25cm, shift={(12.475,3.265)}, rotate=54]
+      (-0.98,-0.25) rectangle (0.98,0.25);
+    \fill[ftM!22, rounded corners=0.25cm, shift={(13.325,3.265)}, rotate=126]
+      (-0.98,-0.25) rectangle (0.98,0.25);
+  \end{scope}
+  \draw[ftM, sM, line width=0.8pt, rounded corners=0.25cm, shift={(12.475,3.265)}, rotate=54]
+    (-0.98,-0.25) rectangle (0.98,0.25);
+  \draw[ftM, sM, line width=0.8pt, rounded corners=0.25cm, shift={(13.325,3.265)}, rotate=126]
+    (-0.98,-0.25) rectangle (0.98,0.25);
+
+  \node[f6, ftM, lbl, anchor=east] at (12.16,3.64) {$\uparrow\{\mathrm{true}\}$};
+  \node[f6, ftM, lbl, anchor=west] at (13.64,3.64) {$\uparrow\{\mathrm{false}\}$};
+
+  % Diamond vertices & edges
+  \node[dot] (c0) at (12.90,1.55) {};
+  \node[dot] (cT) at (12.05,2.68) {};
+  \node[dot] (cF) at (13.75,2.68) {};
+  \node[dot] (cTF) at (12.90,3.85) {};
+  \draw[garr] (c0) -- (cT);
+  \draw[garr] (c0) -- (cF);
+  \draw[garr] (cT) -- (cTF);
+  \draw[garr] (cF) -- (cTF);
+
+  \node[f7, lbl, anchor=north] at (12.90,1.43) {$\varnothing$};
+  \node[f7, lbl, anchor=east] at (11.74,2.64) {$\{\mathrm{true}\}$};
+  \node[f7, lbl, anchor=west] at (14.06,2.64) {$\{\mathrm{false}\}$};
+  \node[f6, lbl, text=black!65, anchor=center] at (12.90,2.68) {$\neg\mathrm{Cons}$};
+  \node[f7, lbl, anchor=south] at (12.90,4.22) {$\{\mathrm{true},\mathrm{false}\}$};
+
+  \node[f7, lbl, anchor=center] at (12.90,0.28)
+    {$\varphi_{\mathrm{div}} \notin \textcolor{ftM}{\mathsf{M}}$ {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{(cones meet)}}};
+\end{tikzpicture}

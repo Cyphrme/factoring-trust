@@ -1,0 +1,141 @@
+% fig-cohesion-hierarchy: commitment-map kernel hierarchy and growth collapse
+% witnesses. Unifies the canonical equivalence chain
+% Delta_X <= approx <= equiv_* <= X x X (Panel a) with the three 3-record
+% directed-graph witnesses showing both gaps open and close independently
+% (Panel b). Drawn at 15.0 x 6.4 cm (1:1 inside LMCS \textwidth = 15.24 cm).
+% Uses the same Okabe-Ito palette as fig-venn and fig-cube (ftM green only;
+% neither ftD nor ftG applies here).
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
+  \definecolor{ftM}{HTML}{009E73}% growth, cohesion equiv_*, transitivity
+  \tikzset{
+    f6/.style={font=\fontsize{6}{7.2}\selectfont},
+    f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
+    sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
+    sApprox/.style={dash pattern=on 2.8pt off 1.4pt},
+    dot/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
+    lbl/.style={inner sep=1pt},
+    garr/.style={ftM, line width=0.95pt, -{Stealth[length=3.8pt]}},
+    gchord/.style={ftM!60, line width=0.65pt, -{Stealth[length=3.2pt]}},
+    carr/.style={line width=0.9pt, -{Stealth[length=4pt]}},
+  }
+  \path[use as bounding box] (0,0) rectangle (15.0,6.4);
+
+  % ============== Panel (a): Kernel hierarchy of kappa ==============
+  \node[f8b, lbl, anchor=west] at (0.0,6.18)
+    {(a) Kernel hierarchy of $\kappa : \mathcal{X} \to \mathcal{K}$};
+
+  % Outer shell: cohesive (Grant 1 / oracle enduring exactness)
+  \filldraw[fill=ftM!7, draw=ftM, line width=1.2pt, sM]
+    (3.55,3.05) ellipse [x radius=3.45, y radius=2.45];
+  % Middle shell: admits exact extension check E (ker kappa <= approx)
+  \filldraw[fill=black!8, draw=black!75, line width=1.0pt, sApprox]
+    (3.05,2.65) ellipse [x radius=2.45, y radius=1.65];
+  % Inner core: binding / injective (ker kappa = Delta_X)
+  \filldraw[fill=black!16, draw=black, line width=1.2pt, solid]
+    (2.55,2.25) ellipse [x radius=1.45, y radius=0.95];
+
+  % Shell headers (comfortably inset from ellipse arcs)
+  \node[lbl, align=center] at (3.22,4.86)
+    {{\fontsize{8}{9.6}\selectfont\bfseries\textcolor{ftM}{cohesive}} {\fontsize{6}{7.2}\selectfont\textcolor{ftM}{(Grant~1)}}\\[-1pt]%
+     {\fontsize{7}{8.4}\selectfont$\ker\kappa \subseteq {\equiv_*}$}};
+  \node[lbl, align=center] at (2.68,3.72)
+    {{\fontsize{8}{9.6}\selectfont\bfseries exact $E$}\\[-1pt]%
+     {\fontsize{7}{8.4}\selectfont$\ker\kappa \subseteq {\approx}$}};
+  \node[lbl, align=center] at (2.55,2.46)
+    {{\fontsize{8}{9.6}\selectfont\bfseries binding}\\[-1pt]%
+     {\fontsize{7}{8.4}\selectfont$\ker\kappa = \Delta_{\mathcal{X}}$}\\[-1pt]%
+     {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{oracle snapshots}}};
+
+  % Collapse arrows along upper-right diagonal
+  \draw[carr, ftM] (5.65,4.99) --
+    node[f6, ftM, lbl, sloped, above=1.5pt] {transitive} (4.58,3.93);
+  \draw[carr, black!75] (4.58,3.93) --
+    node[f6, black!75, lbl, sloped, above=1.5pt] {$\approx$ separates} (3.48,2.98);
+
+  % Concrete inhabitants in all four strata (cleanly inset from boundaries)
+  \node[dot] (iCore) at (1.92,1.64) {};
+  \node[f7, lbl, anchor=west] at (2.01,1.64) {$\mathrm{id}$ {\fontsize{6}{7.2}\selectfont\textcolor{black!60}{(b3)}}};
+
+  \node[dot] (iMid) at (4.24,2.35) {};
+  \node[f7, lbl, anchor=west, align=left] at (4.33,2.28)
+    {$\kappa_{\mathrm{set}}$\\[-2pt]{\fontsize{6}{7.2}\selectfont\textcolor{black!60}{(b2)}}};
+
+  \node[dot] (iOut) at (5.72,2.85) {};
+  \node[f7, lbl, anchor=west, align=left] at (5.81,2.78)
+    {$\kappa_{\mathrm{triad}}$\\[-2pt]{\fontsize{6}{7.2}\selectfont\textcolor{black!60}{(b1)}}};
+
+  \node[dot] (iExt) at (4.95,0.46) {};
+  \node[f7, lbl, anchor=west, align=left] at (5.05,0.44)
+    {$\kappa : \mathrm{List}(\Sigma) \to 2$\\[-1.5pt]%
+     {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{pullback only (Thm.~\ref{thm:pullback})}}};
+
+  % ============== Panel (b): Three 3-record growth witnesses ==============
+  \node[f8b, lbl, anchor=west] at (7.95,6.18)
+    {(b) Growth witnesses: $\approx$ vs.\ $\equiv_*$ classes};
+
+  % ---- (b1) Triad: Delta = approx < equiv_* (Example 2.7) ----
+  \filldraw[fill=ftM!7, draw=ftM, line width=1.0pt, sM, rounded corners=7pt]
+    (8.18,4.46) rectangle (10.22,5.44);
+  \filldraw[fill=ftM!7, draw=ftM, line width=1.0pt, sM]
+    (11.25,4.95) circle (0.27);
+  \draw[draw=black!75, line width=0.8pt, sApprox] (8.55,4.95) circle (0.20);
+  \draw[draw=black!75, line width=0.8pt, sApprox] (9.85,4.95) circle (0.20);
+  \draw[draw=black!75, line width=0.8pt, sApprox] (11.25,4.95) circle (0.20);
+  \node[dot] (tA) at (8.55,4.95) {};
+  \node[dot] (tB) at (9.85,4.95) {};
+  \node[dot] (tC) at (11.25,4.95) {};
+  \draw[garr] (tA) to[bend left=24] (tB);
+  \draw[garr] (tB) to[bend left=24] (tA);
+  \draw[garr] (tB) -- (tC);
+  \node[f7, lbl, anchor=north] at (8.55,4.72) {$a$};
+  \node[f7, lbl, anchor=north] at (9.85,4.72) {$b$};
+  \node[f7, lbl, anchor=north] at (11.25,4.66) {$c$};
+  \node[lbl, anchor=west, align=left] at (11.82,4.95)
+    {{\fontsize{7}{8.4}\selectfont\bfseries (b1) Triad} {\fontsize{6}{7.2}\selectfont\textcolor{black!60}{(Exa.~\ref{exa:triad})}}\\[-0.5pt]%
+     {\fontsize{7}{8.4}\selectfont$\Delta = {\approx} \subsetneq {\equiv_*}$}\\[-0.5pt]%
+     {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{$\kappa_{\mathrm{triad}}$: cohesive, no exact $E$}}};
+
+  % ---- (b2) Element inclusion <=_ent: Delta < approx = equiv_* ----
+  \filldraw[fill=ftM!7, draw=ftM, line width=1.0pt, sM]
+    (8.55,2.95) circle (0.27);
+  \draw[draw=black!75, line width=0.8pt, sApprox]
+    (8.55,2.95) circle (0.20);
+  \filldraw[fill=ftM!7, draw=ftM, line width=1.0pt, sM, rounded corners=7pt]
+    (10.08,2.17) rectangle (11.44,3.73);
+  \draw[draw=black!75, line width=0.8pt, sApprox, rounded corners=5pt]
+    (10.14,2.23) rectangle (11.38,3.67);
+  \node[dot] (e0) at (8.55,2.95) {};
+  \node[dot] (e1) at (10.42,3.44) {};
+  \node[dot] (e2) at (10.42,2.46) {};
+  \draw[garr] (e0) -- (e1);
+  \draw[garr] (e0) -- (e2);
+  \draw[garr] (e1) to[bend left=24] (e2);
+  \draw[garr] (e2) to[bend left=24] (e1);
+  \node[f7, lbl, anchor=east] at (8.24,2.95) {$[]$};
+  \node[f7, lbl, anchor=west] at (10.56,3.44) {$[e]$};
+  \node[f7, lbl, anchor=west] at (10.56,2.46) {$[e,e]$};
+  \node[lbl, anchor=west, align=left] at (11.82,2.95)
+    {{\fontsize{7}{8.4}\selectfont\bfseries (b2) Element incl.\ $\subseteq_{\mathrm{ent}}$}\\[-0.5pt]%
+     {\fontsize{7}{8.4}\selectfont$\Delta \subsetneq {\approx} = {\equiv_*}$}\\[-0.5pt]%
+     {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{$\kappa_{\mathrm{set}}$: exact $E$, not binding}}};
+
+  % ---- (b3) Prefix log <=: Delta = approx = equiv_* (Prop. 3.10) ----
+  \foreach \x in {8.55,9.85,11.25}{
+    \filldraw[fill=ftM!7, draw=ftM, line width=1.0pt, sM] (\x,0.95) circle (0.27);
+    \draw[draw=black!75, line width=0.8pt, sApprox] (\x,0.95) circle (0.20);
+  }
+  \node[dot] (p0) at (8.55,0.95) {};
+  \node[dot] (p1) at (9.85,0.95) {};
+  \node[dot] (p2) at (11.25,0.95) {};
+  \draw[garr] (p0) -- (p1);
+  \draw[garr] (p1) -- (p2);
+  \draw[gchord] (p0) to[bend left=26] (p2);
+  \node[f7, lbl, anchor=north] at (8.55,0.64) {$[]$};
+  \node[f7, lbl, anchor=north] at (9.85,0.64) {$[e]$};
+  \node[f7, lbl, anchor=north] at (11.25,0.64) {$[e,e]$};
+  \node[lbl, anchor=west, align=left] at (11.82,0.95)
+    {{\fontsize{7}{8.4}\selectfont\bfseries (b3) Prefix log $\sqsubseteq$} {\fontsize{6}{7.2}\selectfont\textcolor{black!60}{(Prop.~\ref{prop:log-basics})}}\\[-0.5pt]%
+     {\fontsize{7}{8.4}\selectfont$\Delta = {\approx} = {\equiv_*}$}\\[-0.5pt]%
+     {\fontsize{6}{7.2}\selectfont\textcolor{black!65}{binding $=$ exact $E$ $=$ cohesive}}};
+\end{tikzpicture}
