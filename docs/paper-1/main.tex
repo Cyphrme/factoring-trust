@@ -309,15 +309,237 @@ Theorem~\ref{thm:deployed} clarifies the exact bridge between our error-free sem
 
 \section{The Characterization, Cohesion, and Monimographs}\label{sec:char}
 
-Section stub covering the characterization theorem, its three necessity legs, pullback verification without binding, cohesion necessity (Incompressibility), and erasure-free growth (\emph{monimographs}).
+We now prove the first headline theorem: over a cohesive commitment map and a closed stratum, enduring verification equals $\Dcond \cap \Ccond \cap \Mcond$. We then invert the question and read off what exactness at the oracle forces on the two structural parameters themselves---cohesion (and binding) on the commitment map $\kappa$, and erasure-freedom on the growth relation $\rightsquigarrow$.
 
-\begin{thm}[Placeholder Characterization]\label{thm:char}
-At every admissible setting, a claim verifies if and only if it satisfies determination, certifiability given the context, and monotonicity.
+\subsection{The collapse, pullback verification, and Write-once}\label{subsec:char-collapse}
+
+Every necessity result begins with a single observation that requires neither stratum closure nor either grant: a sound verification scheme collapses the claim to its own acceptance predicate evaluated at the commitment.
+
+\begin{lem}[Collapse and the three necessity legs]\label{lem:collapse}
+Fix any stratum $\Gamma$, commitment map $\kappa : \cX \to \cK$, reflexive reach $\triangleright$, and claim $\varphi \in \Phi$.
+\begin{enumerate}
+  \item \emph{Collapse:} If $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ holds, then there exists a scheme $(\cW, V)$ for $\varphi$ at $\Gamma$ over $\kappa$ such that
+  \[
+    \forall x \in \cX,\; \forall z \in \cZ,\quad \varphi(x,z) \iff \exists c \in \cW,\; V(\kappa(x), c),
+  \]
+  and $\forall x,x' \in \cX,\; \forall z \in \cZ,\; (\varphi(x,z) \wedge x \mathrel{\triangleright} x') \implies \varphi(x', z)$.
+  \item \emph{Determination and monotonicity legs:} $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ implies $\varphi \in \Dcond$, and $\Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi)$ implies $\varphi \in \Mcond$, at every stratum without closure.
+  \item \emph{Certifiability leg:} If $\Gamma$ is closed and $\kappa \in \Fn_\Gamma(\cX, \cK)$, then $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ implies $\varphi \in \Ccond_{\cX}$.
+\end{enumerate}
+\end{lem}
+
+\begin{proof}
+(1) Let $(\cW, V)$ witness $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$. Completeness gives $\varphi(x,z) \implies \exists c,\; V(\kappa(x), c)$; conversely, if $V(\kappa(x), c)$ holds, soundness along the reflexive reach $\triangleright$ applied to $x \mathrel{\triangleright} x$ gives $\varphi(x,z)$. Likewise, if $\varphi(x,z)$ and $x \mathrel{\triangleright} x'$, completeness supplies $c$ with $V(\kappa(x), c)$, and soundness at $x \mathrel{\triangleright} x'$ yields $\varphi(x', z)$.
+
+(2) The right-hand side $\exists c,\; V(\kappa(x), c)$ does not mention $z$, so $\varphi \in \Dcond$; setting $\triangleright$ to $\rightsquigarrow$ gives $\varphi \in \Mcond$.
+
+(3) Define $\chi(x, c) := V(\kappa(x), c)$. Since $\Gamma$ is closed and $\kappa \in \Fn_\Gamma(\cX, \cK)$, the map $(x, c) \mapsto (\kappa(x), c)$ lies in $\Fn_\Gamma(\cX \times \cW, \cK \times \cW)$, so pulling back $V \in \Dec_\Gamma(\cK \times \cW)$ places $\chi \in \Dec_\Gamma(\cX \times \cW)$. By part~(1), $\chi$ certifies $\varphi$ from the record alone.
+\end{proof}
+
+Without any binding assumption on $\kappa$, the collapse already characterizes verifiability completely: a verifier that sees only $\kappa(x)$ can verify exactly those monotone claims that factor through $\kappa$ via a predicate certifiable on commitments.
+
+\begin{thm}[Pullback verification without binding]\label{thm:pullback}
+For every stratum $\Gamma$, commitment map $\kappa : \cX \to \cK$, reflexive growth $\rightsquigarrow$, and claim $\varphi \in \Phi$,
+\[
+  \Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi) \;\iff\; \varphi \in \Mcond \;\wedge\; \exists \psi \in \exists\Gamma(\cK),\; \varphi = \pi^*\kappa^*\psi,
+\]
+where $\exists\Gamma(\cK)$ denotes the class of predicates $\psi : \cK \to 2$ of the form $\psi(k) \iff \exists c \in \cW,\; V(k, c)$ for some encoded $\cW$ and $V \in \Dec_\Gamma(\cK \times \cW)$.
 \end{thm}
 
-\begin{thm}[Placeholder Cohesion]\label{thm:cohesion}
-Exactness at the oracle forces cohesion of the commitment map along growth.
+\begin{proof}
+Forward: if $(\cW, V)$ witnesses $\Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi)$, set $\psi(k) := \exists c \in \cW,\; V(k, c) \in \exists\Gamma(\cK)$. Lemma~\ref{lem:collapse} yields $\varphi \in \Mcond$ and $\varphi(x,z) \iff \psi(\kappa(x))$, i.e., $\varphi = \pi^*\kappa^*\psi$.
+
+Backward: suppose $\varphi \in \Mcond$ and $\varphi(x,z) \iff \psi(\kappa(x))$ where $\psi(k) \iff \exists c \in \cW,\; V(k,c)$ with $V \in \Dec_\Gamma(\cK \times \cW)$. Then $(\cW, V)$ is a scheme for $\varphi$: completeness holds because $\varphi(x,z)$ gives $\psi(\kappa(x))$ and thus a witness $c$; soundness along $\rightsquigarrow$ holds because $V(\kappa(x), c)$ gives $\psi(\kappa(x))$, hence $\varphi(x,z)$, and monotonicity carries $\varphi(x,z)$ to $\varphi(x',z)$ whenever $x \rightsquigarrow x'$.
+\end{proof}
+
+Theorem~\ref{thm:pullback} needs no closure of $\Gamma$, no transitivity of $\rightsquigarrow$, and no extension check. It immediately exposes two structural facts. First, if $\kappa$ is not binding and $\varphi$ separates two colliding records ($\kappa(x_1) = \kappa(x_2)$ with $\varphi(x_1, z) \ne \varphi(x_2, z)$), then $\varphi$ cannot equal $\pi^*\kappa^*\psi$ for any $\psi$, so $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ fails at every stratum and every reach. Second, taking the identity commitment $\kappa = \mathrm{id}_{\cX}$ yields the base law of enduring checks.
+
+\begin{cor}[Write-once]\label{cor:write-once}
+For every stratum $\Gamma$ (not necessarily closed), reflexive growth $\rightsquigarrow$, and claim $\varphi \in \Phi$,
+\[
+  \Ver^{\rightsquigarrow}_{\Gamma,\mathrm{id}}(\varphi) \;\iff\; \varphi \in \Ccond_{\cX} \cap \Mcond.
+\]
+\end{cor}
+
+\begin{proof}
+Immediate from Theorem~\ref{thm:pullback} at $\kappa = \mathrm{id}_{\cX}$, since $\exists \psi \in \exists\Gamma(\cX),\; \varphi = \pi^*\psi$ is by definition $\varphi \in \Ccond_{\cX}$.
+\end{proof}
+
+\subsection{The characterization theorem}\label{subsec:char-main}
+
+To pass from the two-condition form $\Ccond_{\cX} \cap \Mcond$ to the three independent conditions $\Dcond \cap \Ccond \cap \Mcond$, we first relate record-alone certifiability $\Ccond_{\cX}$ to certifiability given the context $\Ccond$.
+
+\begin{lem}[Splitting record-alone certifiability]\label{lem:split-cert}
+For any closed stratum $\Gamma$ encoding $\cX$ and $\cZ$ and any claim $\varphi \in \Phi$,
+\[
+  \varphi \in \Ccond_{\cX} \;\iff\; \varphi \in \Dcond \cap \Ccond.
+\]
+At the oracle stratum $2^{(\cdot)}$, every predicate is a verifier, so $\varphi \in \Ccond_{\cX} \iff \varphi \in \Dcond$ without needing encodings.
+\end{lem}
+
+\begin{proof}
+Forward: if $\chi \in \Dec_\Gamma(\cX \times \cW)$ certifies $\varphi$ from the record alone, then $\varphi \in \Dcond$ because $\chi(x,w)$ does not depend on $z$, and pulling $\chi$ back along the admissible map $((x,z), w) \mapsto (x, w)$ shows $\varphi \in \Ccond$.
+
+Backward: suppose $\varphi \in \Dcond$ and $\chi \in \Dec_\Gamma((\cX \times \cZ) \times \cW)$ certifies $\varphi$ given the context. Define a record-only checker $\chi'(x, (z', w)) := \chi((x, z'), w)$ over certificate type $\cZ \times \cW$. Since $\Gamma$ is closed, the re-association map $(x, (z', w)) \mapsto ((x, z'), w)$ lies in $\Fn_\Gamma$, so $\chi' \in \Dec_\Gamma(\cX \times (\cZ \times \cW))$. For any $x \in \cX$ and $z \in \cZ$, if $\varphi(x,z)$ holds then $\exists w,\; \chi((x,z), w)$, hence $(z, w)$ witnesses $\chi'(x, (z,w))$; conversely, if $\chi'(x, (z', w))$ holds then $\varphi(x, z')$ holds, and determination $\varphi \in \Dcond$ transfers truth from $z'$ to $z$.
+
+At the oracle $2^{(\cdot)}$, every claim $\varphi \in \Dcond$ is certified by taking $\cW = \cZ$ and $\chi(x, z') := \varphi(x, z')$.
+\end{proof}
+
+We now obtain the characterization of enduring verification, together with its snapshot specialization and its deployed-commitment form.
+
+\begin{thm}[The Characterization]\label{thm:char}
+Fix a reflexive growth $(\cX, \rightsquigarrow)$, a context space $\cZ$, a closed stratum $\Gamma$ encoding $\cX$, $\cZ$, and $\cK$, and a commitment map $\kappa : \cX \to \cK$ with $\kappa \in \Fn_\Gamma(\cX, \cK)$.
+\begin{enumerate}
+  \item \emph{Cohesive characterization:} If $\kappa$ is cohesive along $\rightsquigarrow$ and equality on $\cK$ lies in $\Dec_\Gamma(\cK \times \cK)$, then for every claim $\varphi \in \Phi$,
+  \[
+    \Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi) \;\iff\; \varphi \in \Ccond_{\cX} \cap \Mcond \;\iff\; \varphi \in \Dcond \cap \Ccond \cap \Mcond.
+  \]
+  \item \emph{Snapshot leg:} If $\kappa$ is injective (cohesive along $=$) and equality on $\cK$ lies in $\Dec_\Gamma(\cK \times \cK)$, then for every claim $\varphi \in \Phi$,
+  \[
+    \Ver^{=}_{\Gamma,\kappa}(\varphi) \;\iff\; \varphi \in \Ccond_{\cX} \;\iff\; \varphi \in \Dcond \cap \Ccond.
+  \]
+  \item \emph{Deployed-commitment form:} If $(\kappa, \cP, E)$ is a deployed commitment to $(\cX, \rightsquigarrow)$ whose extension check $E$ lies in $\Dec_\Gamma(\cK \times \cK \times \cP)$, then the same equivalence holds via the anchor verifier $V^{\blacklozenge}_{\chi, E}$:
+  \[
+    \Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi) \;\iff\; \varphi \in \Dcond \cap \Ccond \cap \Mcond.
+  \]
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+(1) The second equivalence is Lemma~\ref{lem:split-cert}. For the first equivalence, the forward direction is Lemma~\ref{lem:collapse}(2)--(3). For the backward direction, suppose $\varphi \in \Ccond_{\cX} \cap \Mcond$ with record checker $\chi \in \Dec_\Gamma(\cX \times \cW)$. Define a commitment-side predicate $V : \cK \times (\cX \times \cW) \to 2$ by
+\[
+  V(k, (x_0, w)) \;\mathrel{:=}\; \chi(x_0, w) \;\wedge\; \kappa(x_0) = k.
+\]
+Because $\Gamma$ is closed, computes $\kappa$, and decides equality on $\cK$, $V$ lies in $\Dec_\Gamma(\cK \times (\cX \times \cW))$. Let $\psi(k) := \exists (x_0, w),\; V(k, (x_0, w)) \in \exists\Gamma(\cK)$. We check that $\varphi(x,z) \iff \psi(\kappa(x))$ for all $x,z$: if $\varphi(x,z)$ holds, then $\chi(x,w)$ for some $w$, so $(x,w)$ witnesses $V(\kappa(x), (x,w))$; conversely, if $\chi(x_0, w)$ and $\kappa(x_0) = \kappa(x)$, then $\varphi(x_0, z)$ holds, cohesion of $\kappa$ yields $x_0 \rightsquigarrow^* x$, and Proposition~\ref{prop:model-basics}(2) carries $\varphi(x_0, z)$ to $\varphi(x, z)$. Theorem~\ref{thm:pullback} then gives $\Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi)$.
+
+(2) Specialize part~(1) to discrete growth ($=$), along which every claim is monotone and cohesion is injectivity.
+
+(3) Forward is again Lemma~\ref{lem:collapse}. Backward: given $\chi \in \Dec_\Gamma(\cX \times \cW)$ certifying $\varphi \in \Mcond$, the anchor verifier $V^{\blacklozenge}_{\chi,E}(k, (x_0, w, \eta)) := \chi(x_0, w) \wedge E(\kappa(x_0), k, \eta)$ lies in $\Dec_\Gamma$ by closure of $\Gamma$ (using $\kappa \in \Fn_\Gamma$ and $E \in \Dec_\Gamma$). Completeness follows by taking $x_0 = x$ and an extension proof $\eta$ for $x \rightsquigarrow x$. For enduring soundness, if $V^{\blacklozenge}_{\chi,E}(\kappa(x), (x_0, w, \eta))$ holds and $x \rightsquigarrow x'$, soundness of $E$ gives $x_0 \rightsquigarrow x$, $\chi(x_0, w)$ gives $\varphi(x_0, z)$, and two applications of monotonicity give $\varphi(x', z)$.
+\end{proof}
+
+Notice what the deployed extension check $E$ adds in Theorem~\ref{thm:char}(3) compared with the pullback verifier in Theorem~\ref{thm:char}(1): not a larger class of verifiable claims, but \emph{incrementality}---the certificate can anchor at an earlier record $x_0 \rightsquigarrow x$ rather than presenting the full current record $x$. Meanwhile, if cohesion fails for the pullback verifier in part~(1), any soundness failure at $x \rightsquigarrow x'$ with accepted certificate $(x_0, w)$ exhibits a concrete non-cohesive pair $\kappa(x_0) = \kappa(x)$ with $x_0 \not\rightsquigarrow^* x$ (the cohesion analogue of Theorem~\ref{thm:deployed}(2)).
+
+Before leaving the foundation, we note that the three factors are already uniquely determined by the four marginals obtained by toggling verifier power (oracle vs.\ $\Gamma$) and reach (snapshot vs.\ growth) on hidden-context verification.
+
+\begin{cor}[Uniqueness of the fibred factoring]\label{cor:unique-fibred}
+Let $\mathcal{V}(s, g, \varphi)$ denote hidden-context verification at power $s \in \{\text{oracle}, \Gamma\}$ and reach $g \in \{\text{snapshot}, \text{growth}\}$ over a deployed commitment $(\kappa, \cP, E)$ satisfying the hypotheses of Theorem~\ref{thm:char}(1)--(2). Suppose $A(\varphi)$, $B(s, \varphi, a)$, and $C(g, \varphi)$ factor $\mathcal{V}$ as
+\[
+  \mathcal{V}(s, g, \varphi) \;\iff\; \exists a : A(\varphi),\; B(s, \varphi, a) \wedge C(g, \varphi),
+\]
+with $B(\text{oracle}, \varphi, a)$ and $C(\text{snapshot}, \varphi)$ always true. Then $A = \Dcond$, $B(\Gamma, \varphi, a) \iff \varphi \in \Ccond_{\cX}$ for every $a : A(\varphi)$, and $C(\text{growth}, \varphi) \iff \varphi \in \Mcond$ for every $\varphi \in \Dcond$.
+\end{cor}
+
+\begin{proof}
+At $(s, g) = (\text{oracle}, \text{snapshot})$, $B$ and $C$ are vacuous, so Theorem~\ref{thm:char}(2) and Lemma~\ref{lem:split-cert} give $A(\varphi) \iff \mathcal{V}(\text{oracle}, \text{snapshot}, \varphi) \iff \varphi \in \Dcond$. Evaluating at $(\Gamma, \text{snapshot})$ then forces $B(\Gamma, \varphi, a) \iff \varphi \in \Ccond_{\cX}$ for every $a : A(\varphi)$, and evaluating at $(\text{oracle}, \text{growth})$ forces $C(\text{growth}, \varphi) \iff \varphi \in \Mcond$ for every $\varphi \in \Dcond$.
+\end{proof}
+
+\subsection{What the commitment map must be: cohesion and Incompressibility}\label{subsec:char-cohesion}
+
+Theorem~\ref{thm:char} takes Grant~1 (cohesion of $\kappa$) as a hypothesis. We now show that at the oracle stratum, cohesion is not an arbitrary convenience: it is \emph{necessary and sufficient} for the characterization to hold uniformly.
+
+\begin{thm}[Cohesion necessity, kernel invariance, and Incompressibility]\label{thm:cohesion}
+Fix $(\cX, \rightsquigarrow)$, a nonempty context space $\cZ$, and commitment maps $\kappa : \cX \to \cK$ and $\kappa' : \cX \to \cK'$.
+\begin{enumerate}
+  \item \emph{Cohesion is exact at the oracle:}
+  \[
+    \bigl(\forall \varphi \in \Dcond \cap \Mcond,\; \Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\varphi)\bigr) \;\iff\; \text{$\kappa$ is cohesive along $\rightsquigarrow$}.
+  \]
+  \item \emph{Snapshot kernel invariance:} Two commitment maps yield the same oracle snapshot verdicts on all claims if and only if they have the same kernel:
+  \begin{align*}
+    \bigl(\forall \varphi \in \Phi,\; \Ver^{=}_{2^{(\cdot)}, \kappa}(\varphi) &\iff \Ver^{=}_{2^{(\cdot)}, \kappa'}(\varphi)\bigr) \\
+    &\iff \bigl(\forall x,x' \in \cX,\; \kappa(x) = \kappa(x') \iff \kappa'(x) = \kappa'(x')\bigr).
+  \end{align*}
+  \item \emph{Incompressibility:} Every determined claim verifies as a snapshot at the oracle over $\kappa$ if and only if $\kappa$ is injective (binding):
+  \[
+    \bigl(\forall \varphi \in \Dcond,\; \Ver^{=}_{2^{(\cdot)}, \kappa}(\varphi)\bigr) \;\iff\; \forall x,x' \in \cX,\; (\kappa(x) = \kappa(x') \implies x = x').
+  \]
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Fix any context $z_0 \in \cZ$.
+
+(1) Sufficiency is Theorem~\ref{thm:char}(1) at $\Gamma = 2^{(\cdot)}$. For necessity, fix $x, y \in \cX$ with $\kappa(x) = \kappa(y)$, and consider the up-set claim $\varphi_x(u, z) := (x \rightsquigarrow^* u)$. Clearly $\varphi_x \in \Dcond \cap \Mcond$, so by hypothesis $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\varphi_x)$ holds. By Theorem~\ref{thm:pullback}, $\varphi_x = \pi^*\kappa^*\psi$ for some $\psi : \cK \to 2$. Since $x \rightsquigarrow^* x$ holds, $\psi(\kappa(x))$ holds; rewriting $\kappa(x) = \kappa(y)$ gives $\psi(\kappa(y))$, hence $\varphi_x(y, z_0)$, i.e., $x \rightsquigarrow^* y$.
+
+(2) Forward: for any $x_0 \in \cX$, the fibre claim $\varphi_{x_0}(u, z) := (\kappa'(u) = \kappa'(x_0))$ verifies as an oracle snapshot over $\kappa'$ (via $\psi(k') := (k' = \kappa'(x_0))$ in Theorem~\ref{thm:pullback}), hence by hypothesis also over $\kappa$. Applying Theorem~\ref{thm:pullback} to $\kappa$ gives $\varphi_{x_0} = \pi^*\kappa^*\psi$ for some $\psi$. If $\kappa(x) = \kappa(x')$, taking $x_0 = x$ gives $\psi(\kappa(x))$, hence $\psi(\kappa(x'))$, so $\kappa'(x') = \kappa'(x)$. Symmetry yields the reverse implication.
+
+Backward: if $\kappa$ and $\kappa'$ share the same kernel and $\Ver^{=}_{2^{(\cdot)}, \kappa}(\varphi)$ holds, then $\varphi = \pi^*\kappa^*\psi$ by Theorem~\ref{thm:pullback}. Define $\psi'(k') := \exists u \in \cX,\; \kappa'(u) = k' \wedge \psi(\kappa(u))$; equal kernels ensure $\psi'(\kappa'(x)) \iff \psi(\kappa(x)) \iff \varphi(x,z)$, so $\Ver^{=}_{2^{(\cdot)}, \kappa'}(\varphi)$ holds by Theorem~\ref{thm:pullback}.
+
+(3) Specialize part~(1) to discrete growth ($=$), where every claim is monotone and cohesion reduces to injectivity (equivalently, apply part~(2) with $\kappa' = \mathrm{id}_{\cX}$).
+\end{proof}
+
+Notice how non-emptiness of $\cZ$ is genuinely needed in Theorem~\ref{thm:cohesion}: over an empty context space every claim is vacuously verified. Substantively, part~(3) explains why information-theoretic compression and uniform snapshot soundness cannot coexist: any commitment map supporting uniform snapshot verification embeds the entire record space injectively into $\cK$.
+
+\subsection{What growth must be: Erasure and monimographs}\label{subsec:char-erasure}
+
+We now apply the exact same oracle-reading technique to the second structural parameter, the growth relation $\rightsquigarrow$. First, at arbitrary record spaces, monotonicity sees a growth relation solely through its reflexive--transitive closure.
+
+\begin{prop}[Closure invariance of growth]\label{prop:growth-closure}
+Let $\cZ$ be nonempty and let $\rightsquigarrow, \rightsquigarrow'$ be two reflexive growth relations on $\cX$. Then
+\[
+  \bigl(\forall \varphi \in \Dcond,\; \varphi \in \Mcond_{\rightsquigarrow'} \implies \varphi \in \Mcond_{\rightsquigarrow}\bigr) \;\iff\; \bigl(\forall x, x' \in \cX,\; x \rightsquigarrow^* x' \implies x \mathrel{(\rightsquigarrow')^*} x'\bigr).
+\]
+\end{prop}
+
+\begin{proof}
+Backward: if $\varphi \in \Mcond_{\rightsquigarrow'}$ and $x \rightsquigarrow x'$, then $x \rightsquigarrow^* x'$, hence $x \mathrel{(\rightsquigarrow')^*} x'$, and Proposition~\ref{prop:model-basics}(2) carries $\varphi(x,z)$ to $\varphi(x',z)$.
+
+Forward: fix $x \in \cX$ and consider the up-set claim $\varphi_x(u, z) := (x \mathrel{(\rightsquigarrow')^*} u)$, which lies in $\Dcond \cap \Mcond_{\rightsquigarrow'}$, hence in $\Mcond_{\rightsquigarrow}$ by hypothesis. Fix $z_0 \in \cZ$. Whenever $x \rightsquigarrow^* x'$, applying Proposition~\ref{prop:model-basics}(2) to $\varphi_x(x, z_0)$ yields $\varphi_x(x', z_0)$, i.e., $x \mathrel{(\rightsquigarrow')^*} x'$.
+\end{proof}
+
+Now specialize to records composed of entries: let $\Sigma$ be an entry alphabet, take $\cX = \mathrm{List}(\Sigma)$, and write $e \in x$ when entry $e$ occurs in record $x$. Write $x \subseteq_{\mathrm{ent}} x'$ (\emph{element inclusion}) when every entry of $x$ also occurs in $x'$, and let $\mathrm{pres}_e(x,z) := (e \in x)$ denote the presence claim for $e \in \Sigma$. Note that element inclusion is reflexive and transitive, though not antisymmetric (for instance, $[e] \subseteq_{\mathrm{ent}} [e,e] \subseteq_{\mathrm{ent}} [e]$).
+
+\begin{thm}[Erasure]\label{thm:erasure}
+Let $\cX = \mathrm{List}(\Sigma)$, let $\cZ$ be nonempty, let $\rightsquigarrow$ be any reflexive growth on $\cX$, and let $\kappa : \cX \to \cK$ be cohesive along $\rightsquigarrow$. The following are equivalent:
+\begin{enumerate}
+  \item Growth \emph{erases nothing}: $\forall x, x' \in \cX,\; x \rightsquigarrow x' \implies x \subseteq_{\mathrm{ent}} x'$.
+  \item Every presence claim $\mathrm{pres}_e$ ($e \in \Sigma$) is monotone along $\rightsquigarrow$.
+  \item Every presence claim $\mathrm{pres}_e$ ($e \in \Sigma$) is enduring at the oracle over $\kappa$: $\forall e \in \Sigma,\; \Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\mathrm{pres}_e)$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+(1) $\implies$ (2) is immediate from the definition of $\subseteq_{\mathrm{ent}}$. For (2) $\implies$ (1), observe that for any fixed $x \in \cX$, the inclusion up-set $y \mapsto (x \subseteq_{\mathrm{ent}} y)$ is the finite conjunction $\forall e \in x,\; \mathrm{pres}_e(y, z)$. If every $\mathrm{pres}_e$ is monotone along $\rightsquigarrow$, then every inclusion up-set is monotone along $\rightsquigarrow$; because $\subseteq_{\mathrm{ent}}$ is its own reflexive--transitive closure, Proposition~\ref{prop:growth-closure} forces $x \rightsquigarrow x' \implies x \subseteq_{\mathrm{ent}} x'$.
+
+(2) $\iff$ (3): every presence claim $\mathrm{pres}_e$ is determined, so at the oracle over cohesive $\kappa$, Theorem~\ref{thm:char}(1) yields $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\mathrm{pres}_e) \iff \mathrm{pres}_e \in \Mcond$.
+\end{proof}
+
+Theorem~\ref{thm:erasure} is the exact dual to Theorem~\ref{thm:cohesion}: whereas exactness on commitments forces cohesion/binding, enduring presence on records forces growth to erase nothing. Where growth can overwrite or delete an entry, that entry's presence claim fails monotonicity while remaining determined and (at $\Delta^0_1$ over encodable entries) certifiable, so it owes a watcher. Because engineers rebuild erasure-free stores under many different names, the exact class characterized by Theorem~\ref{thm:erasure} deserves one name of its own.
+
+\begin{defi}[Monimograph]\label{def:monimograph}
+A \emph{monimograph} is a record space of entries $(\mathrm{List}(\Sigma), \rightsquigarrow)$ whose growth relation erases nothing: $\forall x, x',\; x \rightsquigarrow x' \implies x \subseteq_{\mathrm{ent}} x'$.
+\end{defi}
+
+The term derives from Plato's \emph{Meno}~\cite[97d--98a]{plato-meno}, where Socrates compares ungrounded opinions to the statues of Daedalus, which ``if they are not fastened up \dots\ play truant and run away; but, if fastened, they stay''---abiding (\emph{monimoi}, $\mu\acute{o}\nu\iota\mu o\iota$). Append-only logs, grow-only CRDT sets~\cite{shapiro-crdt-2011}, the inflationary inputs of CALM's coordination-free programs~\cite{hellerstein-alvaro-2020}, and write-once storage are concrete instances of different shapes; \emph{monimograph} names the exact abstract class characterized by Theorem~\ref{thm:erasure}. A mutable key--value map whose keys can be overwritten is not a monimograph; a map backed by an append-only log is, because its underlying record erases nothing.
+
+\subsection{The append-only log as a concrete monimograph}\label{subsec:char-log}
+
+We close this section by instantiating our running domain---the append-only transparency log---inside the framework developed so far.
+
+Over an entry alphabet $\Sigma$ with $\cX = \mathrm{List}(\Sigma)$, define \emph{prefix growth} by
+\[
+  x \sqsubseteq x' \;\mathrel{:=}\; \exists u \in \mathrm{List}(\Sigma),\; x' = x \mathbin{+\!\!+} u.
+\]
+Prefix growth is reflexive, transitive, and antisymmetric (a partial order).
+
+\begin{prop}[The append-only log]\label{prop:log-basics}
+Let $\cX = \mathrm{List}(\Sigma)$ be equipped with prefix growth $\sqsubseteq$.
+\begin{enumerate}
+  \item \emph{Monimograph:} Prefix growth erases nothing, so $(\cX, \sqsubseteq)$ is a monimograph and every presence claim $\mathrm{pres}_e$ lies in $\Dcond \cap \Mcond$.
+  \item \emph{Cohesion equals binding:} For any commitment map $\kappa : \cX \to \cK$, the following are equivalent: (a)~$\kappa$ is cohesive along $\sqsubseteq$; (b)~$\kappa$ is injective (binding); and (c)~$\kappa$ admits a sound and complete extension check for $\sqsubseteq$.
+  \item \emph{Finite-digest impossibility:} Assume $\Sigma$ and $\cZ$ are nonempty. No map $\kappa : \cX \to \cK$ into a finite digest space $\cK$ (in particular $\cK = \mathrm{Bool}$) admits uniformly sound oracle snapshot verification for all determined claims.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) If $x' = x \mathbin{+\!\!+} u$ and $e \in x$, then $e \in x'$, so $\sqsubseteq$ erases nothing.
+
+(2) Because $\sqsubseteq$ is transitive and antisymmetric, its closure is $\sqsubseteq$ itself, so $\kappa(x) = \kappa(x') \implies (x \sqsubseteq x' \wedge x' \sqsubseteq x) \implies x = x'$, giving (a) $\implies$ (b). Conversely, injectivity trivially gives cohesion (b) $\implies$ (a). Equivalence of (b) and (c) is Proposition~\ref{prop:ker-nbhd}(3).
+
+(3) By Theorem~\ref{thm:cohesion}(3), uniform oracle snapshot soundness forces $\kappa$ to be injective. Yet given $e \in \Sigma$, the map $n \mapsto [e, \dots, e]$ ($n$ copies) injects $\mathbb{N}$ into $\cX$, and by the pigeonhole principle no injection from $\mathbb{N}$ lands in a finite set $\cK$ (for $\cK = \mathrm{Bool}$, the three records $[]$, $[e]$, $[e,e]$ already collide).
+\end{proof}
+
+Proposition~\ref{prop:log-basics}(2)--(3) sharpens the picture of Certificate Transparency~\cite{rfc6962,rfc9162}. On an append-only log, the abstract grant (cohesion), the deployed Merkle extension check, and injectivity collapse to a single condition; and because any finite digest space violates injectivity by pigeonhole, real fixed-length hashes achieve enduring soundness strictly via Theorem~\ref{thm:deployed}(2)---up to collision extraction. Meanwhile, concrete claims on the log already split along our axes: presence $\mathrm{pres}_e$ is determined and monotone; an off-log claim $\varphi(x,z) := (z = z_1)$ fails $\Dcond$; and both absence ($\neg\mathrm{pres}_e$) and currency ($x = x_0$, asserting that $x_0$ is the log's current tip) are determined but fail $\Mcond$, because appending a new entry falsifies them. In Section~\ref{sec:rep}, we lift these examples to the full eight-vertex representation and realize all eight combinations at $\Delta^0_1$.
 
 \section{The Exact Representation and Computable Completeness}\label{sec:rep}
 
