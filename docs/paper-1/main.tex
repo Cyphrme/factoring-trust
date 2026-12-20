@@ -3,38 +3,108 @@
 \usepackage{amssymb}
 \usetikzlibrary{arrows.meta,patterns,positioning}
 
+% Notation aligned with docs/paper-1-blueprint.yaml and TikZ figures.
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\Dcond}{\mathsf{D}}
+\newcommand{\Ccond}{\mathsf{C}}
+\newcommand{\Mcond}{\mathsf{M}}
+\newcommand{\Ver}{\mathrm{Ver}}
+\newcommand{\figcubethmref}{\ref{thm:completeness}}
+
 \begin{document}
 
 \title[Factoring Trust]{Factoring Trust: An Exact Representation of Verification}
 
+% TODO: Replace placeholder author metadata before arXiv/LMCS submission.
 \author[A.~Author]{First Author}
-\address{Department of Computer Science, Placeholder University, City, Country}
+\address{Affiliation Placeholder}
 \email{first.author@example.org}
 
 \author[B.~Author]{Second Author}
-\address{Department of Computer Science, Placeholder University, City, Country}
+\address{Affiliation Placeholder}
 \email{second.author@example.org}
 
-\keywords{verification, trust, monotonicity, transparency logs, Lean~4, formalization}
+\keywords{verification, trust, monotonicity, noninterference, computability, transparency logs, Lean~4}
 
 \begin{abstract}
-When a verification procedure fails to establish a claim over a growing record, what exactly must a verifier trust? This paper presents a machine-checked semantic theory showing that, under two explicit grants, verifiability factors into three independent conditions: determination, certifiability given the context, and monotonicity. Every failure names the unique trusted party owed---a witness, a voucher, or a watcher---and yields an exact representation theorem over the Boolean lattice of conditions. All eight vertices are realized at the computable stratum $\Delta^0_1$, and the theory is instantiated on certificate and key transparency logs.
+Verification and trust are complements: a party or component is trusted precisely where it is relied on without verification. Computer science studies separate limits on verifiability---missing information (noninterference, CAP), undecidability (Rice's theorem), and instability under change (monotonicity, CALM)---yet trust assumptions remain specified by hand. Formalized in Lean~4 for non-interactive, error-free verification with unbounded certificates over a growing committed record, we show that these limits are the three orthogonal faces of one exact representation. Under two grants---cohesion of the commitment map along growth and faithful verifier execution---a claim verifies for good if and only if the record determines it, the verifier's stratum certifies it given the context, and growth cannot falsify it. Across the eight settings obtained by varying context visibility, power, and growth reach, a claim verifies at an admissible setting if and only if it owes no trust to any live condition. The commitment map is no fourth axis, the representation is unique and irreducible (Boolean rank three), and all eight patterns occur at the computable stratum on one append-only log. Each failure names one trusted party---witness, voucher, or watcher---and monotonicity yields a third impossibility: no verdict on a revocable claim is simultaneously eternal, offline, and about the present record. Instantiated formally on certificate and key transparency logs, the theory derives gossip, monitoring, permanent equivocation proofs, and append-only revocation as direct theorems.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}\label{sec:intro}
 
-This is a compiling skeleton for Paper~1, prepared in the native \texttt{lmcs} class. Prior work on election and protocol verifiability studies the relationship between verifiability, accountability, and trust assumptions~\cite{kremer-ryan-smyth-2010}. Here we isolate the minimal structure in which verifiability factors exactly across determination ($\mathsf{D}$), certifiability given the context ($\mathsf{C}$), and monotonicity ($\mathsf{M}$), as illustrated in Figure~\ref{fig:venn}.
+In security engineering, ``trusted'' has a precise and unsentimental meaning: relied on without verification. The trusted computing base is the part of a system whose correctness is assumed rather than checked~\cite{tcsec-1985}, and a trust anchor is an authoritative party represented by a key taken as given rather than derived~\cite{rfc5914}. Every real system carries residual trust---in the custody of a signing key, the honesty of a log operator, the soundness of an unverified analysis, or the freshness of a cached status. Yet security models normally treat trust as an input chosen by hand: an honesty assumption~\cite{kusters-2010,cortier-et-al-2016}, a local policy~\cite{blaze-feigenbaum-lacy-1996,ablp-1993}, or a bespoke protocol goal~\cite{dowling-gunther-herath-stebila-2016}. This paper asks the converse question: \emph{given a claim about a growing record and a verifier that sees only a commitment to it, which trust assumptions are mathematically forced by the claim itself, why, and to whom?}
 
-\begin{figure}[t]
+\subsection{A concrete running example: transparency logs}\label{subsec:intro-example}
+
+To keep the abstraction anchored, consider a certificate or key transparency log~\cite{rfc6962,rfc9162,melara-et-al-2015}. Entries are appended over time, and a client holds only a short commitment to the log---its Merkle tree root---together with whatever certificate or proof accompanies a claim. Suppose the client wants an \emph{enduring} verdict: once verified against the current root, the claim should remain true as new entries are appended, without re-checking. Four natural claims about the same log behave completely differently:
+
+\begin{enumerate}
+  \item \emph{``Certificate $e$ has been logged.''} A Merkle inclusion proof checks this against the current root, and appending future entries never removes $e$. Once verified, the claim holds for good; the verifier relies on no external party.
+  \item \emph{``Only Alice holds the private key bound to $e$,''} or \emph{``Bob's view of the log agrees with mine.''} Nothing in the single committed log fixes the truth of either statement: two worlds with identical log histories can disagree on key custody or on what another client was shown. Even an infinitely powerful verifier holding the entire log cannot decide the claim without external information. The claim fails \emph{determination} ($\Dcond$), and accepting it requires trusting a \emph{witness} (such as a gossip protocol supplying the other view).
+  \item \emph{``Some script or policy committed in the log never halts.''} Here the log fixes the answer, and once a non-halting program is logged it stays logged forever. Yet because halting is only semi-decidable, no computable verifier ($\Delta^0_1$) can accept certificates for non-halting without deciding the halting problem. The claim fails \emph{certifiability} ($\Ccond$) at computable power, and accepting it requires trusting a \emph{voucher}.
+  \item \emph{``Certificate $e$ has not been revoked,''} or \emph{``this root is the log's current tip.''} Both facts are fixed by the current log and trivially checkable today, yet the very next appended entry can revoke $e$ or advance the tip. Recording more history does not stop future growth from falsifying the verdict. The claim fails \emph{monotonicity} ($\Mcond$), and acting on it over time requires trusting a \emph{watcher} (such as continuous log monitors).
+\end{enumerate}
+
+The three failures are operationally orthogonal. Giving a verifier more computational power does not reveal facts omitted from the log; recording more facts does not prevent future entries from revoking a claim; and freezing the log at a snapshot does not make an undecidable predicate checkable. Each failure corresponds to one of three verifier parameters: whether the external context is hidden or recorded, whether verifier power is bounded to a stratum $\Gamma$ or unlimited (an oracle), and whether the verdict must endure along growth or hold only as a snapshot.
+
+\begin{figure}[tbp]
   \centering
   \resizebox{\textwidth}{!}{\input{figs/fig-venn.tex}}
-  \caption{The three conditions $\mathsf{D}$, $\mathsf{C}$, and $\mathsf{M}$ over a verifier setting, showing the two exits when a claim lies outside $\mathsf{C}$.}
+  \caption{The three conditions $\Dcond$ (determination), $\Ccond$ (certifiability given the context), and $\Mcond$ (monotonicity). A claim verifies at an admissible setting if and only if it lies inside every circle that setting asks, and owes the corresponding party for each circle it lies outside. (a)~With all three conditions asked, a claim verifies for good exactly in the shaded centre (Theorem~\ref{thm:char}). The worked claim $\varphi$---``some program logged in the transparency log never halts''---is determined and monotone at $\Delta^0_1$ but not certifiable, so it lies outside $\Ccond$ alone and fails at~(a). Short of replacing $\varphi$ with a certifiable claim, it has two outcomes at $\Ccond$: (b)~raising verifier power to the oracle stops asking $\Ccond$ and $\varphi$ verifies; (c)~keeping $\Ccond$ asked leaves $\varphi$ accepted only on a voucher's word.}
   \label{fig:venn}
 \end{figure}
 
-\section{Model, Grants, and Cohesion}\label{sec:model}
+\subsection{Main results}\label{subsec:intro-results}
+
+We formalize a verifier over a record space $\cX$ equipped with a reflexive growth relation $\rightsquigarrow$, an unseen context space $\cZ$, a commitment map $\kappa : \cX \to \cK$, and an abstract verifier stratum $\Gamma$ (such as the computable predicates $\Delta^0_1$ or the oracle $2^{(\cdot)}$). A claim is a predicate $\varphi : \cX \times \cZ \to 2$. The framework rests on two explicit grants (Section~\ref{sec:model}): the commitment map $\kappa$ is \emph{cohesive} along growth---no commitment stands for two records unless each grows into the other---and the deployed verifier faithfully runs the specified check. Within this model, we establish three headline theorems, backed by a pair of structural necessity theorems on the parameters themselves:
+
+\begin{enumerate}
+  \item \textbf{Characterization (Section~\ref{sec:char}).} Over a cohesive commitment map and a closed stratum $\Gamma$ that computes $\kappa$ and decides its extension check, a claim admits an enduring sound verification scheme if and only if it satisfies determination ($\Dcond$), certifiability given the context ($\Ccond$), and monotonicity ($\Mcond$). Without binding, verification collapses exactly to predicates that pull back along $\kappa$. Reading the verdicts at the oracle then forces both parameter constraints as biconditionals: exactness forces cohesion of $\kappa$ (and injectivity at equality, \emph{Incompressibility}), while enduring presence of entries forces growth to erase nothing (\emph{Erasure}).
+  \item \textbf{Exact Representation (Section~\ref{sec:rep}).} Let $\Lambda = \{\Dcond, \Ccond, \Mcond\}$, and identify each of the eight verifier settings with the subset $S \subseteq \Lambda$ of conditions it keeps live. Define a claim's \emph{trust owed} as the set $\tau(\varphi) \subseteq \Lambda$ of conditions it fails. At every admissible setting $S$,
+  \[
+    S \Vdash \varphi \iff \tau(\varphi) \cap S = \varnothing.
+  \]
+  Thus verification at $S$ is the absence of owed trust among the live conditions ($\tau(\varphi) \cap S = \varnothing$). Across fully admissible instances, the commitment map $\kappa$ never alters verdicts, two claims receive the same eight verdicts if and only if they owe the same trust (faithfulness), the representation is uniquely forced, and the failure relation has Boolean rank three: no two-factor cover exists, and the three-factor cover is unique.
+  \item \textbf{Computable Completeness (Section~\ref{sec:rep}).} At the computable stratum $\Delta^0_1$ over a single append-only log with two distinct contexts, every subset $T \subseteq \Lambda$ is realized as $\tau(\varphi)$ for some concrete claim $\varphi$, and every parameter moves at least one verdict. Consequently, a claim's eight-bit verdict vector is constrained by a single law alone---locality ($S \Vdash \varphi \iff \bigwedge_{K \in S} \{K\} \Vdash \varphi$)---and every local verdict pattern occurs.
+\end{enumerate}
+
+Beyond the three headline theorems, we derive the structural transport laws governing how trust owed responds to system changes (Section~\ref{sec:transport}): each failed condition opens an impossibility face---CAP at $\Dcond$~\cite{brewer-2000,gilbert-lynch-2002}, Rice's theorem at $\Ccond$~\cite{rice-1953,cousot-giacobazzi-ranzato-2018,johnson-1977}, and our \emph{EON trilemma} at $\Mcond$ (a verdict on a revocable claim cannot be simultaneously eternal, offline, and about the present record), contrasted with CALM~\cite{hellerstein-alvaro-2020,ameloot-neven-vandenbussche-2013}. Short of trusting the owed party, each failure admits exactly two structural exits; recording more facts never increases trust owed (\emph{Least Owed}); refuting a previously recorded claim while keeping both testimony and refutation enduring requires appending a refutation entry rather than erasing history (\emph{Refutation}); and repackaging records along a map with a section neither creates nor cures any failed condition (\emph{Conservation}).
+
+\subsection{What the representation unifies}\label{subsec:intro-teeth}
+
+Keeping the commitment map $\kappa$, the growth relation $\rightsquigarrow$, and the verifier stratum $\Gamma$ abstract serves two purposes: it lets one proof cover distinct concrete models (from oracle verifiers to computable checkers over logs, while leaving $\Gamma$ open for future complexity-bounded strata), and it isolates the exact structural reason why previously separate limits across computer science fit together into a single picture of verification and trust. Four proved properties establish the strength of that unification:
+
+\begin{enumerate}
+  \item \textbf{Elimination of a fourth parameter.} The verifier signature carries \emph{four} moving components: context visibility, stratum $\Gamma$, growth reach, and the commitment map $\kappa$. Yet $\kappa$ is not an independent fourth axis: once admissible, replacing $\kappa$ leaves all eight verdicts unchanged (commitment invariance), and demanding exactness at the oracle forces $\kappa$ to be cohesive (and binding at equality).
+  \item \textbf{Absence of cross-terms, irreducibility, and uniqueness.} Relaxing two parameters together creates no emergent verdicts that fail when either parameter is relaxed alone, and no two axes collapse. The resulting verdict relation is strictly local, irreducible to fewer than three factors (Boolean rank three), and uniquely determined.
+  \item \textbf{Full realizability at $\Delta^0_1$.} All eight subsets $T \subseteq \Lambda$ occur simultaneously on \emph{one} concrete append-only log at the computable stratum $\Delta^0_1$, proving that neither computability constraints nor the prefix order eliminate any cell of the cube. In Section~\ref{sec:rep}, we exhibit all eight concrete claims in the main text so the effect of flipping each single parameter is directly visible.
+  \item \textbf{Exact coincidences across three fields.} Each condition coincides with a classical characterization developed independently in its own subfield: determination with noninterference~\cite{goguen-meseguer-1982,sabelfeld-myers-2003} (and, over countable spaces under full support, with zero conditional entropy $H(\varphi(X,Z) \mid X) = 0$~\cite{cover-thomas-2006}); certifiability at $\Delta^0_1$ with Kleene's $\Sigma^0_1$ certificate normal form~\cite{kleene-1952}; and enduring verification with openness in the upper-set (Scott) topology of growth~\cite{smyth-1983,genin-kelly-2017}.
+\end{enumerate}
+
+Taken together, these four results show that information-theoretic determination, computational certifiability, and topological persistence are not merely parallel analogies: they are the unique, complete coordinates of enduring verification, and their complement is the exact structure of trust.
+
+\subsection{Scope, formal case study, and mechanization}\label{subsec:intro-scope}
+
+We draw the boundaries of the model explicitly from the outset so the reader can judge where the theorems apply directly and where they do not.
+
+\paragraph{Model boundaries.}
+The main characterization assumes \emph{non-interactive}, \emph{error-free} verification with \emph{unbounded} certificates over an abstract stratum $\Gamma$, and is instantiated in this paper at both the oracle stratum $2^{(\cdot)}$ and the computable stratum $\Delta^0_1$. Interactive proofs, bounded-error probabilistic verifiers, and resource-bounded complexity strata such as polynomial time ($\mathrm{P}$) sit outside the current instantiations and are left to future work; keeping $\Gamma$ abstract isolates them cleanly without altering the determination or monotonicity axes. To bridge the zero-error core to deployed cryptographic commitments, Section~\ref{sec:model} proves a \emph{collision extraction} reduction: if a deployed commitment fails to be binding, any violation of enduring soundness over it exhibits an explicit hash collision.
+
+\paragraph{One formal case study.}
+Rather than sketching analogies across half a dozen deployed systems, Section~\ref{sec:logs} develops \emph{one} real domain end-to-end as a direct formal instance of the theory: certificate and key transparency logs. Modeling two client views of a log via reindexing, we prove that (i)~lone-view agreement fails determination and owes a witness at \emph{every} stratum and commitment map, mathematically forcing gossip; (ii)~joint-view agreement after gossip is verifiable only as a snapshot and owes a watcher at every stratum, forcing continuous monitoring; (iii)~detected equivocation (disagreement) is enduring, and crucially requires \emph{downward linearity} of the growth relation---a non-obvious structural precondition backed by a formal counterexample when downward linearity fails; and (iv)~revocation must be appended rather than deleting prior entries, while off-log key custody permanently owes a witness under every log design. Informal connections to other systems are explicitly fenced off as remarks rather than presented as theorem instances.
+
+\paragraph{Mechanization.}
+Every theorem, proposition, corollary, and counterexample stated in this paper is machine-checked in Lean~4 (v4.29.1) with zero custom axioms beyond Lean's standard three (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and no trust escapes (\texttt{opaque}, \texttt{unsafe}, or external overrides). The core semantic development (\texttt{Core}) and log formalization (\texttt{Log}) are Mathlib-free; Mathlib enters only in \texttt{Effective} for the computable stratum $\Delta^0_1$ and topological coincidences. Rather than cluttering prose with inline tags, we note the corresponding Lean declaration quietly on numbered results and provide a complete one-to-one cross-reference table in Appendix~\ref{app:lean}, together with build instructions for the archived artifact.% TODO: add permanent Zenodo DOI and public GitHub repository URL before arXiv upload.
+
+\subsection{Paper organization}\label{subsec:intro-org}
+
+Section~\ref{sec:model} defines the verification model, the two grants, deployed commitments, and collision extraction. Section~\ref{sec:char} proves the characterization theorem, pullback verification without binding, cohesion necessity (Incompressibility), and Erasure, introducing the class of erasure-free growth structures and instantiating the append-only log. Section~\ref{sec:rep} establishes the eight-setting representation theorem, commitment invariance, duality, locality, faithfulness, Boolean rank three, computable completeness (with the concrete eight-case log table), and the coincidences with information theory, computability, and topology. Section~\ref{sec:transport} derives the three impossibility faces (CAP, Rice, EON), exits and Refutation, Design/Least Owed, and Conservation. Section~\ref{sec:logs} works the certificate and key transparency case study formally. Section~\ref{sec:related} situates related work, reiterates open boundaries, and concludes. Appendix~\ref{app:lean} indexes every formal statement against its Lean~4 declaration.
+
+\section{The Verification Model and Two Grants}\label{sec:model}
 
 Section stub covering the verifier signature, records and contexts, the two grants (cohesion of the commitment function and faithful execution of the specified verifier), and collision extraction for deployed commitments.
 
@@ -42,46 +112,46 @@ Section stub covering the verifier signature, records and contexts, the two gran
 A claim $\varphi$ is \emph{determined} if its truth value is fixed by the recorded data independently of any hidden context.
 \end{defi}
 
-\section{The Characterization and Erasure}\label{sec:char}
+\section{The Characterization, Cohesion, and Monimographs}\label{sec:char}
 
-Section stub covering the characterization theorem, its three necessity legs, pullback verification without binding, and erasure-free growth (\emph{monimographs}).
+Section stub covering the characterization theorem, its three necessity legs, pullback verification without binding, cohesion necessity (Incompressibility), and erasure-free growth (\emph{monimographs}).
 
-\begin{thm}[Placeholder Characterization]\label{thm:sample}
+\begin{thm}[Placeholder Characterization]\label{thm:char}
 At every admissible setting, a claim verifies if and only if it satisfies determination, certifiability given the context, and monotonicity.
 \end{thm}
 
-\section{The Representation Theorem and Computable Completeness}\label{sec:rep}
+\section{The Exact Representation and Computable Completeness}\label{sec:rep}
 
-Section stub covering the eight-setting representation theorem, commitment invariance, duality of trust owed, locality, faithfulness, Boolean rank three, and computable completeness at $\Delta^0_1$. Figure~\ref{fig:cube} displays the Boolean lattice of trust owed and verifier settings.
+Section stub covering the eight-setting representation theorem, commitment invariance, duality of trust owed, locality, faithfulness, Boolean rank three, computable completeness at $\Delta^0_1$ (with the concrete eight-case table in the main body), and classical coincidences. Figure~\ref{fig:cube} displays the Boolean lattice of trust owed and verifier settings.
 
-\begin{figure}[t]
+\begin{thm}[Placeholder Completeness]\label{thm:completeness}
+At the computable stratum $\Delta^0_1$ over an append-only log with two contexts, every subset $T \subseteq \Lambda$ is realized as $\tau(\varphi)$ for some claim $\varphi$.
+\end{thm}
+
+\begin{figure}[tbp]
   \centering
   \resizebox{\textwidth}{!}{\input{figs/fig-cube.tex}}
-  \caption{The Boolean lattice of trust owed and verifier settings over $\mathsf{D}$, $\mathsf{C}$, and $\mathsf{M}$, together with the five verification classes on the hidden face.}
+  \caption{The Boolean lattice of trust owed and verifier settings over $\Dcond$, $\Ccond$, and $\Mcond$, together with the five verification classes on the hidden face.}
   \label{fig:cube}
 \end{figure}
 
-\section{Faces, Exits, Design, and Reindexing}\label{sec:transport}
+\section{Faces, Exits, and Structural Transport}\label{sec:transport}
 
 Section stub covering the three faces (CAP, Rice, EON), exits and refutation, design and least trust owed, and reindexing conservation.
 
-\section{Case Study: Certificate and Key Transparency Logs}\label{sec:logs}
+\section{Formal Case Study: Certificate and Key Transparency Logs}\label{sec:logs}
 
 Section stub working certificate and key transparency logs as a formal instance: equivocation, gossip, view consistency, the downward-linearity necessity witness, and append-only revocation via refutation.
 
-\section{Related Work and Scope Boundaries}\label{sec:related}
+\section{Related Work, Scope Boundaries, and Conclusion}\label{sec:related}
 
-Section stub contrasting classical invariants (noninterference and zero conditional entropy, Kleene normal form, Scott-openness) and delineating the exact boundaries of the model.
-
-\section{Conclusion}\label{sec:conclusion}
-
-Section stub summarizing the results and pointing to the machine-checked Lean~4 artifact.
+Section stub contrasting prior verifiability models, delineating open boundaries (polynomial and bounded-error strata, small certificates, provenance closures), and concluding with a concise AI-assistance declaration.
 
 \appendix
 
-\section{Lean 4 Cross-Reference}\label{app:lean}
+\section{Lean 4 Mechanization and Declaration Index}\label{app:lean}
 
-Appendix stub mapping each theorem, corollary, and instance in the paper to its declaration in the Lean~4 development.
+Appendix stub documenting the zero-custom-axiom audit gates and mapping each definition, theorem, proposition, corollary, and counterexample in the paper to its Lean~4 declaration.
 
 \bibliographystyle{alphaurl}
 \bibliography{references}
