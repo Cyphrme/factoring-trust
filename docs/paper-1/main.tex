@@ -900,7 +900,148 @@ Proposition~\ref{prop:conservation}(2) is a conservation law for trust owed: emb
 
 \section{Formal Case Study: Certificate and Key Transparency Logs}\label{sec:logs}
 
-Section stub working certificate and key transparency logs as a formal instance: equivocation, gossip, view consistency, the downward-linearity necessity witness, and append-only revocation via refutation.
+Certificate Transparency~\cite{rfc6962,rfc9162} and key transparency logs such as CONIKS \cite{melara-et-al-2015} and Sigstore~\cite{sigstore} replace blind trust in certificate authorities and key servers with public, append-only Merkle history trees~\cite{crosby-wallach-2009}. Yet every deployed transparency architecture re-introduces three distinct external mechanisms---gossip among clients~\cite{syta-et-al-2016}, continuous monitors watching log growth~\cite{dowling-gunther-herath-stebila-2016}, and append-only revocation---while still leaving private-key custody outside the log. We now instantiate Sections~\ref{sec:char}--\ref{sec:transport} at two views of an append-only log and show that each of these mechanisms is not an ad hoc engineering patch, but the forced complement of a specific failed condition on the cube.
+
+\subsection{Two views of one history}\label{subsec:logs-views}
+
+A split-view (equivocation) attack occurs when a log operator presents two mutually incompatible histories to different clients. Abstractly, two states of a growing record belong to one history when one is a growth of the other.
+
+\begin{defi}[View consistency, down-linearity, and two-view claims]\label{def:views}
+Let $(\cX, \rightsquigarrow)$ be a reflexive record space.
+\begin{enumerate}
+  \item Two records $a, b \in \cX$ are \emph{consistent}, written $\mathrm{Cons}_{\rightsquigarrow}(a, b)$, if $a \rightsquigarrow b \vee b \rightsquigarrow a$.
+  \item The growth $\rightsquigarrow$ is \emph{down-linear} if any two records below a common record are consistent:
+  \[
+    \forall a, b, c \in \cX,\quad (a \rightsquigarrow c \;\wedge\; b \rightsquigarrow c) \implies \mathrm{Cons}_{\rightsquigarrow}(a, b).
+  \]
+  \item Given a composite record space $(\cX', \rightsquigarrow')$ equipped with two view projections $p_1, p_2 : \cX' \to \cX$ and any context space $\cZ$, the \emph{agreement} and \emph{disagreement} claims are the reindexings along $x' \mapsto (p_1(x'), p_2(x'))$:
+  \[
+    \varphi_{\mathrm{agree}}(x', z) \;\mathrel{:=}\; \mathrm{Cons}_{\rightsquigarrow}(p_1(x'), p_2(x')),
+    \qquad
+    \varphi_{\mathrm{div}}(x', z) \;\mathrel{:=}\; \neg\varphi_{\mathrm{agree}}(x', z).
+  \]
+\end{enumerate}
+\end{defi}
+
+Because the composite record $x'$ carries both views and neither predicate mentions $z$, both $\varphi_{\mathrm{agree}}$ and $\varphi_{\mathrm{div}}$ are immediately determined ($\varphi_{\mathrm{agree}}, \varphi_{\mathrm{div}} \in \Dcond$). At the append-only log $(\mathrm{List}(\Sigma), \sqsubseteq)$, prefix growth satisfies down-linearity and admits incompatible entries whenever $\Sigma$ is nontrivial.
+
+\begin{lem}[Log prefix down-linearity and incompatible singletons]\label{lem:prefix-downlinear}
+On $(\mathrm{List}(\Sigma), \sqsubseteq)$:
+\begin{enumerate}
+  \item Prefix growth is transitive and down-linear: whenever $x_1 \sqsubseteq x$ and $x_2 \sqsubseteq x$, we have $\mathrm{Cons}_{\sqsubseteq}(x_1, x_2)$.
+  \item For any two distinct entries $e_1 \ne e_2 \in \Sigma$, the singletons $[e_1]$ and $[e_2]$ are inconsistent: $\neg\mathrm{Cons}_{\sqsubseteq}([e_1], [e_2])$.
+\end{enumerate}
+\end{lem}
+
+\begin{proof}
+(1) Transitivity is concatenation of suffixes. Suppose $x_1 \mathbin{+\!\!+} u_1 = x$ and $x_2 \mathbin{+\!\!+} u_2 = x$. If $|x_1| \le |x_2|$, taking the first $|x_1|$ elements of both sides of $x_2 \mathbin{+\!\!+} u_2 = x_1 \mathbin{+\!\!+} u_1$ gives $\mathrm{take}(|x_1|, x_2) = x_1$, whence $x_2 = x_1 \mathbin{+\!\!+} \mathrm{drop}(|x_1|, x_2)$ and $x_1 \sqsubseteq x_2$. Symmetrically, $|x_2| \le |x_1|$ yields $x_2 \sqsubseteq x_1$.
+
+(2) If $[e_1] \mathbin{+\!\!+} u = [e_2]$ or $[e_2] \mathbin{+\!\!+} u = [e_1]$, comparing head elements forces $e_1 = e_2$, contradicting $e_1 \ne e_2$.
+\end{proof}
+
+\subsection{Gossip, monitors, and enduring equivocation proofs}\label{subsec:logs-equivocation}
+
+We can now read the entire split-view lifecycle of a transparency log directly off the determination face, the growth face, and the oracle lines of Theorem~\ref{thm:rep}.
+
+\begin{thm}[Equivocation and consistency at an append-only log]\label{thm:equivocation}
+Fix a log alphabet $\Sigma$ containing two distinct entries $e_1 \ne e_2$, and an arbitrary nonempty context space $\cZ$.
+\begin{enumerate}
+  \item \emph{Lone-view consistency owes a witness (gossip is forced):} Consider the lone-view agreement claim $\varphi_{\mathrm{lone}}(x, \xi) := \mathrm{Cons}_{\sqsubseteq}(x, \xi)$ with record $x \in \mathrm{List}(\Sigma)$ and hidden context $\xi \in \mathrm{List}(\Sigma)$. Then $\varphi_{\mathrm{lone}} \notin \Dcond$, and for every stratum $T$ and every commitment map $\kappa : \mathrm{List}(\Sigma) \to \cK$ with encoded $\cK$,
+  \[
+    \neg\Ver^{=}_{T,\kappa}(\varphi_{\mathrm{lone}}).
+  \]
+  \item \emph{Joint-view agreement is snapshot-verifiable, never enduring (monitors are forced):} Let $(\mathrm{List}(\Sigma'), \sqsubseteq)$ be a composite log with view projections $p_1, p_2 : \mathrm{List}(\Sigma') \to \mathrm{List}(\Sigma)$.
+  \begin{enumerate}
+    \item If the views \emph{fork}---there exist $x \sqsubseteq x'$ such that $\mathrm{Cons}_{\sqsubseteq}(p_1(x), p_2(x))$ holds while $\mathrm{Cons}_{\sqsubseteq}(p_1(x'), p_2(x'))$ fails---then $\varphi_{\mathrm{agree}} \notin \Mcond_{\sqsubseteq}$, and for every stratum $T$ and every commitment map $\kappa : \mathrm{List}(\Sigma') \to \cK$ with encoded $\cK$,
+    \[
+      \neg\Ver^{\sqsubseteq}_{T,\kappa}(\varphi_{\mathrm{agree}}).
+    \]
+    \item Conversely, over any commitment map $\kappa : \mathrm{List}(\Sigma') \to \cK$ cohesive along $\sqsubseteq$ (equivalently binding, by Proposition~\ref{prop:log-basics}(2)), joint-view agreement verifies as a snapshot at the oracle:
+    \[
+      \Ver^{=}_{2^{(\cdot)}, \kappa}(\varphi_{\mathrm{agree}}).
+    \]
+  \end{enumerate}
+  \item \emph{Equivocation is permanently enduring:} Over any transitive, down-linear record space $\mbox{$(\cX, \rightsquigarrow)$}$ and growth-preserving views $p_1, p_2 : \cX' \to \cX$ ($x' \rightsquigarrow' y' \implies p_i(x') \rightsquigarrow p_i(y')$), disagreement is monotone: $\varphi_{\mathrm{div}} \in \Mcond_{\rightsquigarrow'}$. In particular, on the log:
+  \begin{enumerate}
+    \item once two views $x_1, x_2 \in \mathrm{List}(\Sigma)$ disagree, no extensions $u_1, u_2 \in \mathrm{List}(\Sigma)$ ever reconcile them: $\neg\mathrm{Cons}_{\sqsubseteq}(x_1 \mathbin{+\!\!+} u_1, x_2 \mathbin{+\!\!+} u_2)$;
+    \item if $p_1, p_2 : \mathrm{List}(\Sigma') \to \mathrm{List}(\Sigma)$ preserve $\sqsubseteq$ and $\kappa$ is cohesive along $\sqsubseteq$, then equivocation verifies for good at the oracle:
+    \[
+      \Ver^{\sqsubseteq}_{2^{(\cdot)}, \kappa}(\varphi_{\mathrm{div}}).
+    \]
+  \end{enumerate}
+  \item \emph{Gossip realization:} Let $\Sigma' := \Sigma \oplus \Sigma \oplus \Sigma$, tagging entries seen by both parties ($\mathrm{inl}$), by the first party alone ($\mathrm{inr}\circ\mathrm{inl}$), or by the second alone ($\mathrm{inr}\circ\mathrm{inr}$), and let $p_1, p_2 : \mathrm{List}(\Sigma') \to \mathrm{List}(\Sigma)$ project each party's visible entries in order. Then $p_1$ and $p_2$ preserve $\sqsubseteq$, and for any shared prefix $c \in \mathrm{List}(\Sigma)$, the composite record $x := \mathrm{map}(\mathrm{inl}, c)$ and its extension $x' := x \mathbin{+\!\!+} [\mathrm{inr}(\mathrm{inl}(e_1)), \mathrm{inr}(\mathrm{inr}(e_2))]$ satisfy $p_1(x) = p_2(x) = c$, $x \sqsubseteq x'$, and $\neg\mathrm{Cons}_{\sqsubseteq}(p_1(x'), p_2(x'))$. Thus the hypotheses of parts~(2) and~(3) are simultaneously met.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+(1) By Lemma~\ref{lem:prefix-downlinear}(2), $\neg\mathrm{Cons}_{\sqsubseteq}([e_1], [e_2])$, whereas $\mathrm{Cons}_{\sqsubseteq}([e_1], [e_1])$ holds by reflexivity. Hence $\varphi_{\mathrm{lone}}([e_1], [e_1])$ holds while $\varphi_{\mathrm{lone}}([e_1], [e_2])$ fails, showing $\varphi_{\mathrm{lone}} \notin \Dcond$. Applying the determination face (Theorem~\ref{thm:faces}(1)) with $\triangleright$ set to $=$ gives $\neg\Ver^{=}_{T,\kappa}(\varphi_{\mathrm{lone}})$.
+
+(2a) Picking any $z \in \cZ$, $\varphi_{\mathrm{agree}}(x, z)$ holds while $\varphi_{\mathrm{agree}}(x', z)$ fails along $x \sqsubseteq x'$, so $\varphi_{\mathrm{agree}} \notin \Mcond_{\sqsubseteq}$. Applying the growth face (Theorem~\ref{thm:faces}(3)) yields $\neg\Ver^{\sqsubseteq}_{T,\kappa}(\varphi_{\mathrm{agree}})$.
+
+(2b) Since $\kappa$ is cohesive along $\sqsubseteq$, Proposition~\ref{prop:log-basics}(2) implies that $\kappa$ is binding (injective), hence cohesive along $=$ (Definition~\ref{def:cohesive}). Because $\varphi_{\mathrm{agree}} \in \Dcond$, Theorem~\ref{thm:rep}(1) at setting $\Dcond$ gives $\Ver^{=}_{2^{(\cdot)}, \kappa}(\varphi_{\mathrm{agree}})$.
+
+(3) Suppose $\varphi_{\mathrm{div}}(x', z)$ holds (i.e., $\neg\mathrm{Cons}_{\rightsquigarrow}(p_1(x'), p_2(x'))$) and $x' \rightsquigarrow' y'$. For contradiction, assume $\mathrm{Cons}_{\rightsquigarrow}(p_1(y'), p_2(y'))$. By symmetry assume $p_1(y') \rightsquigarrow p_2(y')$. Since $p_1$ and $p_2$ preserve growth, transitivity gives $p_1(x') \rightsquigarrow p_1(y') \rightsquigarrow p_2(y')$, while $p_2(x') \rightsquigarrow p_2(y')$. Down-linearity of $\rightsquigarrow$ then forces $\mathrm{Cons}_{\rightsquigarrow}(p_1(x'), p_2(x'))$, contradiction. Hence $\varphi_{\mathrm{div}} \in \Mcond_{\rightsquigarrow'}$.
+
+For (3a), instantiate this with $\cX = \mathrm{List}(\Sigma)$, $\cX' = \mathrm{List}(\Sigma) \times \mathrm{List}(\Sigma)$ under product prefix growth, and projections $\pi_1, \pi_2$, using Lemma~\ref{lem:prefix-downlinear}(1). For (3b), Lemma~\ref{lem:prefix-downlinear}(1) yields $\varphi_{\mathrm{div}} \in \Mcond_{\sqsubseteq}$; since $\varphi_{\mathrm{div}} \in \Dcond$, Theorem~\ref{thm:rep}(1) at setting $\Dcond\Mcond$ gives $\Ver^{\sqsubseteq}_{2^{(\cdot)}, \kappa}(\varphi_{\mathrm{div}})$.
+
+(4) Both $p_1$ and $p_2$ are defined by $\mathrm{filterMap}$, which distributes over list concatenation, so $w \sqsubseteq w'$ implies $p_i(w) \sqsubseteq p_i(w')$. On $x = \mathrm{map}(\mathrm{inl}, c)$ both projections return $c$, while on $x'$ they return $c \mathbin{+\!\!+} [e_1]$ and $c \mathbin{+\!\!+} [e_2]$. If either were a prefix of the other, cancelling the common prefix $c$ would force $[e_1]$ and $[e_2]$ to be consistent, contradicting Lemma~\ref{lem:prefix-downlinear}(2).
+\end{proof}
+
+Theorem~\ref{thm:equivocation} maps the architectural components of deployed transparency logs directly onto the three conditions of the cube:
+\begin{itemize}
+  \item \emph{Why cryptographic consistency proofs never eliminate split-view attacks:} A log's consistency proof between two signed tree heads of a single client's history shows only that the client's own view grew honestly; another party's view $\xi$ remains in the hidden context, so $\Dcond \in \tau(\varphi_{\mathrm{lone}})$. By Theorem~\ref{thm:equivocation}(1), no verifier---regardless of cryptographic strength or computational power---can certify global consistency from one view alone. \emph{Gossip}~\cite{syta-et-al-2016,rfc9162} is the design move of Proposition~\ref{prop:design}(2): exchanging signed tree heads pulls the peer's view into the composite record, discharging the witness owed on $\Dcond$.
+  \item \emph{Why gossip alone is never permanent:} Once gossip brings both views into the record, $\varphi_{\mathrm{agree}}$ moves from $\Dcond$-failure to $\Mcond$-failure ($\tau(\varphi_{\mathrm{agree}}) = \{\Mcond\}$ whenever views can fork). By Theorem~\ref{thm:equivocation}(2), a gossip exchange yields a valid \emph{snapshot} verdict as of the compared tree heads, but can never certify that the operator will not fork on the next append. \emph{Continuous monitors}~\cite{dowling-gunther-herath-stebila-2016} are the watcher owed on $\Mcond$.
+  \item \emph{Why fraud proofs of equivocation are enduring:} Disagreement reverses the polarity. By Theorem~\ref{thm:equivocation}(3), once two signed histories fork, their incompatibility is permanent: an equivocation proof is determined and monotone ($\tau(\varphi_{\mathrm{div}}) = \varnothing$ at the oracle, and indeed decidable whenever $p_1, p_2$ are computable over finite lists). Unlike agreement, which expires on the next append, evidence of equivocation verifies for good.
+\end{itemize}
+
+\subsection{Why down-linearity is essential}\label{subsec:logs-downlinear}
+
+Erasure (Theorem~\ref{thm:erasure}) and Refutation (Theorem~\ref{thm:refutation}(2)) depend only on entry-set monotonicity, so they hold equally for an append-only log and for an unordered grow-only set (a G-Set CRDT~\cite{shapiro-crdt-2011}). One might therefore ask whether permanence of equivocation likewise holds over any transitive monimograph, without the linear prefix structure of a log. It does not: down-linearity in Theorem~\ref{thm:equivocation}(3) cannot be dropped.
+
+\begin{prop}[Necessity of down-linearity]\label{prop:downlinear-necessary}
+There exist a transitive reflexive record space $(\cX, \rightsquigarrow)$ and a composite space $(\cX', \rightsquigarrow')$ with growth-preserving projections $p_1, p_2 : \cX' \to \cX$ such that $\varphi_{\mathrm{div}} \notin \Mcond_{\rightsquigarrow'}$.
+\end{prop}
+
+\begin{proof}
+Take $\cX := \mathcal{P}(\{\mathrm{true}, \mathrm{false}\})$ ordered by subset inclusion $\subseteq$, which is reflexive and transitive but not down-linear. Take $\cX' := \cX \times \cX$ with product inclusion $(A_1, A_2) \rightsquigarrow' (B_1, B_2) :\!\!\iff A_1 \subseteq B_1 \wedge A_2 \subseteq B_2$, and projections $p_1 = \pi_1$, $p_2 = \pi_2$ (which trivially preserve growth). At $x' := (\{\mathrm{true}\}, \{\mathrm{false}\})$, neither set includes the other, so $\varphi_{\mathrm{div}}(x', *)$ holds. Yet $x' \rightsquigarrow' (\{\mathrm{true}, \mathrm{false}\}, \{\mathrm{true}, \mathrm{false}\}) =: y'$, where both projections equal $\{\mathrm{true}, \mathrm{false}\}$ and hence $\mathrm{Cons}_{\subseteq}(p_1(y'), p_2(y'))$ holds, falsifying $\varphi_{\mathrm{div}}(y', *)$.
+\end{proof}
+
+Proposition~\ref{prop:downlinear-necessary} isolates the exact algebraic reason transparency protocols use \emph{linear} append-only logs rather than mergeable grow-only sets: on a grow-only set, two incompatible replicas can later converge by merging their entries, erasing earlier disagreement; on a down-linear log, forks never heal, turning detected equivocation into an enduring claim.
+
+\subsection{Append-only revocation and the unrecordable boundary}\label{subsec:logs-revocation}
+
+Two further operational features of certificate and key transparency follow immediately from Section~\ref{sec:transport}:
+\begin{enumerate}
+  \item \emph{Revocation must be appended, and non-revocation owes a watcher:} Suppose an entry $v \in \Sigma$ records a certificate or key binding, and $\mathrm{refutes} : \Sigma \to 2$ identifies a valid revocation entry for $v$. Deleting $v$ from the log breaks the monimograph invariant (Theorem~\ref{thm:erasure}), making every entry-presence claim non-monotone. Instead, appending a revocation entry onto the monimograph makes the joint revocation claim $\varphi_{\mathrm{ref}}(x, z) := (v \in x) \wedge (\exists e \in x,\; \mathrm{refutes}(e))$ enduring at the oracle over any binding commitment map (Theorem~\ref{thm:refutation}(2)). Conversely, the live-validity claim ``$v$ is present and has not been revoked'' fails $\Mcond$: by the growth face (Theorem~\ref{thm:faces}(3)), no verifier can establish it for good. Any client checking non-revocation either pins an explicit anchor tree head via $\mathrm{asOf}_{x_t}$ (Theorem~\ref{thm:refutation}(1)) or owes a watcher (fresh revocation lists, OCSP stapling, or a monitor).
+  \item \emph{Off-log key custody is irreducibly unrecordable:} Whether the subject's private key remains uncompromised outside the log is a context fact $z \in \cZ$ untouched by the log's maximal recordable projection $\mathrm{rec} : \cX \times \cZ \to A$ (everything the transparency infrastructure can observe and record). Since $\varphi_{\mathrm{custody}} \notin \Dcond_{\mathrm{rec}}$, Least Owed (Proposition~\ref{prop:design}(3)) forces $\Dcond \in \tau_{\mathrm{rec}}(\varphi_{\mathrm{custody}}) \subseteq \tau_o(\varphi_{\mathrm{custody}})$ for \emph{every} log design $o$. No choice of hash function, gossip topology, or monitor schedule removes that witness; key custody remains permanently outside the log's verification boundary and must be discharged by a separate mechanism (hardware custody, threshold signing, or post-compromise revocation).
+\end{enumerate}
+
+Table~\ref{tab:ct-summary} collects all six claims of the transparency-log lifecycle together with their trust owed and forced engineering counterpart.
+
+\begin{table}[t]
+\centering
+\caption{Transparency-log claims, their trust owed (over binding $\kappa$ at the oracle stratum), and the architectural mechanism forced by each failed condition.}
+\label{tab:ct-summary}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\hline
+Claim & $\tau(\varphi)$ & Party owed & Forced mechanism / status \\
+\hline
+Lone-view consistency ($\varphi_{\mathrm{lone}}$) & $\{\Dcond\}$ & Witness & Gossip pulls $\xi$ into record (Thm.~\ref{thm:equivocation}(1)) \\
+Joint-view agreement ($\varphi_{\mathrm{agree}}$) & $\{\Mcond\}$ & Watcher & Snapshot via gossip; monitors (Thm.~\ref{thm:equivocation}(2)) \\
+Detected equivocation ($\varphi_{\mathrm{div}}$) & $\varnothing$ & None & Enduring fraud proof (Thm.~\ref{thm:equivocation}(3), Prop.~\ref{prop:downlinear-necessary}) \\
+Append-only revocation ($\varphi_{\mathrm{ref}}$) & $\varnothing$ & None & Enduring on monimograph (Thm.~\ref{thm:refutation}(2)) \\
+Non-revocation ($v \in x \wedge \neg\mathrm{rev}$) & $\{\Mcond\}$ & Watcher & As-of anchor or CRL/monitor (Thm.~\ref{thm:faces}(3),~\ref{thm:refutation}(1)) \\
+Off-log key custody ($\varphi_{\mathrm{custody}}$) & $\{\Dcond\}$ & Witness & Irreducible under $\mathrm{rec}$ (Prop.~\ref{prop:design}(3)) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Boundaries of the case study}\label{subsec:logs-boundaries}
+
+\begin{rem}[Formal instantiation versus deferred axes and analogies]\label{rem:logs-scope}
+Two boundaries keep the scope of Section~\ref{sec:logs} exact. First, Theorem~\ref{thm:equivocation} settles \emph{verifiability} (whether a sound and complete scheme exists at all), not \emph{certificate size}: logarithmic Merkle inclusion and consistency proofs~\cite{crosby-wallach-2009,rfc9162,chase-meiklejohn-2016} live on a second quantitative axis---when a query over a growing log admits a sublinear, recombineable summary---which we treat in a companion paper on the calculus of claims and bounded-width summaries. Second, the same cube faces organize other domains by direct structural analogy---replicated state machines on the determination face~\cite{gilbert-lynch-2002}, proof-carrying code~\cite{necula-pcc-1997} on the stratum face, and software supply-chain provenance~\cite{sigstore,slsa} on determination closures---but only the transparency-log lifecycle in Sections~\ref{subsec:logs-views}--\ref{subsec:logs-revocation} is formally instantiated and machine-checked as part of the present paper.
+\end{rem}
 
 \section{Related Work, Scope Boundaries, and Conclusion}\label{sec:related}
 
