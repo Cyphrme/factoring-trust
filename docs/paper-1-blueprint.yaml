@@ -1,0 +1,500 @@
+meta:
+  title: "Factoring Trust: An Exact Representation of Verification"
+  venue: "Logical Methods in Computer Science (LMCS) via arXiv cs.LO (cross-listed cs.CR, cs.DC)"
+  class: "lmcs.cls (single-column, alphaurl BibTeX)"
+  target_pp: 33.5
+  max_pp: 50
+  lean_repo_work: "Zero new theorems required; pure exposition over existing verified Lean 4 library."
+
+coinages:
+  - term: monimograph
+    greek: "μόνιμος (monimos, abiding) + γράφω (grapho, write)"
+    introduced_in: characterization
+    gloss: "A record type paired with a growth relation that erases nothing."
+    contrast: "Append-only logs, grow-only sets (CRDTs), inflationary CALM stores, and write-once storage are concrete instances; monimograph names the exact abstract class characterized by Erasure."
+
+deliverables:
+  - problem-framing
+  - four-mathematical-teeth
+  - scope-boundaries
+  - verifier-model
+  - two-grants
+  - deployed-collision-extraction
+  - characterization-theorem
+  - pullback-without-binding
+  - cohesion-incompressibility
+  - erasure-monimograph
+  - log-instance-basics
+  - representation-theorem
+  - commitment-invariance
+  - duality-locality-faithfulness
+  - forcedness-rank-three
+  - computable-completeness-table
+  - classical-coincidences
+  - three-faces-impossibilities
+  - exits-and-refutation
+  - design-least-owed
+  - reindex-conservation
+  - transparency-log-case-study
+  - downlinear-necessity
+  - related-work-and-conclusion
+  - lean-cross-reference
+
+sections:
+  - id: intro
+    title: "Introduction"
+    target_pp: 3.5
+    reader_can_say: "Verification over a growing committed record fails for exactly three independent reasons; this is not a 'three knobs in, three bits out' tautology, and every failure names a unique trusted party."
+    requires: []
+    provides:
+      - problem-framing
+      - four-mathematical-teeth
+      - scope-boundaries
+    units:
+      - id: intro-question
+        kind: synthesis
+        title: "Trust as unverified reliance, grounded in transparency logs"
+        grade: cited
+        cites: [tcsec-1985, rfc5914, rfc6962, rfc9162]
+        summary: "Open with the security definition of 'trusted' and introduce Certificate/Key Transparency logs as the paper's single running thread, illustrating three orthogonal failures (witness, voucher, watcher)."
+      - id: intro-venn
+        kind: figure
+        title: "Figure 1: Three conditions and two exits (fig-venn.tex)"
+        grade: modeling
+        summary: "Visual map of D, C, M and the two exits when a claim lies outside one circle, anchoring intuition before formalism."
+      - id: intro-teeth
+        kind: synthesis
+        title: "Main results and the four mathematical teeth"
+        grade: mechanized
+        lean:
+          - characterization_cohesive
+          - verdictAt_commitment_invariant
+          - verdictAt_forced
+          - three_cover_unique
+          - completeness
+        summary: "State the three headline theorems (Characterization, Representation, Completeness) and explicitly answer the 'three knobs in, three bits out' objection: (i) no fourth knob (commitment invariance & forced cohesion), (ii) no cross-terms or collapse (locality, rank 3, uniqueness), (iii) non-trivial surjectivity at Delta^0_1, and (iv) provable coincidences with noninterference, Kleene normal form, and Scott-openness."
+      - id: intro-scope
+        kind: remark
+        title: "Exact model scope and relation to bounded-error/PPT verification"
+        grade: modeling
+        lean:
+          - collision_extraction_reduction
+        summary: "State plainly on page 2 what unbounded certificates, zero error, non-interactivity, and abstract strata assume, where computational hash binding enters via collision extraction, and what is deferred."
+
+  - id: model
+    title: "The Verification Model and Two Grants"
+    target_pp: 4.0
+    reader_can_say: "The verifier signature has four components, stands on two explicit grants (cohesion and faithful execution), and connects to computational hash binding via collision extraction."
+    requires:
+      - problem-framing
+      - scope-boundaries
+    provides:
+      - verifier-model
+      - two-grants
+      - deployed-collision-extraction
+    units:
+      - id: model-signature
+        kind: definition
+        title: "Records, contexts, growth, commitment maps, strata, and schemes"
+        grade: mechanized
+        lean:
+          - Growth
+          - Growth.star
+          - Stratum
+          - Stratum.Closed
+          - Scheme
+          - Scheme.Sound
+          - Verifiable
+        summary: "Define the abstract verification setting and enduring verification along reflexive growth closure."
+      - id: model-conditions
+        kind: definition
+        title: "Determination, certifiability (given context), and monotonicity"
+        grade: mechanized
+        lean:
+          - Determined
+          - Certifiable
+          - CertifiableGiven
+          - Monotone
+          - subsingleton_context_trivializes
+        summary: "Define the three conditions and show that a subsingleton context trivializes determination (motivating the two-context separation premise)."
+      - id: model-grants
+        kind: definition
+        title: "The two grants and admissibility"
+        grade: mechanized
+        lean:
+          - Cohesive
+          - Setting.Grant
+          - Setting.Runs
+          - Setting.Premises
+          - premises_iff
+        summary: "State the two grants (cohesion of kappa along reach; faithful execution of the specified verifier) and the component-role table from Core/Given/Signature.lean."
+      - id: model-deployed
+        kind: theorem
+        title: "Deployed commitments and collision extraction"
+        grade: mechanized
+        lean:
+          - Commitment
+          - deployed_instance
+          - collision_extraction_reduction
+          - collision_extraction_reduction_of_noCollision
+        summary: "Show how a deployed commitment with exact extension check supplies cohesion on transitive growth, and reduce soundness failures under a non-binding hash to explicit collision extraction."
+
+  - id: characterization
+    title: "The Characterization, Cohesion, and Monimographs"
+    target_pp: 5.5
+    reader_can_say: "Enduring verification equals D intersect C intersect M; exactness at the oracle forces cohesion/binding on commitments and erasure-freedom (monimographs) on growth."
+    requires:
+      - verifier-model
+      - two-grants
+      - deployed-collision-extraction
+    provides:
+      - characterization-theorem
+      - pullback-without-binding
+      - cohesion-incompressibility
+      - erasure-monimograph
+      - log-instance-basics
+    units:
+      - id: char-collapse
+        kind: lemma
+        title: "The collapse and three necessity legs"
+        grade: mechanized
+        lean:
+          - Verifiable.collapse
+          - Verifiable.determined
+          - Verifiable.certifiable
+          - Verifiable.monotone
+        summary: "Prove necessity of all three conditions from any enduring sound scheme."
+      - id: char-pullback
+        kind: theorem
+        title: "Verification without binding equals pullback"
+        grade: mechanized
+        lean:
+          - verifiable_iff_pullback
+          - writeOnce_iff
+        summary: "Characterize what remains verifiable when the commitment map fails to bind: exactly claims factoring through the commitment kernel."
+      - id: char-main
+        kind: theorem
+        title: "Theorem 1: The Characterization (and snapshot leg)"
+        grade: mechanized
+        lean:
+          - characterization_cohesive
+          - characterization
+          - unique_fibred
+        summary: "Prove that over a cohesive commitment map and closed stratum, enduring verification is equivalent to determination, certifiability given the context, and monotonicity (with uniqueness of the factoring)."
+      - id: char-cohesion
+        kind: theorem
+        title: "Cohesion necessity and Incompressibility"
+        grade: mechanized
+        lean:
+          - oracle_cohesive_iff
+          - cohesive_discrete_iff_binding
+          - binding_of_uniform_snapshot
+          - commitment_codomain_embeds_record
+        summary: "First half of Rank 1: read what the commitment map must be off oracle verdicts — exactness forces cohesion, and uniform snapshot verification forces binding (Incompressibility)."
+      - id: char-erasure
+        kind: theorem
+        title: "Erasure and the definition of a monimograph"
+        grade: mechanized
+        lean:
+          - ErasesNothing
+          - presence_endures_iff_erases_nothing
+          - enduring_le_iff_star_le
+        cites: [plato-meno, shapiro-crdt-2011, hellerstein-alvaro-2020]
+        summary: "Second half of Rank 1: read what growth must be off oracle verdicts — every presence claim endures iff growth erases nothing. Introduce 'monimograph' here as the exact class characterized by Erasure."
+      - id: char-log-basics
+        kind: example
+        title: "The append-only log as a concrete monimograph"
+        grade: mechanized
+        lean:
+          - prefixGrowth
+          - prefix_cohesive_iff_binding
+          - prefix_erases_nothing
+          - present_monotone
+          - contextClaim_not_determined
+          - absenceClaim_not_monotone
+          - isTip_not_monotone
+        cites: [rfc6962, rfc9162]
+        summary: "Instantiate the append-only transparency log: prefix growth erases nothing (a monimograph) and is antisymmetric, so cohesion collapses to binding."
+
+  - id: representation
+    title: "The Exact Representation and Computable Completeness"
+    target_pp: 6.5
+    reader_can_say: "Across all eight admissible verifier settings, trust owed is the unique, irreducible, faithful 3-bit invariant, all eight patterns occur on one transparency log at Delta^0_1, and the three axes coincide with classical invariants."
+    requires:
+      - characterization-theorem
+      - cohesion-incompressibility
+      - erasure-monimograph
+      - log-instance-basics
+    provides:
+      - representation-theorem
+      - commitment-invariance
+      - duality-locality-faithfulness
+      - forcedness-rank-three
+      - computable-completeness-table
+      - classical-coincidences
+    units:
+      - id: rep-main
+        kind: theorem
+        title: "Theorem 2: The Eight-Setting Representation Theorem"
+        grade: mechanized
+        lean:
+          - Setting
+          - Profile
+          - non_crossing
+          - verdictAt_iff_live
+          - verdictAt_commitment_invariant
+        summary: "Prove the eight-setting verdict law with minimal per-line premises, and prove commitment invariance (kappa is no fourth independent parameter once admissible)."
+      - id: rep-duality
+        kind: theorem
+        title: "Trust owed, duality, locality, and faithfulness"
+        grade: mechanized
+        lean:
+          - Owes
+          - verdictAt_iff_nothing_owed
+          - owes_iff_only_fails
+          - Local
+          - verdictAt_local
+          - verdictAt_iff_each_only
+          - localVector_iff
+          - verdicts_iff_profile
+        summary: "Define trust owed (witness, voucher, watcher) as the complement of Profile; prove exact duality, locality without cross-terms, and faithfulness (two claims get the same eight verdicts iff they owe the same trust)."
+      - id: rep-forced
+        kind: theorem
+        title: "Uniqueness, forcedness, and Boolean rank three"
+        grade: mechanized
+        lean:
+          - verdictAt_forced
+          - three_cover
+          - no_two_cover
+          - three_cover_unique
+        summary: "Prove that no other three conditions factor verification across fully admissible settings, no two-factor cover exists, and the three-factor cover is unique."
+      - id: rep-cube
+        kind: figure
+        title: "Figure 2: The Boolean cube of trust owed (fig-cube.tex)"
+        grade: modeling
+        summary: "Display the eight-vertex Boolean lattice of profiles/settings and its three faces."
+      - id: rep-completeness
+        kind: theorem
+        title: "Theorem 3: Computable Completeness at Delta^0_1"
+        grade: mechanized
+        lean:
+          - completeness
+          - cube_realized
+          - verdicts_complete
+          - each_parameter_moves
+          - stuckClaim_determined
+          - stuckClaim_monotone
+          - stuckClaim_not_certifiable
+        summary: "Prove that all eight vertices of trust owed are realized at the computable stratum over one monimograph (the log) with two contexts, and that every parameter moves some verdict."
+      - id: rep-eight-table
+        kind: table
+        title: "Concrete 8-combination table on the transparency log"
+        grade: mechanized
+        lean:
+          - cube_realized
+          - present_monotone
+          - contextClaim_not_determined
+          - isTip_not_monotone
+          - stuckClaim_not_certifiable
+        summary: "Present all eight profiles concretely in the main text on the running transparency log, showing explicitly how relaxing a single parameter flips a verdict (directly answering Review 291C)."
+      - id: rep-coincidences
+        kind: proposition
+        title: "Coincidences with classical invariants (information theory, computability, topology)"
+        grade: mechanized
+        lean:
+          - certifiable_rePred
+          - verifiable_iff_isOpen
+        cites: [goguen-meseguer-1982, sabelfeld-myers-2003, cover-thomas-2006, kleene-1952, genin-kelly-2017, smyth-1983]
+        summary: "Prove/identify the three coincidences cleanly: Determination with noninterference and H(phi | x) = 0 (under full support, cited remark), Certifiability with Kleene's certificate normal form (mechanized), and Monotonicity/enduring verification with Scott-open sets (mechanized)."
+
+  - id: faces-transport
+    title: "Faces, Exits, and Structural Transport"
+    target_pp: 5.0
+    reader_can_say: "Each failed condition corresponds to an impossibility face (CAP, Rice, EON) and two structural exits; recording more never increases trust owed, refutations must be appended rather than deleted, and section-preserving repackaging conserves trust owed."
+    requires:
+      - representation-theorem
+      - duality-locality-faithfulness
+      - computable-completeness-table
+      - classical-coincidences
+    provides:
+      - three-faces-impossibilities
+      - exits-and-refutation
+      - design-least-owed
+      - reindex-conservation
+    units:
+      - id: faces-impossibilities
+        kind: theorem
+        title: "The three faces: Determination (CAP), Certifiability (Rice), Growth (EON)"
+        grade: mechanized
+        lean:
+          - determination_face
+          - stratum_face
+          - growth_face
+          - determination_gate
+          - certifiability_trilemma_impossibility
+          - eon_trilemma_impossibility
+        cites: [brewer-2000, gilbert-lynch-2002, rice-1953, cousot-giacobazzi-ranzato-2018, johnson-1977, hellerstein-alvaro-2020, ameloot-neven-vandenbussche-2013]
+        summary: "Prove the three face impossibilities; identify Determination with CAP and Certifiability with Rice/Rice-Shapiro; introduce EON (no verdict on a revocable claim is eternal, offline, and now) and contrast cleanly with CALM."
+      - id: transport-exits
+        kind: theorem
+        title: "Two exits per failure, the monotone reflector, and Refutation"
+        grade: mechanized
+        lean:
+          - repair_determination
+          - repair_certifiable
+          - repair_monotone
+          - once_least
+          - asOfStar_verifiable
+          - refuted_verifiable
+        summary: "Show that each failure admits exactly two structural exits short of trusting its party; introduce once as the left adjoint to monotone inclusion; prove Refutation (for both a record and its refutation to endure, refutation must be an appended entry, never an erasure)."
+      - id: transport-design
+        kind: proposition
+        title: "Design and Least Owed"
+        grade: mechanized
+        lean:
+          - record_more_keeps
+          - record_more_gains
+          - record_all_least_owed
+          - design_oracle_Eq
+        summary: "Prove that recording more recordable facts never increases trust owed, recording all recordable facts is least, and every design reduces to the bare record."
+      - id: transport-conservation
+        kind: proposition
+        title: "Reindexing and Conservation"
+        grade: mechanized
+        lean:
+          - Determined.pull
+          - Certifiable.pull
+          - Monotone.pull
+          - conservation_determined_iff
+          - conservation_certifiable_iff
+          - conservation_monotone_iff
+        summary: "Prove that repackaging records along a map with a section neither creates nor cures any failed condition."
+
+  - id: case-study
+    title: "Formal Case Study: Certificate and Key Transparency Logs"
+    target_pp: 4.5
+    reader_can_say: "Certificate/Key Transparency's gossip, monitors, permanent equivocation proofs, and append-only revocations are direct formal consequences of the theorem, and permanent equivocation strictly requires down-linearity of growth."
+    requires:
+      - log-instance-basics
+      - three-faces-impossibilities
+      - exits-and-refutation
+      - design-least-owed
+      - reindex-conservation
+    provides:
+      - transparency-log-case-study
+      - downlinear-necessity
+    units:
+      - id: case-two-views
+        kind: definition
+        title: "Two views of one history: consistency, agreement, and divergence"
+        grade: mechanized
+        lean:
+          - Consistent
+          - DownLinear
+          - agreeClaim
+          - divergeClaim
+          - agreeClaim_determined
+        cites: [rfc6962, rfc9162, melara-et-al-2015, dowling-gunther-herath-stebila-2016]
+        summary: "Formally instantiate two client views of a transparency log via reindexing on prefixGrowth."
+      - id: case-equivocation-theorems
+        kind: theorem
+        title: "Lone-view agreement, joint-view snapshots, and enduring equivocation"
+        grade: mechanized
+        lean:
+          - oneView_agreement_undetermined
+          - oneView_agreement_no_scheme
+          - agreement_not_monotone
+          - no_enduring_scheme_for_view_consistency
+          - agreement_snapshot
+          - divergence_monotone
+          - divergence_permanent
+          - divergence_enduring
+          - gossip_fork
+        summary: "Prove formally that lone-view agreement owes a witness at every stratum and commitment (forcing gossip), joint-view agreement owes a watcher at every stratum (forcing continuous monitoring), and detected equivocation is enduring."
+      - id: case-downlinear
+        kind: theorem
+        title: "Necessity of down-linearity for permanent equivocation"
+        grade: mechanized
+        lean:
+          - divergence_monotone_needs_downLinear
+        summary: "Exhibit the necessity witness showing that without down-linearity of growth, detected disagreement is not monotone — a non-obvious structural constraint surfaced by the formalism."
+      - id: case-revocation-custody
+        kind: corollary
+        title: "Append-only revocation and unrecordable key custody"
+        grade: mechanized
+        lean:
+          - refuted_verifiable
+          - determination_face
+          - record_all_least_owed
+        summary: "Read Refutation and Least Owed directly at key/certificate revocation (must be an appended entry) and off-log key custody (permanent witness owed under every design)."
+      - id: case-analogies-fence
+        kind: remark
+        title: "Distinguishing formal instances from interpretive analogies"
+        grade: analogy
+        summary: "Explicitly fence off informal readings (replicated stores, proof-carrying code, software supply chains) as analogies outside Paper 1's formal scope, pointing ahead to companion work on small certificates and provenance closures."
+
+  - id: related
+    title: "Related Work, Scope Boundaries, and Conclusion"
+    target_pp: 3.0
+    reader_can_say: "Prior verifiability models fix trusted parties by assumption or policy; Paper 1 derives them from claim structure within a clearly bounded semantic model."
+    requires:
+      - four-mathematical-teeth
+      - classical-coincidences
+      - transparency-log-case-study
+      - downlinear-necessity
+    provides:
+      - related-work-and-conclusion
+    units:
+      - id: rel-verifiability
+        kind: synthesis
+        title: "Verifiability, trust management, and transparency-log literature"
+        grade: cited
+        cites:
+          - kusters-2010
+          - cortier-et-al-2016
+          - kremer-ryan-smyth-2010
+          - blaze-feigenbaum-lacy-1996
+          - ablp-1993
+          - dowling-gunther-herath-stebila-2016
+          - melara-et-al-2015
+          - tomescu-et-al-2019
+          - syta-et-al-2016
+        summary: "Contrast fixed honesty assumptions and policy-driven trust with derived trust owed."
+      - id: rel-limits
+        kind: remark
+        title: "Open boundaries: polynomial/bounded-error strata, certificate size, and provenance"
+        grade: modeling
+        cites: [arora-barak-2009, kilian-1992, micali-2000]
+        summary: "State clearly what Paper 1 does not solve (interactive/probabilistic/PPT strata; polylogarithmic certificates on logs; provenance closures) and how the model's stratum parameter cleanly isolates those extensions."
+      - id: rel-conclusion-ack
+        kind: synthesis
+        title: "Conclusion and factual AI-assistance declaration"
+        grade: reasoning
+        summary: "Summarize the exact representation and include a concise, factual LMCS/COPE-compliant disclosure of AI assistance alongside full author responsibility and Lean 4 machine-checking."
+
+  - id: appendix-lean
+    title: "Appendix A: Lean 4 Mechanization and Declaration Index"
+    target_pp: 1.5
+    reader_can_say: "Every formal claim in the paper maps to an axiom-audited Lean 4 declaration with no custom axioms and no trust escapes."
+    requires:
+      - related-work-and-conclusion
+    provides:
+      - lean-cross-reference
+    units:
+      - id: app-audit-gates
+        kind: synthesis
+        title: "Zero-custom-axiom architecture and build-time audit gates"
+        grade: mechanized
+        lean:
+          - Checks.AxiomScan.allowed
+        summary: "Document the Lean 4.29.1 build gates (#axiom_scan, #rank_guard, #core_path_guard, #hypothesis_scan, #trust_escape_scan) and Mathlib-free Core/Log separation."
+      - id: app-decl-table
+        kind: table
+        title: "Paper-to-Lean declaration cross-reference table"
+        grade: mechanized
+        lean:
+          - characterization_cohesive
+          - verdictAt_iff_nothing_owed
+          - completeness
+          - divergence_monotone_needs_downLinear
+        summary: "One clean lookup table mapping every Definition, Theorem, Proposition, and Corollary in Paper 1 to its Lean module and declaration name."
