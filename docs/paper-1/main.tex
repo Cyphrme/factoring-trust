@@ -1,0 +1,89 @@
+\documentclass{lmcs}
+
+\usepackage{amssymb}
+\usetikzlibrary{arrows.meta,patterns,positioning}
+
+\begin{document}
+
+\title[Factoring Trust]{Factoring Trust: An Exact Representation of Verification}
+
+\author[A.~Author]{First Author}
+\address{Department of Computer Science, Placeholder University, City, Country}
+\email{first.author@example.org}
+
+\author[B.~Author]{Second Author}
+\address{Department of Computer Science, Placeholder University, City, Country}
+\email{second.author@example.org}
+
+\keywords{verification, trust, monotonicity, transparency logs, Lean~4, formalization}
+
+\begin{abstract}
+When a verification procedure fails to establish a claim over a growing record, what exactly must a verifier trust? This paper presents a machine-checked semantic theory showing that, under two explicit grants, verifiability factors into three independent conditions: determination, certifiability given the context, and monotonicity. Every failure names the unique trusted party owed---a witness, a voucher, or a watcher---and yields an exact representation theorem over the Boolean lattice of conditions. All eight vertices are realized at the computable stratum $\Delta^0_1$, and the theory is instantiated on certificate and key transparency logs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+This is a compiling skeleton for Paper~1, prepared in the native \texttt{lmcs} class. Prior work on election and protocol verifiability studies the relationship between verifiability, accountability, and trust assumptions~\cite{kremer-ryan-smyth-2010}. Here we isolate the minimal structure in which verifiability factors exactly across determination ($\mathsf{D}$), certifiability given the context ($\mathsf{C}$), and monotonicity ($\mathsf{M}$), as illustrated in Figure~\ref{fig:venn}.
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figs/fig-venn.tex}}
+  \caption{The three conditions $\mathsf{D}$, $\mathsf{C}$, and $\mathsf{M}$ over a verifier setting, showing the two exits when a claim lies outside $\mathsf{C}$.}
+  \label{fig:venn}
+\end{figure}
+
+\section{Model, Grants, and Cohesion}\label{sec:model}
+
+Section stub covering the verifier signature, records and contexts, the two grants (cohesion of the commitment function and faithful execution of the specified verifier), and collision extraction for deployed commitments.
+
+\begin{defi}[Placeholder Definition]\label{def:sample}
+A claim $\varphi$ is \emph{determined} if its truth value is fixed by the recorded data independently of any hidden context.
+\end{defi}
+
+\section{The Characterization and Erasure}\label{sec:char}
+
+Section stub covering the characterization theorem, its three necessity legs, pullback verification without binding, and erasure-free growth (\emph{monimographs}).
+
+\begin{thm}[Placeholder Characterization]\label{thm:sample}
+At every admissible setting, a claim verifies if and only if it satisfies determination, certifiability given the context, and monotonicity.
+\end{thm}
+
+\section{The Representation Theorem and Computable Completeness}\label{sec:rep}
+
+Section stub covering the eight-setting representation theorem, commitment invariance, duality of trust owed, locality, faithfulness, Boolean rank three, and computable completeness at $\Delta^0_1$. Figure~\ref{fig:cube} displays the Boolean lattice of trust owed and verifier settings.
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figs/fig-cube.tex}}
+  \caption{The Boolean lattice of trust owed and verifier settings over $\mathsf{D}$, $\mathsf{C}$, and $\mathsf{M}$, together with the five verification classes on the hidden face.}
+  \label{fig:cube}
+\end{figure}
+
+\section{Faces, Exits, Design, and Reindexing}\label{sec:transport}
+
+Section stub covering the three faces (CAP, Rice, EON), exits and refutation, design and least trust owed, and reindexing conservation.
+
+\section{Case Study: Certificate and Key Transparency Logs}\label{sec:logs}
+
+Section stub working certificate and key transparency logs as a formal instance: equivocation, gossip, view consistency, the downward-linearity necessity witness, and append-only revocation via refutation.
+
+\section{Related Work and Scope Boundaries}\label{sec:related}
+
+Section stub contrasting classical invariants (noninterference and zero conditional entropy, Kleene normal form, Scott-openness) and delineating the exact boundaries of the model.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Section stub summarizing the results and pointing to the machine-checked Lean~4 artifact.
+
+\appendix
+
+\section{Lean 4 Cross-Reference}\label{app:lean}
+
+Appendix stub mapping each theorem, corollary, and instance in the paper to its declaration in the Lean~4 development.
+
+\bibliographystyle{alphaurl}
+\bibliography{references}
+
+\end{document}

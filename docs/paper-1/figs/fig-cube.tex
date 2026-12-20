@@ -1,0 +1,198 @@
+% Caption: in _05-representation.qmd (fig-cube), Grothendieck's cube-figure
+% brief with the mathematician's FG3.
+%
+% The cube figure: the Boolean lattice 2^3 over determination D,
+% certifiability given the context C, and monotonicity M, drawn as two
+% panels -- (a) a claim's trust owed, (b) a verifier's setting -- plus a strip
+% of the five verification classes and a three-row legend stating the law.
+% To regenerate the SVG:
+%   latex -output-format=dvi fig-cube-standalone.tex && \
+%   dvisvgm --no-fonts --exact fig-cube-standalone.dvi -o fig-cube.svg
+%
+% Notation. (a) labels a value of trust owed by tau(phi), the set of conditions it fails, in
+% the legend's letters D, C, M; each letter owes the party of its legend
+% row. (b) labels a setting by S, the conditions the setting asks, written as
+% a word. The law under the legend, S forces phi iff tau(phi) n S = 0,
+% reads directly off the two labels. Gamma is the power, C only the
+% condition; the reach coordinate stays in words, in key (b). The legend
+% names the three parameters split, power and reach (Section 3).
+% Dots: the panels' vertices are soft grey dots, smaller than the strip's,
+% and carry no verdict; the strip's subtitle says its black and white dots
+% are verdicts.
+
+% Displays verdictAt_iff_live and cube_realized: the
+% antipode relation, that going up never loses a verdict, and the hidden face
+% collapsing four values into one. Symbols as in the paper.
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+  \definecolor{ftD}{HTML}{0072B2}% split, determination, witness
+  \definecolor{ftG}{HTML}{D55E00}% power, certifiability given the context, voucher
+  \definecolor{ftM}{HTML}{009E73}% reach, monotonicity, watcher
+  % The paper's number for thm-cube; the paper defines it as a \ref.
+  \providecommand\figcubethmref{17}
+  \tikzset{
+    vtx/.style={draw=black!50, rounded corners=2pt, fill=white, inner xsep=1.5pt, inner ysep=2pt,
+      align=center, minimum width=2.5cm, minimum height=0.8cm},
+    svtx/.style={draw=black!50, rounded corners=2pt, fill=white, inner xsep=2pt, inner ysep=2pt,
+      align=center, minimum width=2.45cm, minimum height=0.8cm},
+    mvtx/.style={svtx, inner xsep=3.5pt, inner ysep=2.5pt},
+    eD/.style={ftD, line width=1.2pt},
+    eG/.style={ftG, line width=1.2pt},
+    eM/.style={ftM, line width=1.2pt},
+    ttl/.style={font=\footnotesize\bfseries, anchor=west},
+    clm/.style={font=\tiny\itshape, text=black!55},
+    lbl/.style={black!60, align=center},
+  }
+  % A hidden-face icon: four dots laid out as (b)'s hidden face, (Γ, grows)
+  % bottom, (oracle, grows) above it, (Γ, frozen) to its right, (oracle,
+  % frozen) top right; a dot is filled where the claim verifies with the
+  % context hidden. Arguments: centre, then the verdicts at (Γ, grows),
+  % (Γ, frozen), (oracle, grows), (oracle, frozen), each 1 or 0.
+  \newcommand{\ftdot}[2]{%
+    \ifnum#2=1 \fill[black] #1 circle (2pt);%
+    \else \draw[black!65, fill=white, line width=0.6pt] #1 circle (2pt);\fi}
+  \newcommand{\fticon}[5]{%
+    \begin{scope}[shift={#1}, x=0.42cm, y=0.32cm]
+      \fill[black!7] (-0.5,-1) -- (-0.5,0) -- (0.5,1) -- (0.5,0) -- cycle;
+      \draw[ftG, line width=0.9pt] (-0.5,-1) -- (-0.5,0) (0.5,0) -- (0.5,1);
+      \draw[ftM, line width=0.9pt] (-0.5,0) -- (0.5,1) (-0.5,-1) -- (0.5,0);
+      \ftdot{(-0.5,-1)}{#2}\ftdot{(0.5,0)}{#3}\ftdot{(-0.5,0)}{#4}\ftdot{(0.5,1)}{#5}
+    \end{scope}}
+
+  \tikzset{
+    vdot/.style={circle, fill=black!35, inner sep=0pt, minimum size=3.6pt},
+    vl/.style={inner sep=1.5pt, font=\scriptsize},
+    keyt/.style={anchor=north west, inner sep=0pt, font=\scriptsize},
+  }
+  \newcommand{\lD}{\textcolor{ftD}{\ensuremath{\mathsf D}}}\newcommand{\lG}{\textcolor{ftG}{\ensuremath{\mathsf C}}}\newcommand{\lM}{\textcolor{ftM}{\ensuremath{\mathsf M}}}
+  \newcommand{\setF}[1]{\ensuremath{\{}#1\ensuremath{\}}}
+  \newcommand{\cH}{\textcolor{ftD}{hidden}}\newcommand{\cR}{\textcolor{black!45}{recorded}}
+  \newcommand{\sS}{\textcolor{ftG}{$\Gamma$}}\newcommand{\sO}{\textcolor{black!45}{oracle}}
+  \newcommand{\gG}{\textcolor{ftM}{grows}}\newcommand{\gE}{\textcolor{black!45}{frozen}}
+
+  % ================= (a) trust owed: the eight values =================
+  \node[ttl] at (-4.6,5.1) {(a) Trust owed: its eight values};
+  \node[lbl, anchor=west] at (-4.6,4.75) {vertex: $\tau(\varphi)$, the conditions $\varphi$ fails};
+  \begin{scope}[xshift=-1.25cm]
+    \fill[pattern=north east lines, pattern color=black!11] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
+    \draw[black!40, dashed, rounded corners=3pt] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
+    \coordinate (q000) at (0.00,0.00);
+    \coordinate (q100) at (-2.30,1.30);
+    \coordinate (q010) at (0.00,1.30);
+    \coordinate (q001) at (2.30,1.30);
+    \coordinate (q110) at (-2.30,2.60);
+    \coordinate (q101) at (0.00,2.60);
+    \coordinate (q011) at (2.30,2.60);
+    \coordinate (q111) at (0.00,3.90);
+    \draw[eD] (q000) -- (q100) (q010) -- (q110) (q001) -- (q101) (q011) -- (q111);
+    \draw[eG] (q000) -- (q010) (q100) -- (q110) (q001) -- (q011) (q101) -- (q111);
+    \draw[eM] (q000) -- (q001) (q100) -- (q101) (q010) -- (q011) (q110) -- (q111);
+    \foreach \v in {q000,q100,q010,q001,q110,q101,q011,q111} \node[vdot] at (\v) {};
+    \node[vl, anchor=north, align=center] at (q000) {\setF{\lD,\lG,\lM}};
+    \node[vl, anchor=east, xshift=-2pt, align=center] at (q100) {\setF{\lG,\lM}};
+    \node[vl, anchor=north west, xshift=1pt, align=center] at (q010) {\setF{\lD,\lM}};
+    \node[vl, anchor=west, xshift=2pt, align=center] at (q001) {\setF{\lD,\lG}};
+    \node[vl, anchor=east, xshift=-2pt, align=center] at (q110) {\setF{\lM}};
+    \node[vl, anchor=south west, xshift=1pt, align=center] at (q101) {\setF{\lG}};
+    \node[vl, anchor=west, xshift=2pt, align=center] at (q011) {\setF{\lD}};
+    \node[vl, anchor=south, yshift=2pt, align=center] at (q111) {$\varnothing$};
+    \path (0.35,-0.42) -- (2.68,1.00) node[pos=0.44, below, sloped, black!60, inner sep=1.5pt] {undetermined: owes a witness};
+  \end{scope}
+  % key (a): the eight realizers, four claims by two values
+  \node[keyt] at (-4.6,-0.95) {%
+    \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}%
+    \begin{tabular}{@{}lll@{}}
+      \multicolumn{3}{@{}l@{}}{\textcolor{black!60}{realized at $\Delta^0_1$ (Theorem~\figcubethmref)}}\\
+      \textcolor{black!60}{claim} & \textcolor{black!60}{$\tau(\varphi)$} & \textcolor{black!60}{$\tau(\xi\wedge\varphi)$}\\ \hline
+      \textit{some entry halts} & $\varnothing$ & \setF{\lD}\\
+      \textit{the record is empty} & \setF{\lM} & \setF{\lD,\lM}\\
+      \textit{some entry diverges} & \setF{\lG} & \setF{\lD,\lG}\\
+      \textit{every entry diverges} & \setF{\lG,\lM} & \setF{\lD,\lG,\lM}\\
+    \end{tabular}};
+
+  % ============== (b) verification: the eight settings ==============
+  \node[ttl] at (5.0,5.1) {(b) Verification: the eight settings};
+  \node[lbl, anchor=north west, align=left] at (5.0,4.92) {vertex: $S$, the conditions the setting asks,\\written as a word ($\varnothing$: none)};
+  \begin{scope}[xshift=9.0cm]
+    \fill[black!8] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
+    \draw[black!40, dashed, rounded corners=3pt] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
+    \coordinate (t000) at (0.00,0.00);
+    \coordinate (t100) at (-2.30,1.30);
+    \coordinate (t010) at (0.00,1.30);
+    \coordinate (t001) at (2.30,1.30);
+    \coordinate (t110) at (-2.30,2.60);
+    \coordinate (t101) at (0.00,2.60);
+    \coordinate (t011) at (2.30,2.60);
+    \coordinate (t111) at (0.00,3.90);
+    \draw[eD] (t000) -- (t100) (t010) -- (t110) (t001) -- (t101) (t011) -- (t111);
+    \draw[eG] (t000) -- (t010) (t100) -- (t110) (t001) -- (t011) (t101) -- (t111);
+    \draw[eM] (t000) -- (t001) (t100) -- (t101) (t010) -- (t011) (t110) -- (t111);
+    \foreach \v in {t000,t100,t010,t001,t110,t101,t011,t111} \node[vdot] at (\v) {};
+    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\Lambda$};
+    \node[vl, anchor=east, xshift=-2pt, align=center] at (t100) {$\lG\lM$};
+    \node[vl, anchor=north west, xshift=1pt, align=center] at (t010) {$\lD\lM$};
+    \node[vl, anchor=west, xshift=2pt, align=center] at (t001) {$\lD\lG$};
+    \node[vl, anchor=east, xshift=-2pt, align=center] at (t110) {$\lM$\\[-2pt]\textcolor{ftM!75!black}{\textbf{watcher}}};
+    \node[vl, anchor=south east, xshift=-1pt, align=center] at (t101) {$\lG$ \textcolor{ftG!85!black}{\textbf{voucher}}};
+    \node[vl, anchor=west, xshift=2pt, align=center] at (t011) {$\lD$\\[-2pt]\textcolor{ftD!85!black}{\textbf{witness}}};
+    \node[vl, anchor=south, yshift=2pt, align=center] at (t111) {$\varnothing$};
+    \node[lbl, rotate=90, align=center, font=\scriptsize] at (3.05,1.8) {context\\hidden};
+    \draw[draw=none] (t000) -- (t100) node[pos=0.5, below, sloped, ftD, font=\scriptsize\bfseries, inner sep=2pt] {CAP};
+    \node[ftG, font=\scriptsize\bfseries, anchor=east, inner sep=1pt] at (-0.5,0.9) {Rice};
+    \draw[draw=none] (0.35,-0.42) -- (2.68,1.00) node[pos=0.5, below, sloped, ftM, font=\scriptsize\bfseries, inner sep=2pt] {EON};
+    \node[lbl, anchor=north east, xshift=-0.45cm, yshift=-0.2cm, align=right] at (t000) {the verifier as it is};
+    \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {every parameter trivial};
+  \end{scope}
+  % key (b): L, then the setting's coordinates
+  \node[keyt] at (5.0,-0.95) {%
+    \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
+    \begin{tabular}{@{}ll@{}}
+      \textcolor{black!60}{$S$} & \textcolor{black!60}{setting}\\ \hline
+      $\varnothing$ \textcolor{black!60}{(asks nothing)} & \cR, \sO, \gE\\
+      \lM & \cR, \sO, \gG\\
+      \lG & \cR, \sS, \gE\\
+      \lD & \cH, \sO, \gE\\
+      $\lG\lM$ & \cR, \sS, \gG\\
+      $\lD\lM$ & \cH, \sO, \gG\\
+      $\lD\lG$ & \cH, \sS, \gE\\
+      $\Lambda$ & \cH, \sS, \gG\\
+    \end{tabular}};
+
+  % ======== the five verification classes: verdicts on the hidden face ========
+  \begin{scope}[yshift=-4.85cm]
+    \node[ttl] at (-4.6,0.62) {The five verification classes, as verdicts on the hidden face};
+    \node[lbl, anchor=west] at (-4.6,0.28) {each icon: (b)'s hidden face; {\color{black}$\bullet$} the class verifies there, $\circ$ it does not};
+    % key
+    \fticon{(-2.75,-0.35)}{1}{1}{1}{1}
+    \node[lbl, anchor=north, font=\fontsize{6}{7}\selectfont] at (-2.96,-0.72) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=east,  font=\fontsize{6}{7}\selectfont] at (-3.02,-0.35) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,-0.35) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,0.0) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
+    % the five
+    \fticon{(-0.55,-0.35)}{1}{1}{1}{1}
+    \node[anchor=north, align=center] at (-0.55,-0.75) {verifiable\\[-1pt]\textcolor{black!60}{owes nothing}};
+    \fticon{(2.3,-0.35)}{0}{1}{0}{1}
+    \node[anchor=north, align=center] at (2.3,-0.75) {not monotone\\[-1pt]\textcolor{black!60}{owes a \textcolor{ftM}{watcher}}};
+    \fticon{(5.15,-0.35)}{0}{0}{1}{1}
+    \node[anchor=north, align=center] at (5.15,-0.75) {not certifiable\\[-1pt]\textcolor{black!60}{owes a \textcolor{ftG}{voucher}}};
+    \fticon{(8.0,-0.35)}{0}{0}{0}{1}
+    \node[anchor=north, align=center] at (8.0,-0.75) {neither certifiable\\[-1pt]nor monotone\\[-1pt]\textcolor{black!60}{owes a \textcolor{ftG}{voucher}}\\[-1pt]\textcolor{black!60}{and a \textcolor{ftM}{watcher}}};
+    \fticon{(10.85,-0.35)}{0}{0}{0}{0}
+    \node[anchor=north, align=center] at (10.85,-0.75) {not determined\\[-1pt]\textcolor{black!60}{owes a \textcolor{ftD}{witness},}\\[-1pt]\textcolor{black!60}{its other debts masked}};
+  \end{scope}
+
+  % ================= the three directions, and the law =================
+  \node[anchor=north west, inner sep=0pt] at (-4.6,-6.75) {%
+    \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3pt}%
+    \newcommand{\ftR}{\raggedright\hspace{0pt}}%
+    \begin{tabular}{@{}p{1.85cm}p{4.4cm}p{1.9cm}p{3.9cm}p{4.5cm}@{}}
+      \ftR\textcolor{black!60}{direction} & \ftR\textcolor{black!60}{condition} & \ftR\textcolor{black!60}{trusted party}
+        & \ftR\textcolor{black!60}{trilemma at its face (horns)} & \ftR\textcolor{black!60}{exit, short of changing the claim}\tabularnewline[1pt] \hline
+      \ftR\textcolor{ftD}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftD}{\textbf{split}}
+        & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP: consistent, available, partitioned & \ftR record the context\tabularnewline
+      \ftR\textcolor{ftG}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftG}{\textbf{power}}
+        & \ftR certifiability given the context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice: sound, complete, automatic & \ftR a stronger power\tabularnewline
+      \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{reach}}
+        & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR EON: eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
+      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at an admissible setting exactly when it meets every condition the setting asks: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
+    \end{tabular}};
+\end{tikzpicture}
