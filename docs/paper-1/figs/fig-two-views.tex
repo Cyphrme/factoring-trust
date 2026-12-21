@@ -1,11 +1,11 @@
 % fig-two-views: two views of a growing record, upward cones, and necessity of
-% down-linearity. Styled to match fig-venn and fig-cube: neutral greyscale cone
-% shading, crisp black base skeletons, surgical Okabe-Ito accents (ftD blue for
-% hidden context xi; ftM green for upward cone boundaries and future arrows),
-% and clean single-line verdicts under each panel. Scaled via \resizebox.
+% down-linearity. All three panels share one 3-tier vertical baseline (base,
+% fork, future) with uniform black growth arrows, neutral grey cone shading,
+% surgical Okabe-Ito accents (ftD blue for hidden context xi; ftM green for
+% upward cones/overlap), and a compact one-line key. Scaled via \resizebox.
 \begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize, line cap=butt]
   \definecolor{ftD}{HTML}{0072B2}% hidden context xi, determination, witness
-  \definecolor{ftM}{HTML}{009E73}% upward cones, future growth, monotonicity, watcher
+  \definecolor{ftM}{HTML}{009E73}% upward cones, overlap, monotonicity, watcher
   \tikzset{
     ttl/.style={font=\footnotesize\bfseries, anchor=west},
     sub/.style={black!60, anchor=west},
@@ -13,138 +13,121 @@
     dot/.style={circle, fill=black, inner sep=0pt, minimum size=3.5pt},
     hdot/.style={circle, fill=white, draw=black!65, line width=0.75pt, inner sep=0pt, minimum size=3.5pt},
     lbl/.style={inner sep=1.2pt},
-    barr/.style={black!80, line width=0.95pt, -{Stealth[length=4.0pt]}},
-    farr/.style={ftM, line width=1.05pt, -{Stealth[length=4.0pt]}},
+    arr/.style={black!80, line width=0.95pt, -{Stealth[length=4.0pt]}},
   }
 
   % ============== Panel (a): Lone view (Theorem 6.4(1)) ==============
-  \node[ttl] at (0.0,6.45) {(a) Lone view};
-  \node[sub] at (0.0,6.08) {hidden peer $\xi \in \mathcal{Z}$};
+  \node[ttl] at (0.0,6.05) {(a) Lone view};
+  \node[sub] at (0.0,5.68) {hidden peer $\xi \in \mathcal{Z}$};
 
-  \node[dot] (a0) at (2.05,2.10) {};
-  \node[lbl, anchor=north] at (2.05,1.96) {$[]$};
+  \node[dot] (a0) at (2.05,2.00) {};
+  \node[lbl, anchor=north] at (2.05,1.84) {$[\,]$};
 
-  \draw[barr] (a0) -- (1.08,3.35);
-  \draw[barr] (a0) -- (3.02,3.35);
+  \draw[arr] (a0) -- (1.08,3.25);
+  \draw[arr] (a0) -- (3.02,3.25);
 
   % Known record x = [e_1] and hidden alternative [e_2], ringed in ftD
-  \draw[ftD, line width=1.1pt] (1.08,3.35) circle (0.16);
-  \draw[ftD, line width=1.1pt] (3.02,3.35) circle (0.16);
-  \node[dot] (a1) at (1.08,3.35) {};
-  \node[hdot] (a2) at (3.02,3.35) {};
+  \draw[ftD, line width=1.1pt] (1.08,3.25) circle (0.16);
+  \draw[ftD, line width=1.1pt] (3.02,3.25) circle (0.16);
+  \node[dot] (a1) at (1.08,3.25) {};
+  \node[hdot] (a2) at (3.02,3.25) {};
 
-  \node[lbl, anchor=east] at (0.86,3.25) {$x = [e_1]$};
-  \node[lbl, anchor=west] at (3.24,3.25) {$[e_2]$};
-  \node[lbl, black!70, anchor=south east] at (0.94,3.56) {$\mathrm{Cons}$};
-  \node[lbl, black!70, anchor=south west] at (3.16,3.56) {$\neg\mathrm{Cons}$};
+  \node[lbl, anchor=east] at (0.86,3.15) {$x = [e_1]$};
+  \node[lbl, anchor=west] at (3.24,3.15) {$[e_2]$};
+  \node[lbl, black!70, anchor=south east] at (0.94,3.46) {$\mathrm{Cons}$};
+  \node[lbl, black!70, anchor=south west] at (3.16,3.46) {$\neg\mathrm{Cons}$};
 
   % Context ambiguity arc (ftD)
   \draw[ftD, densely dashed, line width=0.95pt,
         {Stealth[length=3.8pt]}-{Stealth[length=3.8pt]}]
-    (1.22,3.54) to[bend left=36] node[ftD, lbl, above=2.5pt] {$\xi \in \mathcal{Z}$} (2.88,3.54);
+    (1.22,3.44) to[bend left=36] node[ftD, lbl, above=2.5pt] {$\xi \in \mathcal{Z}$} (2.88,3.44);
 
   % Verdict footer (a)
-  \node[lbl, anchor=north, align=center] at (2.05,0.75)
+  \node[lbl, anchor=north, align=center] at (2.05,1.12)
     {$\tau(\varphi_{\mathrm{lone}}) = \{\textcolor{ftD}{\mathsf{D}}, \textcolor{ftM}{\mathsf{M}}\}$\\[-1pt]%
      \textcolor{black!60}{\textcolor{ftD}{witness} (masks \textcolor{ftM}{watcher})}};
 
   % ============== Panel (b): Down-linear log (Thm. 6.4, Cor. 6.5) ==============
-  \node[ttl] at (4.70,6.45) {(b) Down-linear log};
-  \node[sub] at (4.70,6.08) {$(\mathrm{List}(\Sigma), \sqsubseteq)$};
+  \node[ttl] at (4.70,6.05) {(b) Down-linear log};
+  \node[sub] at (4.70,5.68) {$(\mathrm{List}(\Sigma), \sqsubseteq)$};
 
-  % Upward cones: neutral paper grey fill + surgical ftM dash-dot boundary
-  \fill[black!7] (6.80,3.35) -- (4.94,5.12) -- (7.22,5.12) -- cycle;
-  \draw[ftM, sM, line width=0.95pt] (4.94,5.12) -- (6.80,3.35) -- (7.22,5.12);
-  \node[ftM, lbl, anchor=south] at (6.08,5.16) {$\uparrow x_1$};
+  % Clean open upward cones: neutral grey fill + ftM dash-dot boundary
+  \fill[black!7] (6.85,3.25) -- (5.55,4.90) -- (7.28,4.90) -- cycle;
+  \draw[ftM, sM, line width=0.95pt] (5.55,4.90) -- (6.85,3.25) -- (7.28,4.90);
+  \node[ftM, lbl, anchor=south] at (6.42,4.94) {$\uparrow x_1$};
 
-  \fill[black!7] (9.30,3.35) -- (8.88,5.12) -- (11.16,5.12) -- cycle;
-  \draw[ftM, sM, line width=0.95pt] (8.88,5.12) -- (9.30,3.35) -- (11.16,5.12);
-  \node[ftM, lbl, anchor=south] at (10.02,5.16) {$\uparrow x_2$};
+  \fill[black!7] (9.25,3.25) -- (8.82,4.90) -- (10.55,4.90) -- cycle;
+  \draw[ftM, sM, line width=0.95pt] (8.82,4.90) -- (9.25,3.25) -- (10.55,4.90);
+  \node[ftM, lbl, anchor=south] at (9.68,4.94) {$\uparrow x_2$};
 
-  % Disjointness + permanent polarity label stacked cleanly inside white gap
-  \node[lbl, anchor=center, align=center] at (8.05,4.66)
+  % Disjointness + permanent polarity label in wide white gap
+  \node[lbl, anchor=center, align=center] at (8.05,4.42)
     {\textcolor{ftM}{$\uparrow x_1 \cap \uparrow x_2$}\\[-1.5pt]%
      \textcolor{ftM}{$=\,\varnothing$}\\[1pt]%
      \textcolor{black!65}{$\neg\mathrm{Cons}$ forever}};
 
-  % Linear stem [] -> c (black skeleton)
-  \node[dot] (bRoot) at (8.05,1.30) {};
-  \node[dot] (bC) at (8.05,2.10) {};
-  \draw[barr] (bRoot) -- (bC);
-  \node[lbl, anchor=east] at (7.90,1.30) {$[]$};
-  \node[lbl, anchor=east] at (7.90,2.10) {$c$};
-  \node[lbl, black!70, anchor=east] at (7.52,2.10) {$\mathrm{Cons}$};
-  \node[lbl, anchor=west] at (8.22,2.05) {$p_1(x) = p_2(x) = c$};
+  % Shared prefix c -> fork x_1, x_2 (uniform black growth arrows)
+  \node[dot] (bC) at (8.05,2.00) {};
+  \node[dot] (b1) at (6.85,3.25) {};
+  \node[dot] (b2) at (9.25,3.25) {};
+  \draw[arr] (bC) -- (b1);
+  \draw[arr] (bC) -- (b2);
 
-  % Fork edges c -> x_1, x_2 (black skeleton)
-  \node[dot] (b1) at (6.80,3.35) {};
-  \node[dot] (b2) at (9.30,3.35) {};
-  \draw[barr] (bC) -- (b1);
-  \draw[barr] (bC) -- (b2);
-  \node[lbl, black!70, anchor=center] at (8.05,3.35) {$\neg\mathrm{Cons}$};
+  \node[lbl, anchor=north] at (8.05,1.84) {$c$};
+  \node[lbl, black!70, anchor=east] at (7.86,2.00) {$\mathrm{Cons}$};
+  \node[lbl, black!60, anchor=west] at (8.24,2.00) {$p_1 = p_2 = c$};
 
-  \node[lbl, anchor=east, align=right] at (6.64,3.28)
-    {$x_1 = p_1(x')$\\[-1.5pt]\textcolor{black!60}{$c \mathbin{+\!\!+} [e_1]$}};
-  \node[lbl, anchor=west, align=left] at (9.46,3.28)
-    {$x_2 = p_2(x')$\\[-1.5pt]\textcolor{black!60}{$c \mathbin{+\!\!+} [e_2]$}};
-
-  % Future extensions centered inside their upward cones
-  \node[dot] (b1u) at (6.28,4.32) {};
-  \node[dot] (b2u) at (9.82,4.32) {};
-  \draw[farr] (b1) -- (b1u);
-  \draw[farr] (b2) -- (b2u);
-  \node[lbl, anchor=south] at (6.26,4.52) {$x_1 \mathbin{+\!\!+} u_1$};
-  \node[lbl, anchor=south] at (9.84,4.52) {$x_2 \mathbin{+\!\!+} u_2$};
+  \node[lbl, black!70, anchor=center] at (8.05,3.25) {$\neg\mathrm{Cons}$};
+  \node[lbl, anchor=east] at (6.67,3.22) {$x_1 = c \mathbin{+\!\!+} [e_1]$};
+  \node[lbl, anchor=west] at (9.43,3.22) {$x_2 = c \mathbin{+\!\!+} [e_2]$};
 
   % Verdict footer (b)
-  \node[lbl, anchor=north, align=center] at (8.05,0.75)
+  \node[lbl, anchor=north, align=center] at (8.05,1.12)
     {$\tau(\varphi_{\mathrm{agree}}) = \{\textcolor{ftM}{\mathsf{M}}\}$ \textcolor{black!60}{(\textcolor{ftM}{watcher})} $\;\cdot\;$ $\tau(\varphi_{\mathrm{div}}) = \varnothing$ \textcolor{black!60}{(enduring)}\\[-1pt]%
      \textcolor{black!60}{gossip discharges $\mathsf{D}$; forks never heal}};
 
   % ============== Panel (c): Grow-only set diamond (Prop. 6.6) ==============
-  \node[ttl] at (12.05,6.45) {(c) Grow-only set};
-  \node[sub] at (12.05,6.08) {$(\mathcal{P}(\{\mathrm{true},\mathrm{false}\}), \subseteq)$};
+  \node[ttl] at (12.05,6.05) {(c) Grow-only set};
+  \node[sub] at (12.05,5.68) {$(\mathcal{P}(\{\mathrm{true},\mathrm{false}\}), \subseteq)$};
 
   % Highlighted join vertex where upward cones overlap (mirrors Panel (a) rings)
-  \filldraw[fill=black!12, draw=ftM, sM, line width=1.05pt] (14.35,4.68) circle (0.22);
+  \filldraw[fill=black!12, draw=ftM, sM, line width=1.05pt] (14.35,4.58) circle (0.22);
 
-  % Diamond vertices & edges: lower skeleton black, upper healing merges ftM green
-  \node[dot] (c0) at (14.35,2.10) {};
-  \node[dot] (cT) at (13.38,3.35) {};
-  \node[dot] (cF) at (15.32,3.35) {};
-  \node[dot] (cTF) at (14.35,4.68) {};
-  \draw[barr] (c0) -- (cT);
-  \draw[barr] (c0) -- (cF);
-  \draw[farr] (cT) -- (cTF);
-  \draw[farr] (cF) -- (cTF);
+  % Diamond vertices & uniform black growth arrows
+  \node[dot] (c0) at (14.35,2.00) {};
+  \node[dot] (cT) at (13.38,3.25) {};
+  \node[dot] (cF) at (15.32,3.25) {};
+  \node[dot] (cTF) at (14.35,4.58) {};
+  \draw[arr] (c0) -- (cT);
+  \draw[arr] (c0) -- (cF);
+  \draw[arr] (cT) -- (cTF);
+  \draw[arr] (cF) -- (cTF);
 
-  \node[ftM, lbl, anchor=east] at (13.72,4.16) {$\uparrow\{\mathrm{true}\}$};
-  \node[ftM, lbl, anchor=west] at (14.98,4.16) {$\uparrow\{\mathrm{false}\}$};
+  \node[ftM, lbl, anchor=east] at (13.72,4.06) {$\uparrow\{\mathrm{true}\}$};
+  \node[ftM, lbl, anchor=west] at (14.98,4.06) {$\uparrow\{\mathrm{false}\}$};
 
-  \node[lbl, anchor=north] at (14.35,1.96) {$\varnothing$};
-  \node[lbl, anchor=east] at (13.20,3.30) {$\{\mathrm{true}\}$};
-  \node[lbl, anchor=west] at (15.50,3.30) {$\{\mathrm{false}\}$};
-  \node[lbl, black!70, anchor=center] at (14.35,3.35) {$\neg\mathrm{Cons}$};
-  \node[lbl, anchor=south, align=center] at (14.35,4.98)
+  \node[lbl, anchor=north] at (14.35,1.84) {$\varnothing$};
+  \node[lbl, anchor=east] at (13.20,3.20) {$\{\mathrm{true}\}$};
+  \node[lbl, anchor=west] at (15.50,3.20) {$\{\mathrm{false}\}$};
+  \node[lbl, black!70, anchor=center] at (14.35,3.25) {$\neg\mathrm{Cons}$};
+  \node[lbl, anchor=south, align=center] at (14.35,4.88)
     {\textcolor{black!70}{$\mathrm{Cons}$ (healed)}\\[-1pt]$\{\mathrm{true},\mathrm{false}\}$};
 
   % Verdict footer (c)
-  \node[lbl, anchor=north, align=center] at (14.35,0.75)
+  \node[lbl, anchor=north, align=center] at (14.35,1.12)
     {$\varphi_{\mathrm{div}} \notin \textcolor{ftM}{\mathsf{M}}$\\[-1pt]%
      \textcolor{black!60}{cones meet; not enduring}};
 
   % ============== Compact one-line key strip ==============
-  \draw[black!25, line width=0.45pt] (0.0,-0.02) -- (16.6,-0.02);
-  \node[dot] at (0.18,-0.32) {};
-  \node[lbl, black!70, anchor=west] at (0.34,-0.32) {recorded};
-  \node[hdot] at (2.05,-0.32) {};
-  \node[lbl, black!70, anchor=west] at (2.21,-0.32) {unseen};
-  \draw[barr] (3.72,-0.32) -- (4.22,-0.32);
-  \node[lbl, black!70, anchor=west] at (4.32,-0.32) {growth to view};
-  \draw[farr] (6.80,-0.32) -- (7.30,-0.32);
-  \node[lbl, black!70, anchor=west] at (7.40,-0.32) {future growth};
-  \draw[ftD, densely dashed, line width=0.95pt] (9.70,-0.32) -- (10.20,-0.32);
-  \node[lbl, black!70, anchor=west] at (10.30,-0.32) {hidden context (\textcolor{ftD}{$\mathsf{D}$})};
-  \draw[ftM, sM, line width=0.95pt] (13.15,-0.32) -- (13.65,-0.32);
-  \node[lbl, black!70, anchor=west] at (13.75,-0.32) {upward cone / join (\textcolor{ftM}{$\mathsf{M}$})};
+  \draw[black!25, line width=0.45pt] (0.0,0.34) -- (16.5,0.34);
+  \node[dot] at (0.55,0.04) {};
+  \node[lbl, black!70, anchor=west] at (0.72,0.04) {recorded};
+  \node[hdot] at (2.80,0.04) {};
+  \node[lbl, black!70, anchor=west] at (2.97,0.04) {unseen};
+  \draw[arr] (4.88,0.04) -- (5.40,0.04);
+  \node[lbl, black!70, anchor=west] at (5.50,0.04) {growth ($\sqsubseteq, \subseteq$)};
+  \draw[ftD, densely dashed, line width=0.95pt] (8.25,0.04) -- (8.77,0.04);
+  \node[lbl, black!70, anchor=west] at (8.87,0.04) {hidden context (\textcolor{ftD}{$\mathsf{D}$})};
+  \draw[ftM, sM, line width=0.95pt] (12.25,0.04) -- (12.77,0.04);
+  \node[lbl, black!70, anchor=west] at (12.87,0.04) {upward cone / join (\textcolor{ftM}{$\mathsf{M}$})};
 \end{tikzpicture}
