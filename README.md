@@ -2,33 +2,73 @@
 
 **An Exact Representation of Verification**
 
-Trust is the complement of verifiability, and given the two grants the model
-stands on, a commitment map cohesive along the reach, and a verifier that is
-the one specified, that complement *factors*. Verification fails for exactly three reasons: the
-fact is not determined by the record, it is not certifiable given the context
-at the verifier's power, or it does not stay true as the record grows. Each
-failure names the trust owed, whom you must trust and what the repair costs,
-and the "exactly" is a machine-checked biconditional, the characterization,
-not a taxonomy.
+Trust is the complement of verifiability: a party or component is trusted
+precisely where it is relied on without verification. Given two explicit
+grants—a commitment map cohesive along state evolution, and faithful execution
+of the specified verifier—offline, non-interactive, error-free verification
+over any evolving committed state *factors* completely and uniquely into three
+orthogonal conditions: **determination** ($\mathsf{D}$), **certifiability given
+the context** ($\mathsf{C}$), and **monotonicity** ($\mathsf{M}$).
 
-This repository is the canonical, self-contained home of that result: the Lean
-artifact and the paper, built to be reviewed as one small whole.
+Each failed condition names the exact trust owed and the party who must carry
+it (witness, voucher, or watcher), places the obstruction on one face of the
+Boolean cube alongside CAP, Rice, and EON, and bounds every structural exit
+available to the designer. Conversely, oracle exactness forces cohesion on the
+commitment map, and enduring entry presence forces erasure-free state evolution
+(*monimographs*).
 
-`factoring-trust.pdf` is the paper as submitted to CSF 2027, anonymized for
-double-blind review and rendered from commit c05eca7.
+This repository is the canonical, self-contained home of the Lean 4
+mechanization and Paper 1 (*Factoring Trust: An Exact Representation of
+Verification*, targeting arXiv and *Logical Methods in Computer Science*).
 
-## Reading and building
+## Repository layout
 
-The development is one object studied at four ranks. `Checks.lean` opens with the
-reading order, the names the paper uses with the Lean each one names, and the
-laws, and pins every flagship theorem by its statement and its axiom
-footprint. Build with `lake build`, or from the Lean shell with
-`nix-shell lean.nix --run "lake build"`. The build is clean with zero
-warnings, and it fails if any project declaration depends on an axiom beyond
-Lean's own three.
+The Lean 4 development (`leanprover/lean4:v4.29.1`) studies one object, trust
+owed, across four ranks:
 
-> Status: the paper (`docs/paper/`) is part of the repository; its reviewer's
-> guide and the paper's self-grading (`Evidence/SelfInstance.lean`) are
-> generated from the paper's claim markers and the Lean, and checked against
-> them (`python3 docs/paper/tools/make_appendices.py --check`). See
-> `AGENTS.md` for the project boundary.
+- `Core.lean`, `Core/` (Ranks 0–2, Mathlib-free): the model, characterization,
+  exact eight-setting representation, Boolean rank three, cohesion and
+  Incompressibility, deployed commitments and collision extraction, Erasure,
+  exits/Refutation, designs/Least Owed, and reindexing/Conservation.
+- `Log.lean`, `Log/` (Rank 3, Mathlib-free): the append-only log, two-view
+  equivocation, gossip, down-linearity necessity, and follow-up calculus/window
+  modules.
+- `Evidence.lean`, `Evidence/` (Rank 3, Mathlib-free): provenance closures and
+  defeasible admission (for follow-up work).
+- `Effective.lean`, `Effective/` (Rank 3, imports Mathlib): the computable
+  stratum ($\Delta^0_1$), eight-corner completeness on one log, Kleene $\Sigma^0_1$
+  coincidence, and the Alexandroff upper-set topology coincidence.
+- `Checks.lean`, `Checks/`: build-enforced audit gates pinning flagship
+  statements, zero custom axioms, zero trust escapes, Mathlib-free boundaries,
+  rank ordering, and the core import closure (`Core/Foundation/`).
+- `docs/paper-1/`: LaTeX source (`lmcs.cls`), TikZ figures, bibliography, and
+  `Makefile` for Paper 1.
+
+*(The earlier anonymized CSF 2027 submission snapshot is preserved on the
+`csf-2027-submission` git tag.)*
+
+## Building and verifying
+
+### Lean 4 mechanization
+
+Build and run all audit gates with `lake build`, or inside the pinned Nix shell:
+
+```sh
+nix-shell lean.nix --run "lake build"
+```
+
+The build completes with zero warnings and fails automatically if any project
+declaration introduces a custom axiom (beyond Lean's `propext`,
+`Classical.choice`, and `Quot.sound`), uses a trust escape (`opaque`, `unsafe`,
+`@[extern]`, `@[implemented_by]`), violates rank ordering, or pulls Mathlib
+into `Core`, `Log`, or `Evidence`.
+
+### Paper 1 (LaTeX / LMCS)
+
+Build `docs/paper-1/main.pdf` or a self-contained arXiv upload tarball
+(`docs/paper-1/arxiv-bundle.tar.gz`):
+
+```sh
+nix-shell --run "make -C docs/paper-1"
+nix-shell --run "make -C docs/paper-1 arxiv-bundle"
+```

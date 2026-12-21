@@ -143,8 +143,8 @@ is wrong for this artifact.
   a deliberately light surety instance (`Evidence/SuretyLite.lean`; the
   surety instance is not fully exposited, its empirical treatment is a
   follow-up paper, cited not included), the paper's own grades
-  (`Evidence/Grades.lean`, with `Evidence/SelfInstance.lean` generated from
-  the paper's claim markers by `docs/paper/tools/make_appendices.py`), one
+  (`Evidence/Grades.lean`, with `Evidence/SelfInstance.lean` originally
+  generated from the legacy CSF draft's claim markers), one
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
   whose payloads are terms of the log's calculus (`Evidence/Endures.lean`;
   the release instance, at the computable stratum, in `Effective/Release.lean`).
@@ -217,8 +217,9 @@ maps its modules by rank.
   (the list model stays at the log), `Checks/Directions.lean` (which way the
   proofs run) and `Checks/CorePath.lean` (`#core_path_guard`: the headline
   rests on `Core/Foundation/` and on nothing higher).
-- `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
-  tools in `docs/paper/tools/`.
+- `docs/paper-1/` — Paper 1 (LaTeX `lmcs.cls`, from `docs/paper-1/main.tex`,
+  with TikZ figures in `docs/paper-1/figs/` and `docs/paper-1/Makefile`; the
+  earlier CSF 2027 Quarto draft is preserved on tag `csf-2027-submission`).
 - `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
   `lean.nix` and `shell.nix` — the Lean shell and the paper's shell.
 
@@ -242,9 +243,9 @@ registered corollary is not a one-line reading of what it names
 not classified (`Checks/Hypotheses.lean`'s `#hypothesis_scan`), or when a
 project declaration is `opaque`, `unsafe`, `@[extern]` or
 `@[implemented_by]` (`#trust_escape_scan`). A change that adds a flagship
-adds its pin and its role there. The paper's declaration appendix is generated:
-`python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
-current.
+adds its pin and its role there. Paper 1 builds cleanly with
+`nix-shell --run "make -C docs/paper-1"` (and `arxiv-bundle` for standalone
+arXiv upload) with zero LaTeX or BibTeX warnings.
 
 ## Names
 "The characterization" is the theorem (`Factoring.characterization_cohesive`,
