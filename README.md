@@ -2,72 +2,74 @@
 
 **An Exact Representation of Verification**
 
-Trust is the complement of verifiability: a party or component is trusted
-precisely where it is relied on without verification. Given two explicit
-grants—a commitment map cohesive along state evolution, and faithful execution
-of the specified verifier—offline, non-interactive, error-free verification
-over any evolving committed state *factors* completely and uniquely into three
-orthogonal conditions: **determination** ($\mathsf{D}$), **certifiability given
-the context** ($\mathsf{C}$), and **monotonicity** ($\mathsf{M}$).
+This repository contains the Lean 4 mechanization and manuscripts for a research
+program on offline, non-interactive verification over evolving committed state.
+Under two explicit grants—cohesion of the commitment map along state evolution
+and faithful execution of the specified verifier—error-free verification with
+unbounded certificates factors uniquely into three orthogonal conditions:
+**determination** ($\mathsf{D}$), **certifiability given the context**
+($\mathsf{C}$), and **monotonicity** ($\mathsf{M}$).
 
-Each failed condition names the exact trust owed and the party who must carry
-it (witness, voucher, or watcher), places the obstruction on one face of the
-Boolean cube alongside CAP, Rice–Shapiro, and EON, and bounds every structural
-exit available to the designer. Conversely, oracle exactness forces cohesion on
-the commitment map, and enduring entry presence forces erasure-free state
-evolution (*monimographs*).
+Each failed condition identifies the trust owed by a claim (witness, voucher, or
+watcher), corresponds to one impossibility face of the Boolean cube (the CAP
+indistinguishability obstruction, the Kleene / Rice–Shapiro $\Sigma^0_1$
+boundary, and the EON trilemma), and bounds every structural exit available to a
+system designer. Dually, oracle exactness forces cohesion on the commitment map
+and erasure-free state evolution (*monimographs*) on entry-bearing records.
 
-This repository is the canonical, self-contained home of the Lean 4
-mechanization and Paper 1 (*Factoring Trust: An Exact Representation of
-Verification*, targeting arXiv and *Logical Methods in Computer Science*).
-The latest compiled manuscript is at [`factoring-trust.pdf`](factoring-trust.pdf).
+The compiled Paper 1 manuscript is at [`factoring-trust.pdf`](factoring-trust.pdf).
+
+## Research program
+
+All three papers in the series share a single unified Lean 4 workspace:
+
+| Paper | Status | Scope | Lean libraries |
+| :--- | :--- | :--- | :--- |
+| **Paper 1:** *Factoring Trust: An Exact Representation of Verification* | Preprint ready ([`factoring-trust.pdf`](factoring-trust.pdf), [`docs/paper-1/`](docs/paper-1/)) | Semantic model, cohesion & preimage collision extraction, characterization ($\mathsf{D} \cap \mathsf{C} \cap \mathsf{M}$), eight-setting representation & Boolean rank three, $\Delta^0_1$ completeness, Erasure (*monimographs*), structural transport ($\blacklozenge$ reflector, $\Delta^0_1$ adjoint asymmetry, Refutation, Design/Least Owed, Conservation), three-field coincidences, and formal transparency-log case study (gossip, monitoring, down-linearity characterization, revocation). | `Core/Foundation/`, `Core/Given/`, `Core/Maps/` (`Exits`, `Design`, `DesignReduction`, `Reindex`), `Log/` (`Equivocation`, `ListModel`), `Effective/` (`Computable`, `NonCertifiable`, `Profiles`, `NoBestRepair`, `Adequacy`) |
+| **Paper 2:** *Compositional Claim Calculi and Bounded-Width Log Proofs* | Mechanized; manuscript planned | Log fold host, typed claim calculus (soundness, forcedness, optimality, incompleteness), bounded-summary queries, polylogarithmic window schemes, and exact recombination boundary theorem. | `Core/Maps/` (`Formers`, `Calculus`, `Image`), `Log/` (`Calculus`, `Indexed`, `Window*`, `Boundary*`, `Consistency`, `Width`), `Effective/Language.lean` |
+| **Paper 3:** *Provenance Closures and Defeasible Admission* | Mechanized; manuscript planned | Evidence records, seed grounding, provenance threshold, bounded vs. defeasible admission, fault-free core, and artifact-provenance / release instances. | `Evidence/`, `Effective/Release.lean` |
 
 ## Repository layout
 
-The Lean 4 development (`leanprover/lean4:v4.29.1`) studies one object, trust
-owed, across four ranks:
+The Lean 4 development (`leanprover/lean4:v4.29.1`) is stratified into four
+ranks checked by the build:
 
-- `Core.lean`, `Core/` (Ranks 0–2, Mathlib-free): the model, characterization,
-  exact eight-setting representation, Boolean rank three, cohesion and
-  Incompressibility, deployed commitments and collision extraction, Erasure,
-  exits/Refutation, designs/Least Owed, and reindexing/Conservation.
-- `Log.lean`, `Log/` (Rank 3, Mathlib-free): the append-only log, two-view
-  equivocation, gossip, down-linearity necessity, and follow-up calculus/window
-  modules.
-- `Evidence.lean`, `Evidence/` (Rank 3, Mathlib-free): provenance closures and
-  defeasible admission (for follow-up work).
-- `Effective.lean`, `Effective/` (Rank 3, imports Mathlib): the computable
-  stratum ($\Delta^0_1$), eight-corner completeness on one log, Kleene $\Sigma^0_1$
-  coincidence, and the Alexandroff upper-set topology coincidence.
+- `Core.lean`, `Core/` (Ranks 0–2, Mathlib-free): foundation, commitment/growth
+  forcing, and structural transport over arbitrary record spaces, contexts,
+  reflexive growths, and closed strata.
+- `Log.lean`, `Log/` (Rank 3, Mathlib-free): append-only logs, two-view
+  equivocation and down-linearity, fold calculus, and window/boundary schemes.
+- `Evidence.lean`, `Evidence/` (Rank 3, Mathlib-free): evidence records,
+  grounding, and defeasible admission.
+- `Effective.lean`, `Effective/` (Rank 3, imports Mathlib): computable stratum
+  ($\Delta^0_1$), eight-corner completeness on one log, $\Sigma^0_1$ and
+  Alexandroff upper-set topology coincidences, and no-best-repair asymmetry.
 - `Checks.lean`, `Checks/`: build-enforced audit gates pinning flagship
-  statements, zero custom axioms, zero trust escapes, Mathlib-free boundaries,
-  rank ordering, and the core import closure (`Core/Foundation/`).
-- `factoring-trust.pdf`: latest compiled PDF render of Paper 1.
-- `docs/paper-1/`: LaTeX source (`lmcs.cls`), TikZ figures, bibliography, and
-  `Makefile` for Paper 1.
-
-*(The earlier anonymized CSF 2027 submission snapshot is preserved on the
-`csf-2027-submission` git tag.)*
+  statements, axiom footprints, trust escapes, Mathlib isolation, rank ordering,
+  and the core import closure (`Core/Foundation/`).
+- `factoring-trust.pdf`, `docs/paper-1/`: Paper 1 compiled PDF, LaTeX source
+  (`lmcs.cls`), TikZ figures, bibliography, and `Makefile`.
 
 ## Building and verifying
 
 ### Lean 4 mechanization
 
-Build and run all audit gates with `lake build`, or inside the pinned Nix shell:
+Build the full workspace and run all audit gates with `lake build`, or inside
+the pinned Nix shell:
 
 ```sh
 nix-shell lean.nix --run "lake build"
 ```
 
-The build completes with zero warnings and fails automatically if any project
-declaration introduces a custom axiom (beyond Lean's `propext`,
-`Classical.choice`, and `Quot.sound`), uses a trust escape (`opaque`, `unsafe`,
-`@[extern]`, `@[implemented_by]`), violates rank ordering, or pulls Mathlib
-into `Core`, `Log`, or `Evidence`.
+The build completes with zero warnings (1071 jobs) and fails automatically if
+any project module declares a custom axiom (beyond Lean's standard `propext`,
+`Classical.choice`, and `Quot.sound`), depends on `sorryAx`, uses a trust escape
+(`opaque`, `unsafe`, `@[extern]`, `@[implemented_by]`), violates rank ordering,
+or pulls Mathlib into `Core`, `Log`, or `Evidence`.
 
 ### Paper 1 (LaTeX / LMCS)
 
-Build `docs/paper-1/main.pdf` or a self-contained arXiv upload tarball
+Compile `docs/paper-1/main.pdf` or build a standalone arXiv source archive
 (`docs/paper-1/arxiv-bundle.tar.gz`):
 
 ```sh
