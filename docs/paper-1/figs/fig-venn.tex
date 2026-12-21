@@ -1,45 +1,8 @@
-% fig-venn: the claim never moves; what the setting asks does. Panel (a) is
-% the verifier as it is, all three circles asked, with the worked claim phi
-% outside C. From (a) the exit at C splits two ways: (b) C not asked, where
-% phi verifies, and (c) C still asked, where phi is accepted only on a
-% voucher's word. The drawing carries labels only; every explanation is in
-% the caption. Every cell of (a) carries an inhabitant dot and the parties
-% it owes. Only incidence carries meaning. Drawn at
-% 17.6 x 9.2 cm, for figure*; the paper sets it at 0.95 (7pt type at
-% 6.65pt) to fit the page limit. Every element names its
-% deciding declaration in a comment beside it. Needs no TikZ library
-% beyond arrows.meta.
-%
-% CAPTION BACKING (the caption is in _01-introduction.qmd; the declarations
-% behind its sentences):
-% (1) Panel (a) is the verifier as it is, at its own stratum along growth:
-%     verifying there is verifying for good, and the shaded centre is the
-%     characterization (Factoring.characterization_cohesive). Panels (b) and (c) are
-%     other settings. In general a claim verifies at a setting exactly when
-%     it lies inside every circle the setting asks (the representation,
-%     verdictAt_iff_live). Unbounded checking is the model's oracle stratum.
-%     Lifting a circle changes what is asked, not what the claim owes: phi
-%     owes a voucher at every setting, but at (b) no asked circle is one it
-%     lies outside (Owes is setting-free; verdictAt_iff_nothing_owed).
-% (2) The law holds at admissible settings (Setting.Premises), while each
-%     circle's impossibility holds with fewer premises (determination_face,
-%     stratum_face, growth_face). The claim phi, "some build in the record
-%     never finishes", is read at the computable stratum over a log
-%     (Effective.Profiles.detClaim_exact).
-% (3) The third exit: change the claim, moving it inside the circle
-%     (repair_determination, repair_certifiable, repair_monotone). D and M
-%     have best such changes; C has none at Delta^0_1 (@sec-repair;
-%     Effective.NoBestRepair.no_least_above_given).
-% (4) Every cell of the diagram is inhabited at Delta^0_1, and a claim's cell
-%     decides all its verdicts (cube_realized, completeness).
-%     Ordered by owing more, the eight cells are the cube 2^Lambda (fig-cube). No other
-%     three conditions factor verification this way (Factoring.verdictAt_forced), and
-%     no two suffice (no_two_cover).
-% (4a) phi is determined and monotone (an entry once recorded stays
-%     recorded), and since halting is only semi-decidable no computable
-%     checker certifies it
-%     (stuckClaim_determined, stuckClaim_monotone, stuckClaim_not_certifiable).
-% (5) Incidence only: positions and areas mean nothing.
+% fig-venn: the three conditions D (determination), C (certifiability given the
+% context), and M (monotonicity) across three settings. Panel (a) asks all
+% three; Panels (b) and (c) illustrate the two outcomes when a claim fails C
+% (dropping C at the oracle vs. keeping C asked on a voucher's word).
+% Scaled to \textwidth via \resizebox.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
   \definecolor{ftD}{HTML}{0072B2}% context, determination, witness
   \definecolor{ftG}{HTML}{D55E00}% stratum, certifiability given the context, voucher

@@ -5,7 +5,7 @@
 \usepackage{booktabs}
 \usetikzlibrary{arrows.meta,patterns,positioning}
 
-% Notation aligned with docs/paper-1-blueprint.yaml and TikZ figures.
+% Core semantic notation macros.
 \newcommand{\cX}{\mathcal{X}}
 \newcommand{\cZ}{\mathcal{Z}}
 \newcommand{\cK}{\mathcal{K}}
@@ -97,7 +97,7 @@ Because real hashes compress records into fixed-length digests, they cannot be i
 To test the framework end-to-end on a concrete domain, Section~\ref{sec:logs} instantiates it formally on certificate and key transparency logs. Modeling two client views via reindexing, we prove that (i)~lone-view agreement fails determination and owes a witness at every stratum and commitment map, forcing gossip; (ii)~joint-view agreement after gossip is verifiable only as a snapshot and owes a watcher at every stratum, forcing continuous monitoring; (iii)~detected equivocation (disagreement) is enduring, and strictly requires \emph{downward linearity} of the growth relation---a non-obvious precondition backed by a formal counterexample when downward linearity fails; and (iv)~revocation must be appended rather than erasing prior entries, while off-log key custody permanently owes a witness under every log design.
 
 \paragraph{Mechanization and paper organization.}
-Every numbered theorem, proposition, lemma, corollary, and counterexample in this paper is machine-checked in Lean~4 (v4.29.1) with zero custom axioms beyond Lean's standard three (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and no trust escapes (\texttt{opaque}, \texttt{unsafe}, or external overrides), with the single exception of the countable-distribution conditional-entropy corollary in Proposition~\ref{prop:coincidences}(1), which cites Cover and Thomas~\cite{cover-thomas-2006}. The core semantic library (\texttt{Core}) and log formalization (\texttt{Log}) are Mathlib-free; Mathlib enters only in \texttt{Effective} for $\Delta^0_1$ and the topological coincidence. Appendix~\ref{app:lean} maps every numbered result one-to-one to its Lean~4 module and declaration.% TODO: add permanent Zenodo DOI and public GitHub repository URL before arXiv upload.
+Every numbered theorem, proposition, lemma, corollary, and counterexample in this paper is machine-checked in Lean~4 (v4.29.1) with zero custom axioms beyond Lean's standard three (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and no trust escapes (\texttt{opaque}, \texttt{unsafe}, or external overrides), with the single exception of the countable-distribution conditional-entropy corollary in Proposition~\ref{prop:coincidences}(1), which cites Cover and Thomas~\cite{cover-thomas-2006}. The core semantic library (\texttt{Core}) and log formalization (\texttt{Log}) are Mathlib-free; Mathlib enters only in \texttt{Effective} for $\Delta^0_1$ and the topological coincidence. Appendix~\ref{app:lean} maps every numbered result one-to-one to its Lean~4 module and declaration; the full Lean~4 development is publicly available at \url{https://github.com/nrdxp/factoring-trust}.
 
 The paper proceeds from the verification model, grants, and collision extraction (Section~\ref{sec:model}), to the characterization, cohesion necessity, and monimographs (Section~\ref{sec:char}), to the eight-setting representation, $\Delta^0_1$ completeness, and three-field coincidences (Section~\ref{sec:rep}), to the impossibility faces and structural transport results (Section~\ref{sec:transport}), to the formal transparency-log case study (Section~\ref{sec:logs}), and finally to related work, open boundaries, and conclusions (Section~\ref{sec:related}).
 
@@ -1153,14 +1153,13 @@ Whether Definition~\ref{def:scheme} adequately captures the informal notion of n
 
 \section*{Acknowledgments}
 
-% TODO: Add personal and institutional acknowledgments before submission.
 The authors thank colleagues and early reviewers for feedback that sharpened the exposition. AI language models assisted with Lean~4 proof mechanization and manuscript editing under the authors' direction; all mathematical definitions, theorem statements, and prose were reviewed and approved by the authors, and every mechanized result is independently verified by the Lean~4 kernel (Appendix~\ref{app:lean}).
 
 \appendix
 
 \section{Lean 4 Mechanization and Declaration Index}\label{app:lean}
 
-Every definition, theorem, proposition, lemma, corollary, and counterexample in Sections~\ref{sec:model}--\ref{sec:logs}---with the single exception of the countable-distribution conditional-entropy corollary in Proposition~\ref{prop:coincidences}(1), which cites Cover and Thomas~\cite{cover-thomas-2006}---is mechanized in Lean~4 (\texttt{leanprover/lean4:v4.29.1}) and checked by \texttt{lake build} with zero warnings.% TODO: add permanent repository URL and Zenodo DOI / SWHID at release.
+Every definition, theorem, proposition, lemma, corollary, and counterexample in Sections~\ref{sec:model}--\ref{sec:logs}---with the single exception of the countable-distribution conditional-entropy corollary in Proposition~\ref{prop:coincidences}(1), which cites Cover and Thomas~\cite{cover-thomas-2006}---is mechanized in Lean~4 (\texttt{leanprover/lean4:v4.29.1}) and checked by \texttt{lake build} with zero warnings (\url{https://github.com/nrdxp/factoring-trust}).
 
 \subsection{Library architecture and build-enforced audit gates}\label{subsec:app-gates}
 

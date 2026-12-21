@@ -14,8 +14,8 @@ $(MAIN).pdf: $(MAIN).tex references.bib lmcs.cls alphaurl.bst figs/fig-venn.tex 
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
-arxiv-bundle: $(MAIN).tex lmcs.cls alphaurl.bst references.bib figs/fig-venn.tex figs/fig-cube.tex figs/fig-cohesion-hierarchy.tex figs/fig-two-views.tex
-	tar -czf $(BUNDLE) $(MAIN).tex lmcs.cls alphaurl.bst references.bib figs/fig-venn.tex figs/fig-cube.tex figs/fig-cohesion-hierarchy.tex figs/fig-two-views.tex
+arxiv-bundle: $(MAIN).pdf
+	tar -czf $(BUNDLE) $(MAIN).tex $(MAIN).bbl lmcs.cls alphaurl.bst references.bib figs/fig-venn.tex figs/fig-cube.tex figs/fig-cohesion-hierarchy.tex figs/fig-two-views.tex
 
 clean:
 	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out $(MAIN).toc \
