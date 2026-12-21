@@ -106,26 +106,8 @@
   \node[ttl] at (12.05,6.45) {(c) Grow-only set};
   \node[sub] at (12.05,6.08) {$(\mathcal{P}(\{\mathrm{true},\mathrm{false}\}), \subseteq)$};
 
-  % Upward cone capsules: neutral paper grey + darker intersection lens (matching fig-venn)
-  \begin{scope}
-    \fill[black!7, rounded corners=0.28cm, shift={(13.86,4.02)}, rotate=54]
-      (-1.08,-0.28) rectangle (1.08,0.28);
-    \fill[black!7, rounded corners=0.28cm, shift={(14.84,4.02)}, rotate=126]
-      (-1.08,-0.28) rectangle (1.08,0.28);
-  \end{scope}
-  \begin{scope}
-    \clip[rounded corners=0.28cm, shift={(13.86,4.02)}, rotate=54]
-      (-1.08,-0.28) rectangle (1.08,0.28);
-    \fill[black!18, rounded corners=0.28cm, shift={(14.84,4.02)}, rotate=126]
-      (-1.08,-0.28) rectangle (1.08,0.28);
-  \end{scope}
-  \draw[ftM, sM, line width=0.95pt, rounded corners=0.28cm, shift={(13.86,4.02)}, rotate=54]
-    (-1.08,-0.28) rectangle (1.08,0.28);
-  \draw[ftM, sM, line width=0.95pt, rounded corners=0.28cm, shift={(14.84,4.02)}, rotate=126]
-    (-1.08,-0.28) rectangle (1.08,0.28);
-
-  \node[ftM, lbl, anchor=east] at (13.48,4.44) {$\uparrow\{\mathrm{true}\}$};
-  \node[ftM, lbl, anchor=west] at (15.22,4.44) {$\uparrow\{\mathrm{false}\}$};
+  % Highlighted join vertex where upward cones overlap (mirrors Panel (a) rings)
+  \filldraw[fill=black!12, draw=ftM, sM, line width=1.05pt] (14.35,4.68) circle (0.22);
 
   % Diamond vertices & edges: lower skeleton black, upper healing merges ftM green
   \node[vdot] (c0) at (14.35,2.10) {};
@@ -137,11 +119,14 @@
   \draw[farr] (cT) -- (cTF);
   \draw[farr] (cF) -- (cTF);
 
+  \node[ftM, lbl, anchor=east] at (13.72,4.16) {$\uparrow\{\mathrm{true}\}$};
+  \node[ftM, lbl, anchor=west] at (14.98,4.16) {$\uparrow\{\mathrm{false}\}$};
+
   \node[lbl, anchor=north] at (14.35,1.96) {$\varnothing$};
-  \node[lbl, anchor=east] at (13.02,3.30) {$\{\mathrm{true}\}$};
-  \node[lbl, anchor=west] at (15.68,3.30) {$\{\mathrm{false}\}$};
+  \node[lbl, anchor=east] at (13.20,3.30) {$\{\mathrm{true}\}$};
+  \node[lbl, anchor=west] at (15.50,3.30) {$\{\mathrm{false}\}$};
   \node[lbl, black!70, anchor=center] at (14.35,3.35) {$\neg\mathrm{Cons}$};
-  \node[lbl, anchor=south, align=center] at (14.35,5.08)
+  \node[lbl, anchor=south, align=center] at (14.35,4.98)
     {\textcolor{black!70}{$\mathrm{Cons}$ (healed)}\\[-1pt]$\{\mathrm{true},\mathrm{false}\}$};
 
   % Verdict footer (c)
