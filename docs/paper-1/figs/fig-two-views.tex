@@ -54,13 +54,13 @@
   \node[sub] at (4.70,6.08) {$(\mathrm{List}(\Sigma), \sqsubseteq)$};
 
   % Upward cones: neutral paper grey fill + surgical ftM dash-dot boundary
-  \fill[black!7] (6.80,3.35) -- (5.08,5.12) -- (7.22,5.12) -- cycle;
-  \draw[ftM, sM, line width=0.95pt] (5.08,5.12) -- (6.80,3.35) -- (7.22,5.12);
-  \node[ftM, lbl, anchor=south] at (6.15,5.16) {$\uparrow x_1$};
+  \fill[black!7] (6.80,3.35) -- (4.94,5.12) -- (7.22,5.12) -- cycle;
+  \draw[ftM, sM, line width=0.95pt] (4.94,5.12) -- (6.80,3.35) -- (7.22,5.12);
+  \node[ftM, lbl, anchor=south] at (6.08,5.16) {$\uparrow x_1$};
 
-  \fill[black!7] (9.30,3.35) -- (8.88,5.12) -- (11.02,5.12) -- cycle;
-  \draw[ftM, sM, line width=0.95pt] (8.88,5.12) -- (9.30,3.35) -- (11.02,5.12);
-  \node[ftM, lbl, anchor=south] at (9.95,5.16) {$\uparrow x_2$};
+  \fill[black!7] (9.30,3.35) -- (8.88,5.12) -- (11.16,5.12) -- cycle;
+  \draw[ftM, sM, line width=0.95pt] (8.88,5.12) -- (9.30,3.35) -- (11.16,5.12);
+  \node[ftM, lbl, anchor=south] at (10.02,5.16) {$\uparrow x_2$};
 
   % Disjointness + permanent polarity label stacked cleanly inside white gap
   \node[lbl, anchor=center, align=center] at (8.05,4.66)
@@ -89,13 +89,13 @@
   \node[lbl, anchor=west, align=left] at (9.46,3.28)
     {$x_2 = p_2(x')$\\[-1.5pt]\textcolor{black!60}{$c \mathbin{+\!\!+} [e_2]$}};
 
-  % Future extensions inside cones (ftM green arrows, black labels)
-  \node[dot] (b1u) at (6.32,4.32) {};
-  \node[dot] (b2u) at (9.78,4.32) {};
+  % Future extensions centered inside their upward cones
+  \node[dot] (b1u) at (6.28,4.32) {};
+  \node[dot] (b2u) at (9.82,4.32) {};
   \draw[farr] (b1) -- (b1u);
   \draw[farr] (b2) -- (b2u);
-  \node[lbl, anchor=south] at (6.30,4.48) {$x_1 \mathbin{+\!\!+} u_1$};
-  \node[lbl, anchor=south] at (9.80,4.48) {$x_2 \mathbin{+\!\!+} u_2$};
+  \node[lbl, anchor=south] at (6.26,4.52) {$x_1 \mathbin{+\!\!+} u_1$};
+  \node[lbl, anchor=south] at (9.84,4.52) {$x_2 \mathbin{+\!\!+} u_2$};
 
   % Verdict footer (b)
   \node[lbl, anchor=north, align=center] at (8.05,0.75)
@@ -132,5 +132,5 @@
   % Verdict footer (c)
   \node[lbl, anchor=north, align=center] at (14.35,0.75)
     {$\varphi_{\mathrm{div}} \notin \textcolor{ftM}{\mathsf{M}}$\\[-1pt]%
-     \textcolor{black!60}{cones meet, breaks enduring}};
+     \textcolor{black!60}{cones meet; not enduring}};
 \end{tikzpicture}
