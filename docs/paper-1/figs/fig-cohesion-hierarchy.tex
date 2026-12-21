@@ -20,7 +20,6 @@
                  line width=0.95pt, sM, inner xsep=3.5pt, inner ysep=2.2pt},
     lbl/.style={inner sep=1.2pt},
     arr/.style={black!80, line width=0.9pt, -{Stealth[length=3.6pt]}},
-    chord/.style={black!35, line width=0.65pt, -{Stealth[length=3.0pt]}},
     iso/.style={black!55, line width=0.85pt, -{Stealth[length=3.8pt]}},
     epi/.style={black!85, line width=1.05pt, -{Stealth[length=3.6pt]Stealth[length=3.6pt]}},
     epiM/.style={ftM, line width=1.1pt, -{Stealth[length=3.6pt]Stealth[length=3.6pt]}},
@@ -155,7 +154,7 @@
   \node[dot] (r321) at (5.30,0.98) {};
   \draw[arr] (r301) -- (r311);
   \draw[arr] (r311) -- (r321);
-  \draw[chord] (r301) to[bend left=26] (r321);
+  \draw[arr] (r301) to[bend left=26] (r321);
   \node[lbl, anchor=north] at (3.20,0.82) {$[\,]$};
   \node[lbl, anchor=north] at (4.25,0.82) {$[e]$};
   \node[lbl, anchor=north] at (5.30,0.82) {$[e,e]$};
@@ -169,7 +168,7 @@
   \node[dot] (r322) at (9.70,0.98) {};
   \draw[arr] (r302) -- (r312);
   \draw[arr] (r312) -- (r322);
-  \draw[chord] (r302) to[bend left=26] (r322);
+  \draw[arr] (r302) to[bend left=26] (r322);
   \node[lbl, anchor=north] at (7.60,0.82) {$[\,]$};
   \node[lbl, anchor=north] at (8.65,0.82) {$[e]$};
   \node[lbl, anchor=north] at (9.70,0.82) {$[e,e]$};
@@ -183,7 +182,7 @@
   \node[dot] (r323) at (14.10,0.98) {};
   \draw[arr] (r303) -- (r313);
   \draw[arr] (r313) -- (r323);
-  \draw[chord] (r303) to[bend left=26] (r323);
+  \draw[arr] (r303) to[bend left=26] (r323);
   \node[lbl, anchor=north] at (12.00,0.82) {$[\,]$};
   \node[lbl, anchor=north] at (13.05,0.82) {$[e]$};
   \node[lbl, anchor=north] at (14.10,0.82) {$[e,e]$};
@@ -201,4 +200,19 @@
     {$3 \not\hookrightarrow 2$\\[-0.5pt]%
      \textcolor{black!60}{pullback}\\[-0.5pt]%
      \textcolor{black!60}{only}};
+
+  % ============== Compact one-line key strip ==============
+  \draw[black!25, line width=0.45pt] (0.0,0.28) -- (17.4,0.28);
+  \draw[arr] (0.10,-0.04) -- (0.62,-0.04);
+  \node[lbl, black!70, anchor=west] at (0.72,-0.04) {growth ($\rightsquigarrow$)};
+  \draw[iso] (2.82,-0.04) -- node[lbl, black!60, above=0.5pt] {$\sim$} (3.34,-0.04);
+  \node[lbl, black!70, anchor=west] at (3.44,-0.04) {isomorphism};
+  \draw[epi] (5.58,-0.04) -- (6.16,-0.04);
+  \node[lbl, black!70, anchor=west] at (6.26,-0.04) {surjection (fuses classes)};
+  \node[qapprox, minimum width=0.46cm, minimum height=0.22cm, inner sep=0pt] at (9.95,-0.04) {};
+  \node[lbl, black!70, anchor=west] at (10.30,-0.04) {fused $\approx$-class};
+  \node[qcoh, minimum width=0.46cm, minimum height=0.22cm, inner sep=0pt] at (12.82,-0.04) {};
+  \node[lbl, black!70, anchor=west] at (13.15,-0.04) {/};
+  \draw[epiM] (13.38,-0.04) -- (13.94,-0.04);
+  \node[lbl, black!70, anchor=west] at (14.04,-0.04) {$\equiv_*$ cohesion (\textcolor{ftM}{Grant~1})};
 \end{tikzpicture}
