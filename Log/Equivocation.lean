@@ -127,6 +127,29 @@ theorem divergence_monotone {G : Growth R} {G' : Growth R'}
   · exact hlin _ _ _ (htrans _ _ _ (hp₁ w w' hg) h) (hp₂ w w' hg)
   · exact hlin _ _ _ (hp₁ w w' hg) (htrans _ _ _ (hp₂ w w' hg) h)
 
+/-- **Down-linearity is necessary and sufficient for disagreement to endure
+    across all growth-preserving view pairs.** Over any transitive reflexive
+    record space `(R, G)` and nonempty context space `X`, `DownLinear G`
+    holds iff `divergeClaim G p₁ p₂` is monotone along every composite
+    growth `(R', G')` with growth-preserving projections `p₁, p₂ : R' → R`.
+    Forward is `divergence_monotone`; backward tests the canonical product
+    growth on `R × R` with `Prod.fst` and `Prod.snd`. -/
+theorem downLinear_iff_divergence_monotone {R X : Type} [Nonempty X]
+    (G : Growth R) (htrans : Transitive G.grow) :
+    DownLinear G ↔
+      ∀ {R' : Type} (G' : Growth R') (p₁ p₂ : R' → R),
+        (∀ w w', G'.grow w w' → G.grow (p₁ w) (p₁ w')) →
+        (∀ w w', G'.grow w w' → G.grow (p₂ w) (p₂ w')) →
+        Monotone (X := X) G' (divergeClaim G p₁ p₂) := by
+  refine ⟨fun hlin {R'} G' p₁ p₂ hp₁ hp₂ =>
+      @divergence_monotone R R' X G G' htrans hlin p₁ p₂ hp₁ hp₂,
+    fun h a b c hac hbc => Classical.byContradiction fun hnab => ?_⟩
+  obtain ⟨ξ⟩ := ‹Nonempty X›
+  let Gprod : Growth (R × R) :=
+    ⟨fun p q => G.grow p.1 q.1 ∧ G.grow p.2 q.2, fun p => ⟨G.refl p.1, G.refl p.2⟩⟩
+  exact h Gprod Prod.fst Prod.snd (fun _ _ hp => hp.1) (fun _ _ hp => hp.2)
+    (a, b) (c, c) ξ hnab ⟨hac, hbc⟩ (Or.inl (G.refl c))
+
 /-- Subsets of `Bool`, read as predicates, so the counterexample below needs
     no library beyond what `Core` already allows. -/
 private def BSub (a b : Bool → Prop) : Prop := ∀ x, a x → b x
