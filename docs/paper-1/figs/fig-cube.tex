@@ -83,10 +83,7 @@
     \node[vl, anchor=west, xshift=2pt, align=center] at (t011) {$\lD$\\[-2pt]\textcolor{ftD!85!black}{\textbf{witness}}};
     \node[vl, anchor=south, yshift=2pt, align=center] at (t111) {$\varnothing$};
     \node[lbl, rotate=90, align=center, font=\scriptsize] at (3.32,1.8) {context\\hidden};
-    \draw[draw=none] (t000) -- (t100) node[pos=0.5, below, sloped, ftD, font=\scriptsize\bfseries, inner sep=2pt] {CAP};
-    \node[ftG, font=\scriptsize\bfseries, anchor=east, inner sep=1pt] at (-0.5,0.9) {Rice};
-    \draw[draw=none] (0.35,-0.42) -- (2.68,1.00) node[pos=0.5, below, sloped, ftM, font=\scriptsize\bfseries, inner sep=2pt] {EON};
-    \node[lbl, anchor=north east, xshift=-0.35cm, yshift=-0.12cm, align=right] at (t000) {verifier as it is};
+    \node[lbl, anchor=north east, xshift=-0.25cm, yshift=-0.12cm, align=right] at (t000) {verifier as it is};
     \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {every parameter trivial};
   \end{scope}
 
@@ -95,11 +92,11 @@
     \node[ttl] at (-4.6,0.72) {The five verdict classes on the hidden-context face ($\Dcond \in S$)};
     \node[lbl, anchor=west] at (-4.6,0.36) {each icon shows (b)'s hidden face: {\color{black}$\bullet$} verifies, $\circ$ fails};
     % key
-    \fticon{(-2.75,-0.32)}{1}{1}{1}{1}
-    \node[lbl, anchor=north, font=\fontsize{6}{7}\selectfont] at (-2.96,-0.70) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
-    \node[lbl, anchor=east,  font=\fontsize{6}{7}\selectfont] at (-3.02,-0.32) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
-    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,-0.32) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
-    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,0.03) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
+    \fticon{(-3.10,-0.32)}{1}{1}{1}{1}
+    \node[lbl, anchor=north, font=\fontsize{6}{7}\selectfont] at (-3.31,-0.70) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=east,  font=\fontsize{6}{7}\selectfont] at (-3.37,-0.32) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.83,-0.32) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.83,0.03) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
     % the five
     \fticon{(-0.55,-0.32)}{1}{1}{1}{1}
     \node[anchor=north, align=center] at (-0.55,-0.72) {enduring\\[-1pt]\textcolor{black!60}{owes nothing}};
@@ -117,13 +114,13 @@
   \node[anchor=north west, inner sep=0pt] at (-4.6,-4.45) {%
     \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3pt}%
     \newcommand{\ftR}{\raggedright\hspace{0pt}}%
-    \begin{tabular}{@{}p{1.85cm}p{4.4cm}p{1.9cm}p{3.9cm}p{4.5cm}@{}}
+    \begin{tabular}{@{}p{1.85cm}p{4.3cm}p{1.85cm}p{4.15cm}p{4.4cm}@{}}
       \ftR\textcolor{black!60}{direction} & \ftR\textcolor{black!60}{condition} & \ftR\textcolor{black!60}{trusted party}
-        & \ftR\textcolor{black!60}{trilemma at its face} & \ftR\textcolor{black!60}{exit, short of changing the claim}\tabularnewline[1pt] \hline
+        & \ftR\textcolor{black!60}{limit / trilemma at its face} & \ftR\textcolor{black!60}{exit, short of changing the claim}\tabularnewline[1pt] \hline
       \ftR\textcolor{ftD}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftD}{\textbf{split}}
-        & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP: consistent, available, partitioned & \ftR record the context\tabularnewline
+        & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP motif: consistent, available, partitioned & \ftR record the context\tabularnewline
       \ftR\textcolor{ftG}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftG}{\textbf{power}}
-        & \ftR certifiability given context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice: sound, complete, automatic & \ftR stronger verifier power\tabularnewline
+        & \ftR certifiability given context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice--Shapiro: sound, complete, witnessable ($\Sigma^0_1$) & \ftR stronger verifier power\tabularnewline
       \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{reach}}
         & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR EON: eternal, offline, now & \ftR freeze growth (snapshot)\tabularnewline[3pt]
       \multicolumn{5}{@{}l@{}}{\footnotesize At every admissible setting $S$, verification equals absence of live owed trust: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$.}\tabularnewline

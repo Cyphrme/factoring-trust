@@ -17,8 +17,8 @@
   }
 
   % ============== Panel (a): Lone view (Theorem 6.4(1)) ==============
-  \node[ttl] at (0.0,6.05) {(a) Lone view};
-  \node[sub] at (0.0,5.68) {hidden peer $\xi \in \mathcal{Z}$};
+  \node[ttl] at (0.0,6.22) {(a) Lone view};
+  \node[sub] at (0.0,5.85) {hidden peer $\xi \in \mathcal{Z}$};
 
   \node[dot] (a0) at (2.05,2.00) {};
   \node[lbl, anchor=north] at (2.05,1.84) {$[\,]$};
@@ -48,17 +48,17 @@
      \textcolor{black!60}{\textcolor{ftD}{witness} (masks \textcolor{ftM}{watcher})}};
 
   % ============== Panel (b): Down-linear log (Thm. 6.4, Cor. 6.5) ==============
-  \node[ttl] at (4.70,6.05) {(b) Down-linear log};
-  \node[sub] at (4.70,5.68) {$(\mathrm{List}(\Sigma), \sqsubseteq)$};
+  \node[ttl] at (4.70,6.22) {(b) Down-linear log};
+  \node[sub] at (4.70,5.85) {$(\mathrm{List}(\Sigma), \sqsubseteq)$};
 
   % Clean open upward cones: neutral grey fill + ftM dash-dot boundary
-  \fill[black!7] (6.85,3.25) -- (5.55,4.90) -- (7.28,4.90) -- cycle;
-  \draw[ftM, sM, line width=0.95pt] (5.55,4.90) -- (6.85,3.25) -- (7.28,4.90);
-  \node[ftM, lbl, anchor=south] at (6.42,4.94) {$\uparrow x_1$};
+  \fill[black!7] (6.85,3.25) -- (5.55,4.90) -- (7.18,4.90) -- cycle;
+  \draw[ftM, sM, line width=0.95pt] (5.55,4.90) -- (6.85,3.25) -- (7.18,4.90);
+  \node[ftM, lbl, anchor=south] at (6.36,4.94) {$\uparrow x_1$};
 
-  \fill[black!7] (9.25,3.25) -- (8.82,4.90) -- (10.55,4.90) -- cycle;
-  \draw[ftM, sM, line width=0.95pt] (8.82,4.90) -- (9.25,3.25) -- (10.55,4.90);
-  \node[ftM, lbl, anchor=south] at (9.68,4.94) {$\uparrow x_2$};
+  \fill[black!7] (9.25,3.25) -- (8.92,4.90) -- (10.55,4.90) -- cycle;
+  \draw[ftM, sM, line width=0.95pt] (8.92,4.90) -- (9.25,3.25) -- (10.55,4.90);
+  \node[ftM, lbl, anchor=south] at (9.74,4.94) {$\uparrow x_2$};
 
   % Disjointness + permanent polarity label in wide white gap
   \node[lbl, anchor=center, align=center] at (8.05,4.42)
@@ -87,8 +87,8 @@
      \textcolor{black!60}{gossip discharges $\mathsf{D}$; forks never heal}};
 
   % ============== Panel (c): Grow-only set diamond (Prop. 6.6) ==============
-  \node[ttl] at (12.05,6.05) {(c) Grow-only set};
-  \node[sub] at (12.05,5.68) {$(\mathcal{P}(\{\mathrm{true},\mathrm{false}\}), \subseteq)$};
+  \node[ttl] at (12.05,6.22) {(c) Grow-only set};
+  \node[sub] at (12.05,5.85) {$(\mathcal{P}(\{\mathrm{true},\mathrm{false}\}), \subseteq)$};
 
   % Highlighted join vertex where upward cones overlap (mirrors Panel (a) rings)
   \filldraw[fill=black!12, draw=ftM, sM, line width=1.05pt] (14.35,4.58) circle (0.22);
