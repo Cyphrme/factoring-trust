@@ -1,8 +1,0 @@
-# Acknowledgment on the Use of AI {#sec-acknowledgment .unnumbered}
-
-<!-- Camera-ready: credit the colleague whose insight is the
-     attestation-addressed naming, by name (the head
-     supplies it). Omitted from the submission build for double-blind. -->
-
-The authors used Anthropic's Claude models throughout this work, in every section and appendix, the figures and the Lean development, for research, drafting and editing, and mechanization assistance. The authors directed the work, reviewed all AI-generated content, and are fully responsible for the content of this submission.$\claim{ack-ai}$
-<!-- obl:ack-ai final:directive via:the CFP's AI-disclosure requirements (system named: Anthropic's Claude models; sections: every section and appendix, figures, Lean; level: research, drafting and editing, mechanization assistance; authors' responsibility); wording per nrd 2026-10-15, kept minimal (CR231) -->
