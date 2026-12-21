@@ -12,14 +12,15 @@ the context** ($\mathsf{C}$), and **monotonicity** ($\mathsf{M}$).
 
 Each failed condition names the exact trust owed and the party who must carry
 it (witness, voucher, or watcher), places the obstruction on one face of the
-Boolean cube alongside CAP, Rice, and EON, and bounds every structural exit
-available to the designer. Conversely, oracle exactness forces cohesion on the
-commitment map, and enduring entry presence forces erasure-free state evolution
-(*monimographs*).
+Boolean cube alongside CAP, Rice–Shapiro, and EON, and bounds every structural
+exit available to the designer. Conversely, oracle exactness forces cohesion on
+the commitment map, and enduring entry presence forces erasure-free state
+evolution (*monimographs*).
 
 This repository is the canonical, self-contained home of the Lean 4
 mechanization and Paper 1 (*Factoring Trust: An Exact Representation of
 Verification*, targeting arXiv and *Logical Methods in Computer Science*).
+The latest compiled manuscript is at [`factoring-trust.pdf`](factoring-trust.pdf).
 
 ## Repository layout
 
@@ -41,6 +42,7 @@ owed, across four ranks:
 - `Checks.lean`, `Checks/`: build-enforced audit gates pinning flagship
   statements, zero custom axioms, zero trust escapes, Mathlib-free boundaries,
   rank ordering, and the core import closure (`Core/Foundation/`).
+- `factoring-trust.pdf`: latest compiled PDF render of Paper 1.
 - `docs/paper-1/`: LaTeX source (`lmcs.cls`), TikZ figures, bibliography, and
   `Makefile` for Paper 1.
 
