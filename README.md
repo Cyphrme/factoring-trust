@@ -76,3 +76,9 @@ Compile `docs/paper-1/main.pdf` or build a standalone arXiv source archive
 nix-shell --run "make -C docs/paper-1"
 nix-shell --run "make -C docs/paper-1 arxiv-bundle"
 ```
+
+## License
+
+The Lean 4 formalization is licensed under the Apache License, Version 2.0
+([`LICENSE`](LICENSE)). The manuscript (`docs/paper-1/`, `factoring-trust.pdf`)
+is licensed under CC BY 4.0.
