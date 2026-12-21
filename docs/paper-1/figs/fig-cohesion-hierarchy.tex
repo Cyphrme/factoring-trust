@@ -1,146 +1,204 @@
-% fig-cohesion-hierarchy: commitment-map kernel hierarchy and growth collapse
-% witnesses. Styled to match fig-venn and fig-cube (neutral greyscale fills,
-% Okabe-Ito semantic strokes, \footnotesize/\scriptsize typography, and a
-% hairline key band). Scaled to \textwidth via \resizebox.
+% fig-cohesion-hierarchy: functorial quotient tower of a reflexive growth
+% (X, ~>) and its action on three 3-record witnesses. Styled to match
+% fig-venn and fig-cube: achromatic greyscale fills, black base graphs,
+% and surgical Okabe-Ito green (ftM) reserved strictly for the cohesion
+% quotient (equiv_*) and transitivity collapse. Scaled via \resizebox.
 \begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize, line cap=butt]
-  \definecolor{ftM}{HTML}{009E73}% growth, reach, cohesion equiv_*
+  \definecolor{ftM}{HTML}{009E73}% growth closure, cohesion (equiv_*), transitivity
   \tikzset{
     ttl/.style={font=\footnotesize\bfseries, anchor=west},
     sub/.style={black!60, anchor=west},
+    colh/.style={font=\footnotesize\bfseries, anchor=south, align=center},
+    colsub/.style={black!60, anchor=north, align=center},
     sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
-    sApprox/.style={dash pattern=on 2.8pt off 1.6pt},
-    dot/.style={circle, fill=black, inner sep=0pt, minimum size=3.4pt},
+    sApprox/.style={dash pattern=on 2.6pt off 1.5pt},
+    dot/.style={circle, fill=black, inner sep=0pt, minimum size=3.3pt},
+    sdot/.style={circle, fill=black!75, inner sep=0pt, minimum size=2.8pt},
+    qapprox/.style={rounded corners=4.5pt, fill=black!9, draw=black!65,
+                    line width=0.85pt, sApprox, inner xsep=3.5pt, inner ysep=2.2pt},
+    qcoh/.style={rounded corners=4.5pt, fill=black!9, draw=ftM,
+                 line width=0.95pt, sM, inner xsep=3.5pt, inner ysep=2.2pt},
     lbl/.style={inner sep=1.2pt},
-    halo/.style={fill=white, inner sep=1.5pt},
-    garr/.style={ftM, line width=1.1pt, -{Stealth[length=4.2pt]}},
-    gchord/.style={ftM!45, line width=0.75pt, -{Stealth[length=3.4pt]}},
-    carr/.style={line width=0.95pt, -{Stealth[length=4.2pt]}},
+    arr/.style={black!80, line width=0.9pt, -{Stealth[length=3.6pt]}},
+    chord/.style={black!35, line width=0.65pt, -{Stealth[length=3.0pt]}},
+    iso/.style={black!55, line width=0.85pt, -{Stealth[length=3.8pt]}},
+    epi/.style={black!85, line width=1.05pt, -{Stealth[length=3.6pt]Stealth[length=3.6pt]}},
+    epiM/.style={ftM, line width=1.1pt, -{Stealth[length=3.6pt]Stealth[length=3.6pt]}},
   }
 
-  % ============== Panel (a): Kernel hierarchy of kappa ==============
-  \node[ttl] at (0.0,8.25) {(a) Commitment-map kernel hierarchy};
-  \node[sub] at (0.0,7.88) {classes of $\kappa : \mathcal{X} \to \mathcal{K}$ ordered by $\ker\kappa \subseteq \mathcal{X} \times \mathcal{X}$};
+  % ============== Top universal quotient tower header ==============
+  \node[ttl] at (0.0,7.88) {Canonical quotient tower of a reflexive growth $(\mathcal{X}, \rightsquigarrow)$};
+  \node[sub] at (0.0,7.51) {a commitment map $\kappa : \mathcal{X} \to \mathcal{K}$ lies in each class iff it factors through the corresponding quotient ($\Delta_{\mathcal{X}} \subseteq {\approx} \subseteq {\equiv_*}$)};
 
-  % Outer shell: cohesive (Grant 1 / oracle enduring exactness)
-  \fill[pattern=north east lines, pattern color=black!10]
-    (3.75,4.68) ellipse [x radius=3.65, y radius=2.55];
-  \draw[ftM, line width=1.2pt, sM]
-    (3.75,4.68) ellipse [x radius=3.65, y radius=2.55];
+  % Three column headers at x = 4.25, 8.65, 13.05
+  \node[colh] at (4.25,6.68) {$\mathcal{X} = \mathcal{X}/\Delta_{\mathcal{X}}$};
+  \node[colsub] at (4.25,6.34) {\textbf{\textcolor{black}{binding}} ($\ker\kappa = \Delta_{\mathcal{X}}$)\\[-1pt]oracle snapshots};
 
-  % Middle shell: admits exact extension check E (ker kappa <= approx)
-  \filldraw[fill=black!7, draw=black!55, line width=1.0pt, sApprox]
-    (3.22,4.28) ellipse [x radius=2.58, y radius=1.74];
+  \node[colh] at (8.65,6.68) {$\mathcal{X}/{\approx}$};
+  \node[colsub] at (8.65,6.34) {\textbf{\textcolor{black}{exact $E$}} ($\ker\kappa \subseteq {\approx}$)\\[-1pt]neighbourhood quotient};
 
-  % Inner core: binding / injective (ker kappa = Delta_X)
-  \filldraw[fill=black!16, draw=black, line width=1.2pt, solid]
-    (2.68,3.86) ellipse [x radius=1.52, y radius=1.02];
+  \node[colh, text=ftM] at (13.05,6.68) {$\mathcal{X}/{\equiv_*}$};
+  \node[colsub] at (13.05,6.34) {\textbf{\textcolor{ftM}{cohesive}} (Grant~1, $\ker\kappa \subseteq {\equiv_*}$)\\[-1pt]oracle enduring};
 
-  % Shell headers (clean halo over hatch in outer annulus)
-  \node[halo, align=center] at (3.42,6.56)
-    {\textbf{\textcolor{ftM}{cohesive}} \textcolor{black!60}{(Grant~1)}\\[-1pt]%
-     $\ker\kappa \subseteq {\equiv_*}$};
-  \node[lbl, align=center] at (2.82,5.40)
-    {\textbf{exact $E$}\\[-1pt]%
-     $\ker\kappa \subseteq {\approx}$};
-  \node[lbl, align=center] at (2.68,4.06)
-    {\textbf{binding}\\[-1pt]%
-     $\ker\kappa = \Delta_{\mathcal{X}}$\\[-1pt]%
-     \textcolor{black!60}{oracle snapshots}};
+  % Header quotient arrows
+  \draw[epi] (5.55,6.84) --
+    node[lbl, above=1.5pt] {$q_{\approx}$}
+    node[lbl, black!60, below=1.5pt, align=center] {iso.\ iff $\approx$ sep.} (7.35,6.84);
+  \draw[epiM] (9.95,6.84) --
+    node[lbl, ftM, above=1.5pt] {$q_{*}$}
+    node[lbl, ftM, below=1.5pt, align=center] {iso.\ if transitive} (11.75,6.84);
 
-  % Inward collapse arrows along upper-right diagonal
-  \draw[carr, ftM] (5.96,6.70) --
-    node[halo, text=ftM, sloped, above=2pt] {transitive} (4.86,5.60);
-  \draw[carr, black!65] (4.86,5.60) --
-    node[lbl, text=black!65, sloped, above=2pt] {$\approx$ separates} (3.66,4.60);
+  % Hairline rule separating tower header from witness matrix
+  \draw[black!45, line width=0.5pt] (0.0,5.58) -- (17.4,5.58);
 
-  % Concrete inhabitants in all four regions
-  \node[dot] (iCore) at (2.02,3.22) {};
-  \node[lbl, anchor=west] at (2.12,3.22) {$\mathrm{id}$ \textcolor{black!60}{(b3)}};
+  % ============== Row 1: Triad (Delta = approx < equiv_*) ==============
+  \node[lbl, anchor=west, align=left] at (0.0,4.68)
+    {\textbf{(1) Triad}\\[-0.5pt]%
+     \textcolor{black!60}{non-transitive}\\[-0.5pt]%
+     $\Delta = {\approx} \subsetneq {\equiv_*}$};
 
-  \node[dot] (iMid) at (4.46,3.96) {};
-  \node[lbl, anchor=west, align=left] at (4.56,3.89)
-    {$\kappa_{\mathrm{set}}$\\[-1.5pt]\textcolor{black!60}{(b2)}};
+  % Row 1, Col 1: 3 nodes a <-> b -> c
+  \node[dot] (r1a1) at (3.20,4.68) {};
+  \node[dot] (r1b1) at (4.25,4.68) {};
+  \node[dot] (r1c1) at (5.30,4.68) {};
+  \draw[arr] (r1a1) to[bend left=26] (r1b1);
+  \draw[arr] (r1b1) to[bend left=26] (r1a1);
+  \draw[arr] (r1b1) -- (r1c1);
+  \node[lbl, anchor=north] at (3.20,4.52) {$a$};
+  \node[lbl, anchor=north] at (4.25,4.52) {$b$};
+  \node[lbl, anchor=north] at (5.30,4.52) {$c$};
 
-  \node[dot] (iOut) at (6.05,4.48) {};
-  \node[halo, anchor=west, align=left] at (6.16,4.41)
-    {$\kappa_{\mathrm{triad}}$\\[-1.5pt]\textcolor{black!60}{(b1)}};
+  % Row 1, Arrow 1->2: isomorphism
+  \draw[iso] (5.95,4.68) -- node[lbl, black!60, above=1.5pt] {$\sim$} (6.95,4.68);
 
-  \node[dot] (iExt) at (5.05,1.98) {};
-  \node[lbl, anchor=west, align=left] at (5.16,1.96)
-    {$\kappa : \mathrm{List}(\Sigma) \to 2$\\[-1pt]%
-     \textcolor{black!60}{pullback only (Thm.~\ref{thm:pullback})}};
+  % Row 1, Col 2: still 3 nodes a <-> b -> c
+  \node[dot] (r1a2) at (7.60,4.68) {};
+  \node[dot] (r1b2) at (8.65,4.68) {};
+  \node[dot] (r1c2) at (9.70,4.68) {};
+  \draw[arr] (r1a2) to[bend left=26] (r1b2);
+  \draw[arr] (r1b2) to[bend left=26] (r1a2);
+  \draw[arr] (r1b2) -- (r1c2);
+  \node[lbl, anchor=north] at (7.60,4.52) {$a$};
+  \node[lbl, anchor=north] at (8.65,4.52) {$b$};
+  \node[lbl, anchor=north] at (9.70,4.52) {$c$};
 
-  % ============== Panel (b): Three 3-record growth witnesses ==============
-  \node[ttl] at (8.45,8.25) {(b) Three-record growth witnesses};
-  \node[sub] at (8.45,7.88) {how $\Delta_{\mathcal{X}}$, $\approx$, and $\equiv_*$ separate and collapse};
+  % Row 1, Arrow 2->3: cohesion collapse (ftM)
+  \draw[epiM] (10.35,4.68) -- node[lbl, ftM, below=2pt] {$\kappa_{\mathrm{triad}}$} (11.35,4.68);
 
-  % ---- (b1) Triad: Delta = approx < equiv_* (Example 2.7) ----
-  \fill[pattern=north east lines, pattern color=black!10, rounded corners=7pt]
-    (8.62,6.12) rectangle (10.88,7.14);
-  \draw[ftM, line width=1.0pt, sM, rounded corners=7pt]
-    (8.62,6.12) rectangle (10.88,7.14);
-  \node[dot] (tA) at (9.02,6.63) {};
-  \node[dot] (tB) at (10.48,6.63) {};
-  \node[dot] (tC) at (12.00,6.63) {};
-  \draw[garr] (tA) to[bend left=24] (tB);
-  \draw[garr] (tB) to[bend left=24] (tA);
-  \draw[garr] (tB) -- (tC);
-  \node[lbl, anchor=north] at (9.02,6.44) {$a$};
-  \node[lbl, anchor=north] at (10.48,6.44) {$b$};
-  \node[lbl, anchor=north] at (12.00,6.44) {$c$};
-  \node[lbl, anchor=west, align=left] at (12.50,6.63)
-    {\textbf{(b1) Triad} \textcolor{black!60}{(Exa.~\ref{exa:triad})}\\[-0.5pt]%
-     $\Delta = {\approx} \subsetneq {\equiv_*}$\\[-0.5pt]%
-     \textcolor{black!60}{$\kappa_{\mathrm{triad}}$: cohesive, no exact $E$}};
+  % Row 1, Col 3: 2 nodes {a,b} -> {c}
+  \node[qcoh] (r1ab3) at (12.42,4.68) {$\{a,b\}$};
+  \node[dot] (r1c3) at (14.00,4.68) {};
+  \draw[arr] (r1ab3) -- (r1c3);
+  \node[lbl, anchor=north] at (14.00,4.52) {$\{c\}$};
 
-  % ---- (b2) Element inclusion <=_ent: Delta < approx = equiv_* ----
-  \fill[pattern=north east lines, pattern color=black!10, rounded corners=8pt]
-    (10.66,3.78) rectangle (12.16,5.42);
-  \draw[ftM, line width=1.0pt, sM, rounded corners=8pt]
-    (10.66,3.78) rectangle (12.16,5.42);
-  \filldraw[fill=black!7, draw=black!55, line width=0.85pt, sApprox, rounded corners=5.5pt]
-    (10.75,3.87) rectangle (12.07,5.33);
-  \node[dot] (e0) at (9.02,4.60) {};
-  \node[dot] (e1) at (11.08,5.08) {};
-  \node[dot] (e2) at (11.08,4.12) {};
-  \draw[garr] (e0) -- (e1);
-  \draw[garr] (e0) -- (e2);
-  \draw[garr] (e1) to[bend left=24] (e2);
-  \draw[garr] (e2) to[bend left=24] (e1);
-  \node[lbl, anchor=east] at (8.86,4.60) {$[]$};
-  \node[lbl, anchor=west] at (11.24,5.08) {$[e]$};
-  \node[lbl, anchor=west] at (11.24,4.12) {$[e,e]$};
-  \node[lbl, anchor=west, align=left] at (12.50,4.60)
-    {\textbf{(b2) Element incl.\ $\subseteq_{\mathrm{ent}}$}\\[-0.5pt]%
-     $\Delta \subsetneq {\approx} = {\equiv_*}$\\[-0.5pt]%
-     \textcolor{black!60}{$\kappa_{\mathrm{set}}$: exact $E$, not binding}};
+  % Row 1 right summary
+  \node[lbl, anchor=west, align=left] at (14.85,4.68)
+    {$3 \xrightarrow{\sim} 3 \twoheadrightarrow 2$\\[-0.5pt]%
+     \textcolor{black!60}{cohesive, no exact $E$}};
 
-  % ---- (b3) Prefix log <=: Delta = approx = equiv_* (Prop. 3.10) ----
-  \node[dot] (p0) at (9.02,2.55) {};
-  \node[dot] (p1) at (10.48,2.55) {};
-  \node[dot] (p2) at (12.00,2.55) {};
-  \draw[garr] (p0) -- (p1);
-  \draw[garr] (p1) -- (p2);
-  \draw[gchord] (p0) to[bend left=26] (p2);
-  \node[lbl, anchor=north] at (9.02,2.38) {$[]$};
-  \node[lbl, anchor=north] at (10.48,2.38) {$[e]$};
-  \node[lbl, anchor=north] at (12.00,2.38) {$[e,e]$};
-  \node[lbl, anchor=west, align=left] at (12.50,2.55)
-    {\textbf{(b3) Prefix log $\sqsubseteq$} \textcolor{black!60}{(Prop.~\ref{prop:log-basics})}\\[-0.5pt]%
-     $\Delta = {\approx} = {\equiv_*}$\\[-0.5pt]%
-     \textcolor{black!60}{binding $=$ exact $E$ $=$ cohesive}};
+  % Subtle row divider
+  \draw[black!15, line width=0.4pt] (0.0,3.82) -- (17.4,3.82);
 
-  % ============== Bottom key strip (matching fig-cube) ==============
-  \node[anchor=north west, inner sep=0pt] at (0.0,1.50) {%
-    \renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}%
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{6.9cm}@{}}
-      \textcolor{black!60}{commitment class} & \textcolor{black!60}{kernel bound}
-        & \textcolor{black!60}{region / envelope} & \textcolor{black!60}{exact characterization}\tabularnewline[1pt] \hline
-      \textbf{binding}
-        & $\ker\kappa = \Delta_{\mathcal{X}}$ & solid black, grey core & uniform oracle snapshot verification (Thm.~\ref{thm:cohesion}(3))\tabularnewline
-      \textbf{exact $E$}
-        & $\ker\kappa \subseteq {\approx}$ & dashed grey, light tint & sound \& complete extension check $E$ (Prop.~\ref{prop:ker-nbhd}(1))\tabularnewline
-      \textcolor{ftM}{\textbf{cohesive}} \textcolor{black!60}{(Grant~1)}
-        & $\ker\kappa \subseteq {\equiv_*}$ & \textcolor{ftM}{green dash-dot}, hatched & uniform oracle enduring verification (Thm.~\ref{thm:cohesion}(1))\tabularnewline
-    \end{tabular}};
+  % ============== Row 2: Element inclusion (Delta < approx = equiv_*) ==============
+  \node[lbl, anchor=west, align=left] at (0.0,2.85)
+    {\textbf{(2) Element incl.\ $\subseteq_{\mathrm{ent}}$}\\[-0.5pt]%
+     \textcolor{black!60}{transitive, non-antisym.}\\[-0.5pt]%
+     $\Delta \subsetneq {\approx} = {\equiv_*}$};
+
+  % Row 2, Col 1: 3 nodes [] -> [e] <-> [e,e]
+  \node[dot] (r201) at (3.32,2.85) {};
+  \node[dot] (r211) at (4.65,3.30) {};
+  \node[dot] (r221) at (4.65,2.40) {};
+  \draw[arr] (r201) -- (r211);
+  \draw[arr] (r201) -- (r221);
+  \draw[arr] (r211) to[bend left=24] (r221);
+  \draw[arr] (r221) to[bend left=24] (r211);
+  \node[lbl, anchor=north] at (3.32,2.67) {$[]$};
+  \node[lbl, anchor=west] at (4.79,3.30) {$[e]$};
+  \node[lbl, anchor=west] at (4.79,2.40) {$[e,e]$};
+
+  % Row 2, Arrow 1->2: approx collapse (black)
+  \draw[epi] (5.95,2.85) -- node[lbl, below=2pt] {$\kappa_{\mathrm{set}}$} (6.95,2.85);
+
+  % Row 2, Col 2: 2 nodes [] -> {[e],[e,e]}
+  \node[dot] (r202) at (7.68,2.85) {};
+  \node[qapprox] (r212) at (9.22,2.85) {$\{[e],[e,e]\}$};
+  \draw[arr] (r202) -- (r212);
+  \node[lbl, anchor=north] at (7.68,2.69) {$[]$};
+
+  % Row 2, Arrow 2->3: isomorphism
+  \draw[iso] (10.35,2.85) -- node[lbl, black!60, above=1.5pt] {$\sim$} (11.35,2.85);
+
+  % Row 2, Col 3: 2 nodes [] -> {[e],[e,e]}
+  \node[dot] (r203) at (12.08,2.85) {};
+  \node[qcoh] (r213) at (13.62,2.85) {$\{[e],[e,e]\}$};
+  \draw[arr] (r203) -- (r213);
+  \node[lbl, anchor=north] at (12.08,2.69) {$[]$};
+
+  % Row 2 right summary
+  \node[lbl, anchor=west, align=left] at (14.85,2.85)
+    {$3 \twoheadrightarrow 2 \xrightarrow{\sim} 2$\\[-0.5pt]%
+     \textcolor{black!60}{exact $E$, not binding}};
+
+  % Subtle row divider
+  \draw[black!15, line width=0.4pt] (0.0,1.88) -- (17.4,1.88);
+
+  % ============== Row 3: Prefix log (Delta = approx = equiv_*) ==============
+  \node[lbl, anchor=west, align=left] at (0.0,0.98)
+    {\textbf{(3) Prefix log $\sqsubseteq$}\\[-0.5pt]%
+     \textcolor{black!60}{partial order}\\[-0.5pt]%
+     $\Delta = {\approx} = {\equiv_*}$};
+
+  % Row 3, Col 1: 3 nodes [] -> [e] -> [e,e]
+  \node[dot] (r301) at (3.20,0.98) {};
+  \node[dot] (r311) at (4.25,0.98) {};
+  \node[dot] (r321) at (5.30,0.98) {};
+  \draw[arr] (r301) -- (r311);
+  \draw[arr] (r311) -- (r321);
+  \draw[chord] (r301) to[bend left=26] (r321);
+  \node[lbl, anchor=north] at (3.20,0.82) {$[]$};
+  \node[lbl, anchor=north] at (4.25,0.82) {$[e]$};
+  \node[lbl, anchor=north] at (5.30,0.82) {$[e,e]$};
+
+  % Row 3, Arrow 1->2: isomorphism
+  \draw[iso] (5.95,0.98) -- node[lbl, black!60, above=1.5pt] {$\sim$} (6.95,0.98);
+
+  % Row 3, Col 2: 3 nodes [] -> [e] -> [e,e]
+  \node[dot] (r302) at (7.60,0.98) {};
+  \node[dot] (r312) at (8.65,0.98) {};
+  \node[dot] (r322) at (9.70,0.98) {};
+  \draw[arr] (r302) -- (r312);
+  \draw[arr] (r312) -- (r322);
+  \draw[chord] (r302) to[bend left=26] (r322);
+  \node[lbl, anchor=north] at (7.60,0.82) {$[]$};
+  \node[lbl, anchor=north] at (8.65,0.82) {$[e]$};
+  \node[lbl, anchor=north] at (9.70,0.82) {$[e,e]$};
+
+  % Row 3, Arrow 2->3: isomorphism
+  \draw[iso] (10.35,0.98) -- node[lbl, black!60, above=1.5pt] {$\sim$} (11.35,0.98);
+
+  % Row 3, Col 3: 3 nodes [] -> [e] -> [e,e]
+  \node[dot] (r303) at (12.00,0.98) {};
+  \node[dot] (r313) at (13.05,0.98) {};
+  \node[dot] (r323) at (14.10,0.98) {};
+  \draw[arr] (r303) -- (r313);
+  \draw[arr] (r313) -- (r323);
+  \draw[chord] (r303) to[bend left=26] (r323);
+  \node[lbl, anchor=north] at (12.00,0.82) {$[]$};
+  \node[lbl, anchor=north] at (13.05,0.82) {$[e]$};
+  \node[lbl, anchor=north] at (14.10,0.82) {$[e,e]$};
+
+  % Row 3 right: 3 -> 3 -> 3 and pigeonhole failure into 2-element digest
+  \draw[black!60, densely dotted, line width=0.95pt, -{Stealth[length=3.6pt]}]
+    (14.48,0.98) -- node[lbl, black!70, above=1.5pt] {$\kappa$} (15.32,0.98);
+  \filldraw[fill=black!7, draw=black!50, line width=0.7pt, rounded corners=3pt]
+    (15.42,0.62) rectangle (16.02,1.34);
+  \node[sdot] at (15.62,1.14) {};
+  \node[sdot] at (15.62,0.82) {};
+  \node[lbl, black!75, anchor=west] at (15.70,1.14) {$0$};
+  \node[lbl, black!75, anchor=west] at (15.70,0.82) {$1$};
+  \node[lbl, anchor=west, align=left] at (16.12,0.98)
+    {$3 \not\hookrightarrow 2$\\[-0.5pt]%
+     \textcolor{black!60}{pullback}\\[-0.5pt]%
+     \textcolor{black!60}{only}};
 \end{tikzpicture}
