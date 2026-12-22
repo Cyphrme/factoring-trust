@@ -14,8 +14,10 @@ Each failed condition identifies the trust owed by a claim (witness, voucher, or
 watcher), corresponds to one impossibility face of the Boolean cube (the CAP
 indistinguishability obstruction, the Kleene / Rice–Shapiro $\Sigma^0_1$
 boundary, and the EON trilemma), and bounds every structural exit available to a
-system designer. Dually, oracle exactness forces cohesion on the commitment map
-and erasure-free state evolution (*monimographs*) on entry-bearing records.
+system designer. Dually, oracle exactness on determined monotone claims forces
+cohesion on the commitment map, and demanding enduring verification of every
+entry's presence forces erasure-free state evolution (*monimographs*) on
+entry-bearing records.
 
 The compiled Paper 1 manuscript is at [`factoring-trust.pdf`](factoring-trust.pdf).
 
