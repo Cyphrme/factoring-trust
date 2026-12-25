@@ -10,6 +10,7 @@ defaultTargets = ["Core", "Log", "Effective", "Evidence", "Checks"]
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
+warningAsError = true
 
 # Only `Effective` imports Mathlib; `Core`, `Log` and `Evidence` stay
 # Mathlib-free (checked by `Checks/Roots.lean`).
