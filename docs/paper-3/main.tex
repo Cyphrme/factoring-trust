@@ -1,0 +1,284 @@
+\documentclass{lmcs}
+
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usetikzlibrary{arrows.meta,patterns,positioning}
+
+% Core semantic notation macros (aligned with Papers 1 and 2).
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\Dcond}{\mathsf{D}}
+\newcommand{\Ccond}{\mathsf{C}}
+\newcommand{\Mcond}{\mathsf{M}}
+\newcommand{\Ver}{\mathrm{Ver}}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\Dec}{\mathrm{Dec}}
+\newcommand{\Fn}{\mathrm{Fn}}
+
+\begin{document}
+
+\title[Provenance Closures and Defeasible Admission]{Provenance Closures and Defeasible Admission}
+
+\author[T.~DeHerrera]{Tim DeHerrera}
+\author[Z.~Collier]{Zach Collier}
+\address{Cypherpunk LLC}
+\email{tim@nrd.sh, zamicol@gmail.com}
+
+\ACMCCS{[Theory of computation]: Logic---Logic and verification; [Security and privacy]: Formal methods and theory of security---Formal security models; Software and application security---Software security engineering}
+\amsclass{03B70, 68Q60}
+\keywords{provenance, software supply chain, defeasible reasoning, attestation, trust anchors, verification, Lean~4}
+
+\begin{abstract}
+% Working scaffold abstract.
+Artifacts in software supply chains, formal builds, and cryptographic deployments rest on dependency graphs whose provenance is not determined by artifact content alone. Specializing the verification model of Paper~1 to append-only evidence records---where only determination ($\Dcond$) varies---we develop an order theory of provenance closures. Parts move monotonically through four grades (\emph{anonymous}, \emph{attested}, \emph{closed}, and \emph{given} seeds), demarcated by two landmarks: the \emph{provenance threshold} (which we characterize as determination of the party relied on) and \emph{standing on the seeds}. We prove \emph{Grounding}: declared seeds form the irreducible minimum open surface, exact attainability is governed by five independent conditions, and the count of remaining non-seed parts falls monotonically to zero precisely at seed grounding. Classifying each derived step by how it was admitted---entailed deduction versus defeasible presumption---splits every closure past the provenance threshold exclusively into \emph{bounded} and \emph{defeasible} classes and yields a refutation-sorting theorem: every admitted refutation either strikes a presumption or contradicts a bounded part. We further formalize six presentation faults (showing that content addressing eliminates all naming faults globally while naming collisions remain non-local across unions), construct a greatest fault-free core for local faults, and couple evidence closure to the calculated types of Paper~2 via the forced closing check. Alongside build-surety and release realizations, a worked cryptographic provenance example contrasts bounded information-theoretic authentication against defeasible computational primitives. Every theorem is machine-checked in Lean~4 on a Mathlib-free \texttt{Evidence} library with zero custom axioms.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}\label{sec:intro}
+% ============================================================================
+
+% TODO: Motivate provenance closures across software supply chains (slsa, sigstore),
+% build reproducibility (thompson-1984), trust anchors (rfc5914), and cryptographic
+% deployments: when can an artifact graph be driven down to explicit seeds, and what
+% happens structurally when a premise is later refuted?
+
+\subsection{Main results}\label{subsec:intro-results}
+% TODO: Summarize the five core contributions:
+% (1) Four-grade lattice, provenance threshold as determination of who, and
+%     dual-species basis necessity (attestation + corroboration).
+% (2) Grounding (attainable_iff, five-way independence, seeds_least, owedCount).
+% (3) Bounded vs. Defeasible admission and refutation sorting (strikes_or_contradicts,
+%     bounded_sound_valid).
+% (4) Six presentation faults, content-addressing immunity (identified_no_naming_fault),
+%     collision non-locality, and greatest fault-free core.
+% (5) One-way coupling to Paper 2's calculated types (standsOnSeeds_verifiable vs.
+%     endures_not_closed), plus build, release, and cryptographic worked examples.
+
+\subsection{Scope and mechanization}\label{subsec:intro-scope}
+% TODO: Unified Lean 4 workspace with Papers 1--2; Mathlib-free Evidence/;
+% Effective/Release.lean bridging to Effective/Language.lean; 0 warnings, 0 custom axioms.
+% Note why only determination varies here (no polynomial stratum needed).
+
+% ============================================================================
+\section{Evidence Records, Grades, and Landmarks}\label{sec:records}
+% ============================================================================
+
+\subsection{Dependency closures, evidence records, and policies}\label{subsec:rec-model}
+% Modules: Evidence/Node.lean, Evidence/Items.lean, Evidence/Distinct.lean.
+% Declarations: Node, depclosure, parts, Identified, Item (vouch/attestation,
+% corroboration), EvidenceRecord, Policy.
+% Terminology note: paper writes attestation/attested/attester where Lean uses
+% vouch/vouched/admittedVoucher.
+
+\subsection{Four grades and the two landmarks}\label{subsec:rec-grades}
+% Modules: Evidence/Classify.lean, Evidence/Claim.lean, Evidence/Accounting.lean,
+% Evidence/Partition.lean.
+% Declarations: established, corroborated, classify, landmarks_injective,
+% grades_coarsest, closedClaim_monotone, closedClaim_not_determined,
+% openSurface, basis, ProvenanceThreshold, StandsOnSeeds,
+% provenanceThreshold_iff_reliedOn_determined, closed_carries_corroboration_in_basis,
+% closed_carries_vouch_in_basis, standsOnSeeds_enduring.
+
+\begin{thm}[Provenance threshold as determination of the party relied on]\label{thm:threshold}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:}
+\texttt{\footnotesize Evidence.provenanceThreshold\_iff\_reliedOn\_determined},\\
+\texttt{\footnotesize Evidence.standsOnSeeds\_enduring}.
+\end{thm}
+
+% ============================================================================
+\section{Grounding: Seeds as the Least Open Surface}\label{sec:grounding}
+% ============================================================================
+
+\subsection{Weakest link and non-heredity of the threshold}\label{subsec:gnd-weakest}
+% Module: Evidence/Grounding.lean.
+% Declarations: localOk, closed_iff_weakest_link, standsOnSeeds_iff_closed_or_seed,
+% provenanceThreshold_not_hereditary, classify_rank_monotone,
+% standsOnSeeds_mono_evidence, standsOnSeeds_of_subset.
+
+\subsection{Attainability, \texorpdfstring{\texttt{seeds\_least}}{seeds\_least}, and distance}\label{subsec:gnd-attain}
+% Modules: Evidence/Grounding.lean, Evidence/Realization.lean.
+% Declarations: fullEvidence, vouchAll, attainable_iff,
+% provenanceThreshold_attainable_iff, attainable_conditions_independent,
+% seeds_least, owedCount_anti, owedCount_eq_zero_iff;
+% openSurface_not_function_of_record, openSurface_of_linRecord.
+
+\begin{thm}[Grounding and exact attainability]\label{thm:grounding}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:}
+\texttt{\footnotesize Evidence.attainable\_iff},
+\texttt{\footnotesize Evidence.seeds\_least},\\
+\texttt{\footnotesize Evidence.owedCount\_eq\_zero\_iff}.
+\end{thm}
+
+% ============================================================================
+\section{Admission, Refutation, and the Bounded/Defeasible Split}\label{sec:admission}
+% ============================================================================
+
+\subsection{Entailed versus presumed steps}\label{subsec:adm-modes}
+% Module: Evidence/Premises.lean.
+% Declarations: SomePart, AllParts, defeasibleStep, Bounded, Defeasible,
+% not_bounded_and_defeasible, bounded_or_defeasible_of_provenanceThreshold,
+% neither_iff, admission_kept, bounded_admission_kept.
+% Connect step modes to Paper 1's Write-once dual repairs of determination
+% (Factoring.det_below, Factoring.det_above).
+
+\subsection{Refutation sorting, the seal, and bounded soundness}\label{subsec:adm-sort}
+% Modules: Evidence/Premises.lean, Evidence/BoundedSound.lean.
+% Declarations: Struck, Contradicted, strikes_or_contradicts, Sealed,
+% sealedPart_never_refuted, strikeable_iff_of_provenanceThreshold,
+% claim_of_sound_steps, bounded_sound_valid.
+
+\begin{thm}[Refutation sorting and bounded validity]\label{thm:sort}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:} \texttt{\footnotesize Evidence.strikes\_or\_contradicts},
+\texttt{\footnotesize Evidence.bounded\_sound\_valid}.
+\end{thm}
+
+% ============================================================================
+\section{Presentation Faults and the Fault-Free Core}\label{sec:faults}
+% ============================================================================
+
+\subsection{Six named defects and content addressing}\label{subsec:flt-six}
+% Module: Evidence/Faults.lean.
+% Declarations: circularPart, shadowed, equivocal, unentailed, inflated,
+% accommodated, identified_no_naming_fault, collision_not_union_closed.
+
+\subsection{Durability, curability, and the greatest fault-free core}\label{subsec:flt-core}
+% Module: Evidence/Faults.lean.
+% Declarations: accommodated_mono, inflated_anti, core, core_faultFree, core_greatest.
+
+\begin{thm}[Content-addressing immunity and greatest fault-free core]\label{thm:faults}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:} \texttt{\footnotesize Evidence.identified\_no\_naming\_fault},
+\texttt{\footnotesize Evidence.core\_greatest}.
+\end{thm}
+
+% ============================================================================
+\section{Coupling Evidence to Calculated Types}\label{sec:coupling}
+% ============================================================================
+
+% Modules: Evidence/Grounding.lean (closed_iff_owes_nothing), Evidence/Endures.lean,
+% Evidence/Closure.lean, Effective/Release.lean.
+% Declarations: owesNothing, closed_iff_owes_nothing, Endures.closed_endures,
+% Endures.endures_not_closed, claim_iff_closure, roots_iff_parts,
+% Endures.standsOnSeeds_parts_full, standsOnSeeds_verifiable.
+% Reference Paper 2's Effective.Language.owesNothing_forced.
+
+\begin{cor}[Closure--endurance coupling and one-way separation]\label{cor:coupling}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:} \texttt{\footnotesize Evidence.standsOnSeeds\_verifiable},
+\texttt{\footnotesize Evidence.Endures.endures\_not\_closed}.
+\end{cor}
+
+% ============================================================================
+\section{Domain Realizations and Worked Examples}\label{sec:domains}
+% ============================================================================
+
+\subsection{An admission-by-admission closure trace}\label{subsec:dom-trace}
+% Module: Evidence/Trace.lean.
+% 8-part, 3-seed, 10-step trace (v4 c4 v5 v7 c5 c6 v6 v8 c7 c8) verified by
+% decide +kernel; source of the paper's closure figure.
+
+\subsection{Software build surety and release admission}\label{subsec:dom-surety}
+% Modules: Evidence/SuretyLite.lean (surety_ceiling, w1--w4),
+% Effective/Release.lean (lemmaL_verifies, release_never_stands, inhabited).
+% Cite: slsa, sigstore, thompson-1984.
+
+\subsection{Worked example: cryptographic provenance}\label{subsec:dom-crypto}
+% Domain reading illustrating Bounded vs. Defeasible admission (Premises, Faults,
+% BoundedSound) across information-theoretic and computational cryptography.
+% TODO(bib): add Carter-Wegman 1979, Wegman-Carter 1981, BLAKE3 spec,
+% grounding-necessity companion.
+
+\begin{exa}[Bounded information-theoretic authentication vs.\ defeasible computational primitives]\label{exa:crypto-provenance}
+We contrast two cryptographic artifact closures past the provenance threshold:
+\begin{enumerate}
+  \item \emph{Bounded closure (Carter--Wegman / one-time-pad authentication).}
+        The declared seeds (\texttt{ground \_ true}) are operational: a physical entropy
+        source, uniform key selection $(a, b) \in \mathbb{F}_q^2$, and single-use key
+        discipline. Each derived step (\texttt{defeasibleStep = false}) is an entailed
+        algebraic deduction establishing forgery probability $\le L/q$ and tag secrecy
+        $I(M; T) = 0$. The closure is \emph{bounded}; by Theorem~\ref{thm:grounding},
+        its irreducible open surface consists strictly of operational key-handling
+        seeds, and under a sound proof check (\texttt{bounded\_sound\_valid}) no
+        mathematical discovery can strike any derived step.
+  \item \emph{Defeasible closure (concrete unkeyed hash or public-key primitive).}
+        Consider an artifact standing on a concrete unkeyed hash (such as a domain-separated
+        Merkle-tree construction like BLAKE3) or a public-key primitive (such as ECDSA or
+        ML-KEM). The outer mode reduction (tree indifferentiability relative to an ideal
+        compression function, or Paper~1's collision-extraction reduction) and
+        content-addressing immunity (\texttt{identified\_no\_naming\_fault}, conditional on
+        collision freedom) are entailed deductions, whereas the concrete hardness
+        conjecture---for instance, that a fixed-round compression function resists
+        collisions up to $2^{128}$ work, or that ECDLP is hard---is admitted as a
+        \emph{presumption} (\texttt{defeasibleStep = true}). Past the provenance
+        threshold, the closure is exclusively \emph{defeasible}
+        (\texttt{\footnotesize bounded\_or\_defeasible\_of\_provenanceThreshold}). When a cryptanalytic
+        break is admitted into the evidence record, Theorem~\ref{thm:sort}
+        (\texttt{\footnotesize strikes\_or\_contradicts}) cleanly \emph{strikes} the presumption and
+        every dependent artifact, identifying the migration blast radius; misclassifying
+        the hardness conjecture as bounded instead yields an unresolvable contradiction
+        (\texttt{\footnotesize Contradicted}) or fails step verification (\texttt{\footnotesize unentailedPart}).
+\end{enumerate}
+\end{exa}
+
+\subsection{Self-grading the manuscript}\label{subsec:dom-self}
+% Modules: Evidence/Grades.lean, Evidence/SelfInstance.lean.
+
+% ============================================================================
+\section{Related Work, Scope Boundaries, and Conclusion}\label{sec:related}
+% ============================================================================
+
+\subsection{Related work}\label{subsec:rel-work}
+\emph{Scaffold note.} Relates provenance closures and seed grounding to software supply-chain frameworks~\cite{slsa,sigstore}, trust-anchor management~\cite{rfc5914}, transparency logs~\cite{rfc9162}, and classical trusting-trust build dependencies~\cite{thompson-1984}.
+% TODO(bib): verify and add in-toto, Green-Karvounarakis-Tannen 2007,
+% Doyle 1979, Pollock 1987, Carter-Wegman 1979, Wegman-Carter 1981.
+
+\subsection{Scope boundaries and open directions}\label{subsec:rel-boundaries}
+% TODO: Full build/surety engine cited as companion work (never vendored);
+% quantitative/probabilistic conservation bounds live in the companion
+% grounding-necessity artifact; polynomial/probabilistic strata out of scope.
+
+\subsection{Conclusion}\label{subsec:rel-conclusion}
+% TODO: Summarize the three-paper arc and operational takeaways for defeasible provenance.
+
+% ============================================================================
+\appendix
+\section{Lean~4 Mechanization and Declaration Index}\label{app:lean}
+% ============================================================================
+
+\subsection{Library architecture and audit gates}\label{subsec:app-gates}
+% TODO: Mathlib isolation of Evidence/, rank guards, axiom scan, trust-escape scan.
+
+\subsection{Declaration index}\label{subsec:app-index}
+% TODO: Complete theorem-to-Lean declaration table populated during drafting.
+
+\begin{table}[tbp]
+  \centering
+  \footnotesize
+  \caption{Scaffold declaration map for Paper~3.}
+  \label{tab:decl-index}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+    \toprule
+    Sec. & Lean Modules & Headline Declarations \\
+    \midrule
+    \S\ref{sec:records} & \texttt{Evidence.Classify}, \texttt{Evidence.Accounting} & \texttt{grades\_coarsest}, \texttt{provenanceThreshold\_\allowbreak iff\_\allowbreak reliedOn\_\allowbreak determined} \\
+    \S\ref{sec:grounding} & \texttt{Evidence.Grounding} & \texttt{attainable\_iff}, \texttt{seeds\_least}, \texttt{owedCount\_eq\_zero\_iff} \\
+    \S\ref{sec:admission} & \texttt{Evidence.Premises}, \texttt{Evidence.BoundedSound} & \texttt{strikes\_or\_contradicts}, \texttt{bounded\_sound\_valid} \\
+    \S\ref{sec:faults} & \texttt{Evidence.Faults} & \texttt{identified\_no\_naming\_fault}, \texttt{core\_greatest} \\
+    \S\ref{sec:coupling} & \texttt{Evidence.Endures}, \texttt{Evidence.Closure} & \texttt{standsOnSeeds\_verifiable}, \texttt{Endures.endures\_not\_closed} \\
+    \S\ref{sec:domains} & \texttt{Evidence.Trace}, \texttt{Effective.Release} & \texttt{lemmaL\_verifies}, \texttt{release\_never\_stands} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliographystyle{alphaurl}
+\bibliography{references}
+
+\end{document}
