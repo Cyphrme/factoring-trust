@@ -8,14 +8,14 @@ BUNDLE := arxiv-bundle.tar.gz
 
 all: $(MAIN).pdf
 
-$(MAIN).pdf: $(MAIN).tex references.bib lmcs.cls alphaurl.bst
+$(MAIN).pdf: $(MAIN).tex references.bib lmcs.cls alphaurl.bst figs/fig-window.tex
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 	$(BIB) $(MAIN)
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
 arxiv-bundle: $(MAIN).pdf
-	tar -czf $(BUNDLE) $(MAIN).tex $(MAIN).bbl lmcs.cls alphaurl.bst references.bib
+	tar -czf $(BUNDLE) $(MAIN).tex $(MAIN).bbl lmcs.cls alphaurl.bst references.bib figs/fig-window.tex
 
 clean:
 	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out $(MAIN).toc \
