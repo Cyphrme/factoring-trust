@@ -363,47 +363,147 @@ Read through programming-language theory, the monimic calculus occupies a precis
 \section{Computable Completeness, Class Equation, and Forcing}\label{sec:effective}
 % ============================================================================
 
+Section~\ref{sec:calculus} developed the monimic calculus parametrically over any closed stratum $\Gamma$, disjunction-closure witness, certifiable growth-closure graph, and stratum language $\cL$. We now instantiate the entire calculus at the computable stratum $\Delta^0_1$ over the append-only log, discharge every ambient hypothesis constructively or via Mathlib's partial-recursive encoding, construct both a proof-free compact language and a complete language, and prove that the calculated trust typing is uniquely forced: no sound compositional typing can promise strictly less trust owed on any term, and no sound closing check reading only the calculated type can accept anything other than $T = \varnothing$.
+
 \subsection{Computable connectives, normal form, and languages}\label{subsec:eff-lang}
-% Modules: Effective/Connectives.lean, Effective/NormalForm.lean, Effective/Language.lean.
-% Declarations:
-% - Effective/Connectives.lean: computable_certifiableOr (via sum witness types
-%   W_1 \oplus W_2) vs. computable_decOr (via De Morgan, feeding full_endures),
-%   plus join_and_bits and join_or_bits (independent-halves optimality engine).
-% - Effective/NormalForm.lean: prefix_graph_certifiable (discharges Term.sound at
-%   \Delta^0_1) and log_cert_mono_eq_once (enduring log claims are \Once of
-%   record-certifiable \Ccond_\cX anchor sets).
-% - Effective/Language.lean: proof-free deep-embedded lang (last, count;
-%   fold_primrec, test_dec, someEntry_ty, windowCount_ty) vs. complete codeLang
-%   (listMonoid + step-bounded partial recursive tests, codeLang_complete,
-%   classical/non-effective exact_presentation_computable).
+
+At the computable stratum $\Delta^0_1$, types carry primitive-recursive encodings into $\mathbb{N}$ (\texttt{Primcodable}), verifier predicates are Turing-decidable (\texttt{ComputablePred}), and admissible maps are computable (\texttt{Computable}). We first discharge the ambient hypotheses of Theorem~\ref{thm:calc-sound}(1) and Proposition~\ref{prop:foldhost-props}(4), establish the $\Delta^0_1$ normal form for enduring log claims, and build the independent-halves engine used for optimality in Section~\ref{subsec:eff-forcing}.
+
+\begin{prop}[Computable connectives, prefix normal form, and languages]\label{prop:eff-lang}
+Let $\Sigma$ and $\cZ$ be primitive-recursively encoded types.
+\begin{enumerate}
+  \item \emph{Disjunction closure (\texttt{Effective.Connectives}):} $\Delta^0_1$ satisfies $\mathrm{CertifiableOr}_{\Delta^0_1}(\alpha)$ for every encoded type $\alpha$ via sum witness types $\cW_1 \oplus \cW_2$ (\texttt{computable\_\allowbreak certifiableOr}), and independently satisfies $\mathrm{DecOr}_{\Delta^0_1}$ via De Morgan closure $\neg(\neg p \wedge \neg q)$ of Turing-decidable predicates (\texttt{computable\_\allowbreak decOr}).
+  \item \emph{Prefix graph and $\Once$ normal form (\texttt{Effective.NormalForm}):} The prefix-closure graph $\{(u, w) \in \mathrm{List}(\Sigma)^2 : u \sqsubseteq^* w\}$ lies in $\exists\Delta^0_1(\mathrm{List}(\Sigma)^2)$, witnessed by the appended suffix $s$ checked via $w = u \mathbin{+\!\!+} s$ (\texttt{prefix\_\allowbreak graph\_\allowbreak certifiable}). Consequently, for every claim $\varphi : \mathrm{List}(\Sigma) \times \cZ \to 2$,
+  \[
+    \varphi \in \Ccond_{\cX} \cap \Mcond \;\iff\; \exists A \in \Ccond_{\cX},\; \varphi = \Once A
+  \]
+  (\texttt{log\_\allowbreak cert\_\allowbreak mono\_\allowbreak eq\_\allowbreak once}): a log claim is record-certifiable and monotone at $\Delta^0_1$ if and only if it is $\Once$ of a record-certifiable anchor set.
+  \item \emph{Proof-free deep-embedded language $\cL_{\mathrm{fin}}$ (\texttt{Effective.Language.lang}):} Assuming decidable equality on $\Sigma$, the deep-embedded syntax with fold codes \texttt{last} (carrier $\mathrm{Option}\,\Sigma$, last-wins monoid $a \oplus b := b.\mathrm{or}\,a$) and $\mathrm{count}(e)$ (carrier $\mathbb{N}$, addition monoid) paired with constant-equality log tests and trivial certificate $\mathrm{Unit}$ carries zero proof fields and satisfies all four \texttt{Lang} obligations via primitive-recursive folds and equality tests (\texttt{fold\_\allowbreak primrec}, \texttt{Fold.test\_\allowbreak primrec}). Within $\cH_{\cL_{\mathrm{fin}}}$, both entry presence $\mathrm{someEntry}(e_0) := \Once(\mathrm{program}(\mathrm{last}, \mathrm{some}\,e_0, \mathrm{whole}))$ and fixed-window counting $\mathrm{windowCount}(e, n, k) := \mathrm{program}(\mathrm{count}(e), k, \mathrm{fixed}(n))$ calculate $\vdash_{\cH_{\cL_{\mathrm{fin}}}} t : \varnothing$ purely syntactically (\texttt{someEntry\_\allowbreak ty}, \texttt{windowCount\_\allowbreak ty}).
+  \item \emph{Complete language $\cL_{\mathrm{code}}$ (\texttt{Effective.Language.codeLang}):} Taking the single identity fold (\texttt{listMonoid}, carrier $\mathrm{List}(\Sigma)$), test codes ranging over pairs of partial recursive program codes $\mathrm{Code} \oplus \mathrm{Code}$ (log tests evaluated on $\mathrm{encode}(w)$ vs.\ world tests on $\mathrm{encode}(w, z)$), and certificate type $\cW = \mathbb{N}$ giving a step budget checked by the primitive-recursive bounded evaluator \texttt{Code.evaln}, $\cL_{\mathrm{code}}$ satisfies all four \texttt{Lang} obligations. Whenever $\cZ \ne \varnothing$, $\cL_{\mathrm{code}}$ is complete for $\Delta^0_1$ (\texttt{codeLang\_\allowbreak complete}), so every claim $\varphi : \mathrm{List}(\Sigma) \times \cZ \to 2$ admits a term $t \in \mathrm{Term}(\cH_{\cL_{\mathrm{code}}})$ with $\llbracket t \rrbracket = \varphi$ and exact calculated trust owed $T_{\mathrm{calc}}(t) = \tau(\varphi)$ (\texttt{exact\_\allowbreak presentation\_\allowbreak computable}).
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) Given $\Delta^0_1$ checkers $\chi_1 \in \Dec_{\Delta^0_1}(\alpha \times \cW_1)$ and $\chi_2 \in \Dec_{\Delta^0_1}(\alpha \times \cW_2)$, the sum type $\cW_1 \oplus \cW_2$ inherits a primitive-recursive encoding, and dispatching to $\chi_1$ on $\mathrm{inl}$ and $\chi_2$ on $\mathrm{inr}$ is computable, certifying $\varphi \vee \psi$. Independently, $p(a) \vee q(a) \iff \neg(\neg p(a) \wedge \neg q(a))$ holds by closure of \texttt{ComputablePred} under negation and conjunction.
+
+(2) Transitivity of $\sqsubseteq$ gives $u \sqsubseteq^* w \iff \exists s,\; w = u \mathbin{+\!\!+} s$, which is primitive-recursively decidable in $(u, w, s)$. Combining \texttt{prefix\_\allowbreak graph\_\allowbreak certifiable} with Proposition~\ref{prop:p1-interface}(4) ($\varphi \in \Mcond \implies \varphi = \Once\varphi$, while $\Once$ preserves $\Ccond_{\cX}$ and lands in $\Mcond$) yields the equivalence.
+
+(3) Any fold whose binary operation and entry measure are primitive recursive is a primitive-recursive left fold over $\mathrm{List}(\Sigma)$ (\texttt{fold\_\allowbreak primrec}), hence computable; equality on any \texttt{Primcodable} carrier is primitive recursive, as are \texttt{List.take} and $n \le |w|$. For \texttt{someEntry}, Proposition~\ref{prop:foldhost-props}(5) equates $\Once(\mathrm{last}(w) = \mathrm{some}\,e_0)$ with $e_0 \in w$; the atom is a log program over $\mathrm{whole}$ (trust owed $\{\Mcond\}$), and wrapping in $\Once$ yields $\{\Mcond\} \setminus \{\Mcond\} = \varnothing$. For \texttt{windowCount}, the atom is a log program over $\mathrm{fixed}(n)$, giving $\varnothing$ directly.
+
+(4) The identity fold on \texttt{listMonoid} is the computable identity map, and step-bounded evaluation $(\mathrm{Code.evaln}\;k\;e\;m).\mathrm{isSome}$ is primitive recursive in $(k, m)$ for each fixed code $e$. Because a partial recursive code halts on $m$ iff some step count $k \in \mathbb{N}$ succeeds, and every $\Sigma^0_1$ predicate over a \texttt{Primcodable} type is the halting set of some code, every $\varphi \in \Ccond$ is presented by a whole-log program atom in $\cL_{\mathrm{code}}$: if $\varphi \in \Dcond$, fix $z_0 \in \cZ$ and split $\varphi \in \Ccond_{\cX}$ via $\Ccond_{\cX} = \Dcond \cap \Ccond$ to pick a log code $\mathrm{inl}\,e$; otherwise pick a world code $\mathrm{inr}\,e$. Proposition~\ref{prop:foldhost-props}(3) then yields \texttt{exact\_\allowbreak presentation\_\allowbreak computable} (classically, hence non-effectively).
+\end{proof}
+
+Notice how Proposition~\ref{prop:eff-lang}(1) concretizes the distinction highlighted in Section~\ref{subsec:calc-host}: \texttt{computable\_\allowbreak certifiableOr} exploits sum encodings of witness types directly, whereas \texttt{computable\_\allowbreak decOr} establishes verifier-level disjunction closure via De Morgan (feeding Proposition~\ref{prop:foldhost-props}(4)). Meanwhile, the contrast between parts~(3) and~(4) is the exact seam noted in Section~\ref{subsec:interface-seam}: $\cL_{\mathrm{fin}}$ keeps summaries compact yet misses most $\Sigma^0_1$ predicates, whereas $\cL_{\mathrm{code}}$ achieves full $\Sigma^0_1$ completeness by adopting the unbounded identity fold \texttt{listMonoid}. (For completeness, \texttt{Effective.NormalForm} also establishes the analogous $\Once$ normal form under element inclusion, \texttt{incl\_\allowbreak cert\_\allowbreak mono\_\allowbreak eq\_\allowbreak once}, witnessing inclusion by a list of index positions.)
+
+To establish optimality and forcing in Section~\ref{subsec:eff-forcing}, we need binary connectives to combine two arbitrary trust-owed sets without accidental cancellation. Over the doubled alphabet $\mathbb{N} \oplus \mathbb{N}$ and paired contexts $\mathrm{Bool} \times \mathrm{Bool}$, let $\mathrm{left}, \mathrm{right} : \mathrm{List}(\mathbb{N} \oplus \mathbb{N}) \to \mathrm{List}(\mathbb{N})$ filter out left- and right-tagged entries in order (both computable). For claims $P, Q : \mathrm{List}(\mathbb{N}) \times \mathrm{Bool} \to 2$ and $\circ \in \{\wedge, \vee\}$, define the \emph{independent-halves join}
+\[
+  \mathrm{join}(\circ, P, Q)(w, (b_1, b_2)) \;\mathrel{:=}\; P(\mathrm{left}(w), b_1) \circ Q(\mathrm{right}(w), b_2).
+\]
+By \texttt{Effective.Connectives.join\_\allowbreak and\_\allowbreak bits} and \texttt{Effective.Profiles.join\_\allowbreak and\_\allowbreak given}, whenever $P$ and $Q$ are both \emph{satisfiable} ($\exists u, b,\; P(u, b)$ and $\exists v, b',\; Q(v, b')$), every condition ($\Dcond$, $\Ccond_{\cX}$, $\Ccond$, $\Mcond$) holds of $\mathrm{join}(\wedge, P, Q)$ if and only if it holds of both $P$ and $Q$; in trust-owed polarity,
+\[
+  \tau\bigl(\mathrm{join}(\wedge, P, Q)\bigr) \;=\; \tau(P) \cup \tau(Q).
+\]
+Dually, whenever $P$ and $Q$ are both \emph{falsifiable}, we have $\tau(\mathrm{join}(\vee, P, Q)) = \tau(P) \cup \tau(Q)$ (\texttt{join\_\allowbreak or\_\allowbreak bits}, \texttt{join\_\allowbreak or\_\allowbreak given}). Satisfiability and falsifiability rule out the degenerate short-circuits $\bot \wedge \psi$ and $\top \vee \psi$ of Section~\ref{subsec:calc-limits}, turning $\mathbb{N} \oplus \mathbb{N}$ with $\mathrm{Bool} \times \mathrm{Bool}$ into an exact laboratory where every trust-owed interaction is realized without contamination.
 
 \subsection{Class equation, forcing, and the complexity-stratum boundary}\label{subsec:eff-forcing}
-% Modules: Effective/Language.lean, Effective/Profiles.lean, Core/Maps/Calculus.lean.
-% Split cleanly to match exact Lean quantifiers:
-% - Class equation (arbitrary [Primcodable Entry], [Nonempty X]): class_equation,
-%   class_equation_verifiable.
-% - Forcing: once_rule_best_computable, typing_least & typing_least_eq (fixed leaf
-%   typing on N \oplus N and Bool \times Bool via join_and_bits/join_or_bits),
-%   atom_form_best (leaf form optimality), owesNothing_forced (on N and Bool,
-%   paired with Core/Maps/Calculus.lean's all_full).
-% - Complexity-stratum remark (relocated from Sec. 2.2): under unbounded witnesses,
-%   a polynomial-time verifier reading a full execution transcript/tableau collapses
-%   \exists P to \Sigma^0_1~\cite{kleene-1952}; under polynomially bounded witnesses
-%   (\Ccond = NP), negation optimality hinges on NP != coNP and \Once requires
-%   polynomially bounded ancestors.
+
+Combining Proposition~\ref{prop:eff-lang}(4) with the characterization of Paper~1 yields our first headline theorem at $\Delta^0_1$: the syntactic fragment with empty calculated trust owed ($T = \varnothing$) captures \emph{exactly} the enduring claims.
 
 \begin{thm}[Class equation at $\Delta^0_1$]\label{thm:class-eq}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Effective.Language.class\_equation},
-\texttt{\footnotesize class\_equation\_verifiable}.
+Let $\Sigma$ and $\cZ$ be arbitrary primitive-recursively encoded types with $\cZ \ne \varnothing$, and let $\cH_{\cL_{\mathrm{code}}}$ be the log fold host over $\cL_{\mathrm{code}}$ at $\Delta^0_1$.
+\begin{enumerate}
+  \item \emph{Semantic class equation (\texttt{Effective.Language.class\_\allowbreak equation}):} For every claim $\varphi : \mathrm{List}(\Sigma) \times \cZ \to 2$,
+  \[
+    \bigl(\exists t \in \mathrm{Term}(\cH_{\cL_{\mathrm{code}}}),\; \vdash_{\cH_{\cL_{\mathrm{code}}}} t : \varnothing \;\wedge\; \llbracket t \rrbracket = \varphi\bigr)
+    \;\iff\;
+    \varphi \in \Ccond_{\cX} \cap \Mcond.
+  \]
+  \item \emph{Deployed verifiability (\texttt{class\_\allowbreak equation\_\allowbreak verifiable}):} Let $\cK$ be primitive-recursively encoded and $(\kappa, \cP, E)$ a deployed commitment to $(\mathrm{List}(\Sigma), \sqsubseteq)$ with encoded $\cP$, $\kappa \in \Fn_{\Delta^0_1}(\cX, \cK)$, and $E \in \Dec_{\Delta^0_1}(\cK \times (\cK \times \cP))$. Then for every $\varphi$,
+  \[
+    \bigl(\exists t \in \mathrm{Term}(\cH_{\cL_{\mathrm{code}}}),\; \vdash_{\cH_{\cL_{\mathrm{code}}}} t : \varnothing \;\wedge\; \llbracket t \rrbracket = \varphi\bigr)
+    \;\iff\;
+    \Ver^{\sqsubseteq}_{\Delta^0_1, \kappa}(\varphi).
+  \]
+\end{enumerate}
 \end{thm}
 
+\begin{proof}
+(1) Forward: if $\vdash_{\cH_{\cL_{\mathrm{code}}}} t : \varnothing$ and $\llbracket t \rrbracket = \varphi$, Proposition~\ref{prop:foldhost-props}(4) instantiated with \texttt{computable\_\allowbreak decOr} and \texttt{prefix\_\allowbreak graph\_\allowbreak certifiable} (Proposition~\ref{prop:eff-lang}(1)--(2)) gives $\varphi \in \Ccond_{\cX} \cap \Mcond$. Backward: if $\varphi \in \Ccond_{\cX} \cap \Mcond$, splitting $\Ccond_{\cX} = \Dcond \cap \Ccond$ gives $\tau(\varphi) = \varnothing$; Proposition~\ref{prop:eff-lang}(4) (\texttt{exact\_\allowbreak presentation\_\allowbreak computable}) supplies a term $t \in \mathrm{Term}(\cH_{\cL_{\mathrm{code}}})$ with $\llbracket t \rrbracket = \varphi$ and $T_{\mathrm{calc}}(t) = \tau(\varphi) = \varnothing$.
+
+(2) Part~(2) follows from part~(1) via the deployed-commitment characterization (Proposition~\ref{prop:p1-interface}(1)).
+\end{proof}
+
+Notice that Theorem~\ref{thm:class-eq} holds over \emph{every} primitive-recursively encoded alphabet $\Sigma$ and nonempty encoded context $\cZ$---even finite ones---without assuming $\Sigma$ is denumerable. To prove that the typing rules themselves are uniquely \emph{forced} (no sound rule can return a strictly smaller trust-owed set), we instantiate at a denumerable alphabet where the halting problem realizes all eight vertices of $2^\Lambda$: specifically, $\Sigma = \mathbb{N} \oplus \mathbb{N}$ with $\cZ = \mathrm{Bool} \times \mathrm{Bool}$ for the compositional typing and atom-form forcing, and $\Sigma = \mathbb{N}$ with $\cZ = \mathrm{Bool}$ for forcing of the empty-trust closing check.
+
+Before stating forcing, we record the exact semantic image of each of the four connectives over $(\mathbb{N} \oplus \mathbb{N}, \mathrm{Bool} \times \mathrm{Bool})$ (\texttt{Effective.Profiles}), which shows that every trust-owed subset permitted by soundness actually occurs.
+
+\begin{prop}[Exact semantic images of the four connectives at $\Delta^0_1$]\label{prop:former-images}
+Over the append-only log $(\mathrm{List}(\mathbb{N} \oplus \mathbb{N}), \sqsubseteq)$ with contexts $\mathrm{Bool} \times \mathrm{Bool}$ at $\Delta^0_1$, let $A, B, C \subseteq \Lambda$.
+\begin{enumerate}
+  \item \emph{Conjunction and disjunction (\texttt{and\_\allowbreak realized\_\allowbreak iff}, \texttt{or\_\allowbreak realized\_\allowbreak iff}):}
+  \begin{align*}
+    \bigl(\exists \varphi, \psi,\; \tau(\varphi) = A \wedge \tau(\psi) = B \wedge \tau(\varphi \wedge \psi) = C\bigr) &\;\iff\; C \subseteq A \cup B, \\
+    \bigl(\exists \varphi, \psi,\; \tau(\varphi) = A \wedge \tau(\psi) = B \wedge \tau(\varphi \vee \psi) = C\bigr) &\;\iff\; C \subseteq A \cup B.
+  \end{align*}
+  \item \emph{Monotone reflector $\Once$ (\texttt{once\_\allowbreak realized\_\allowbreak iff}):}
+  \[
+    \bigl(\exists \varphi,\; \tau(\varphi) = A \wedge \tau(\Once\varphi) = C\bigr) \;\iff\;
+    \begin{cases}
+      C = A & \text{if } \Mcond \notin A, \\
+      C \subseteq A \setminus \{\Mcond\} & \text{if } \Mcond \in A.
+    \end{cases}
+  \]
+  \item \emph{Negation (\texttt{not\_\allowbreak realized\_\allowbreak iff}):}
+  \begin{align*}
+    \bigl(\exists \varphi,\; \tau(\varphi) = A \wedge \tau(\neg\varphi) = C\bigr) \;\iff\;& (\Dcond \in C \iff \Dcond \in A) \\
+    &\wedge\; \bigl(\Mcond \notin A \wedge \Mcond \notin C \implies \Ccond \notin A \wedge \Ccond \notin C\bigr).
+  \end{align*}
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+All forward directions follow from soundness of the respective connectives, except the second conjunct of~(3): if both $\varphi$ and $\neg\varphi$ are monotone along $\sqsubseteq$, then because $[] \sqsubseteq w$ for every log $w$, we have $\varphi(w, z) \iff \varphi([], z)$ (\texttt{collapse}); thus $\varphi$ and $\neg\varphi$ depend only on the finite context space $\mathrm{Bool} \times \mathrm{Bool}$, making both decidable and hence $\Ccond \notin A, C$ (\texttt{given\_\allowbreak of\_\allowbreak both\_\allowbreak monotone}).
+
+For the reverse directions: in~(1), realize all eight base claims over $(\mathbb{N}, \mathrm{Bool})$ from Paper~1's halting/divergence claims (\texttt{cube\_\allowbreak realized}), partition nonempty logs into three permanent regions keyed by the first entry (left entries, even right entries, odd right entries; \texttt{glue}), place $A$ on region~$0$ (paired with $\bot$ for $\wedge$, $\top$ for $\vee$), $B$ on region~$1$, and on region~$2$ split $C = C_A \cup C_B$ with $C_A \subseteq A, C_B \subseteq B$ using the independent-halves join $\mathrm{join}(\wedge, \cdot, \cdot)$ or $\mathrm{join}(\vee, \cdot, \cdot)$. In~(2), if $\Mcond \notin A$ take any monotone claim with $\tau(\varphi) = A$ (since $\Once\varphi = \varphi$); if $\Mcond \in A$, take the concrete monotone target $\chi$ (\texttt{onceTarget}) asserting that some entry passes a trivial (if $\Ccond \notin C$) or divergence (if $\Ccond \in C$) test, conjoined with $b_1 = \mathrm{true}$ when $\Dcond \in C$, and set $\varphi := \min(\chi) \vee (\chi \wedge \mathrm{tail})$, where $\mathrm{tail}$ restores any $\Dcond$ or $\Ccond$ failure in $A \setminus C$ without leaving $[\min(\chi), \chi]$; then $\Once\varphi = \chi$ by Proposition~\ref{prop:foldhost-props}(5) while thinning to $\min(\chi)$ breaks monotonicity at any two-entry extension of a passing singleton. In~(3), seven explicit \emph{twin} claims over $(\mathbb{N}, \mathrm{Bool})$ (constant $\top$, halting/unsettled, stuck/all-halt, empty/nonempty) cover all $13$ admissible $(\Ccond, \Mcond)$ quadruples for $(\varphi, \neg\varphi)$ via pairwise independent-halves conjunction (\texttt{Atom.cover}, \texttt{Twin.join\_\allowbreak exact}), and conjoining the first twin with $(z_1 = \mathrm{true})$ flips $\Dcond$ while preserving the other four bits, realizing all $26$ admissible pairs.
+\end{proof}
+
+In particular, Proposition~\ref{prop:former-images} shows that the worst-case upper bounds $A \cup B$, $(A \cap \{\Dcond\}) \cup \{\Ccond, \Mcond\}$, and $A \setminus \{\Mcond\}$ are always attained: for every input pair or single input, there exist concrete claims whose compound owes \emph{all} of the trust that the calculated rule assigns (\texttt{and\_\allowbreak optimal}, \texttt{or\_\allowbreak optimal}, \texttt{not\_\allowbreak optimal}, \texttt{once\_\allowbreak rule\_\allowbreak best\_\allowbreak computable}). This immediately forces the entire typing calculus.
+
 \begin{thm}[Forcing of the calculated typing and empty-trust closing check]\label{thm:forcing}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Effective.Language.typing\_least},
-\texttt{\footnotesize atom\_form\_best},\\
-\texttt{\footnotesize owesNothing\_forced}.
+At the computable stratum $\Delta^0_1$ over the append-only log:
+\begin{enumerate}
+  \item \emph{Unconditional optimality of $\Once$ (\texttt{once\_\allowbreak rule\_\allowbreak best\_\allowbreak computable}):} Over any denumerable alphabet $\Sigma$ and contexts $\mathrm{Bool} \times \mathrm{Bool}$, any rule $r : 2^\Lambda \to 2^\Lambda$ sound for $\Once$ on all claims satisfies $T \setminus \{\Mcond\} \subseteq r(T)$ for every $T \subseteq \Lambda$.
+  \item \emph{Leastness and uniqueness of the calculated typing (\texttt{typing\_\allowbreak least}, \texttt{typing\_\allowbreak least\_\allowbreak eq}):} Let $\cH_{\mathrm{forced}}$ be the log fold host over $\cL_{\mathrm{code}}$ with $\Sigma = \mathbb{N} \oplus \mathbb{N}$ and $\cZ = \mathrm{Bool} \times \mathrm{Bool}$. Let $r_\wedge, r_\vee : 2^\Lambda \times 2^\Lambda \to 2^\Lambda$ and $r_\neg, r_\Once : 2^\Lambda \to 2^\Lambda$ be any rules sound on all claims over $(\mathrm{List}(\mathbb{N} \oplus \mathbb{N}), \mathrm{Bool} \times \mathrm{Bool})$, and let $T' : \mathrm{Term}(\cH_{\mathrm{forced}}) \to 2^\Lambda$ be the compositional typing they induce with fixed leaf map $\mathrm{kind}$ (\texttt{Term.foldTy}). Then for every term $t \in \mathrm{Term}(\cH_{\mathrm{forced}})$,
+  \[
+    T_{\mathrm{calc}}(t) \;\subseteq\; T'(t).
+  \]
+  Consequently, if $T'(t) \subseteq T_{\mathrm{calc}}(t)$ for all $t$, then $T' = T_{\mathrm{calc}}$ identically.
+  \item \emph{Optimality of leaf-form typing (\texttt{atom\_\allowbreak form\_\allowbreak best}):} Let $g : \{0,1\}^3 \to 2^\Lambda$ be any map assigning trust owed solely from an atom's $3$-bit syntactic form $\mathrm{form}(\alpha)$ (Definition~\ref{def:foldhost}(5)). If $g$ is sound on every atom $\alpha \in \mathrm{FAtom}(\cL_{\mathrm{code}})$ over $(\mathbb{N} \oplus \mathbb{N}, \mathrm{Bool} \times \mathrm{Bool})$, then $\mathrm{kindOf}(f) \subseteq g(f)$ for all eight syntactic forms $f \in \{0,1\}^3$.
+  \item \emph{Forcedness of the empty-trust closing check (\texttt{owesNothing\_\allowbreak forced}) and citation bundles (\texttt{all\_\allowbreak full}):} Let $\cH_{\mathbb{N}}$ be the log fold host over $\cL_{\mathrm{code}}$ with $\Sigma = \mathbb{N}$ and $\cZ = \mathrm{Bool}$, and let $c : 2^\Lambda \to \mathrm{Bool}$ be any closing check reading only $T_{\mathrm{calc}}(t)$ that is sound: $\forall t \in \mathrm{Term}(\cH_{\mathbb{N}}),\; c(T_{\mathrm{calc}}(t)) = \mathrm{true} \implies \llbracket t \rrbracket \in \Ccond_{\cX} \cap \Mcond$. Then
+  \[
+    \forall T \subseteq \Lambda,\quad c(T) = \mathrm{true} \;\implies\; T = \varnothing.
+  \]
+  Moreover, over any host $\cH$, a term $t$ bundled by conjunction with supporting citations $u_1, \dots, u_k$ (\texttt{Term.all}) passes the forced check ($T_{\mathrm{calc}}(\mathrm{all}([u_1, \dots, u_k], t)) = \varnothing$) if and only if $T_{\mathrm{calc}}(t) = \varnothing$ and $T_{\mathrm{calc}}(u_i) = \varnothing$ for every $i$.
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+(1) Over any denumerable $\Sigma$ and $\mathrm{Bool} \times \mathrm{Bool}$, all eight trust-owed subsets are realized (\texttt{cube\_\allowbreak realized\_\allowbreak pair}), discharging the monotone-face hypothesis of Theorem~\ref{thm:calc-sound}(2) at every $T \subseteq \Lambda$.
+
+(2) Proceed by structural induction on $t \in \mathrm{Term}(\cH_{\mathrm{forced}})$. At a leaf $a$, $T_{\mathrm{calc}}(a) = \mathrm{kind}(a) = T'(a)$. At $t_1 \wedge t_2$, Proposition~\ref{prop:former-images}(1) gives claims of exact trust owed $T'(t_1)$ and $T'(t_2)$ whose conjunction has exact trust owed $T'(t_1) \cup T'(t_2)$; soundness of $r_\wedge$ therefore forces $T'(t_1) \cup T'(t_2) \subseteq r_\wedge(T'(t_1), T'(t_2)) = T'(t_1 \wedge t_2)$, and the induction hypotheses $T_{\mathrm{calc}}(t_i) \subseteq T'(t_i)$ yield $T_{\mathrm{calc}}(t_1 \wedge t_2) = T_{\mathrm{calc}}(t_1) \cup T_{\mathrm{calc}}(t_2) \subseteq T'(t_1 \wedge t_2)$. Disjunction, negation, and $\Once$ follow identically using the optimality witnesses from Proposition~\ref{prop:former-images}(1)--(3) and part~(1), together with monotonicity of the calculated connective operations in $(2^\Lambda, \subseteq)$. Antisymmetry of $\subseteq$ yields uniqueness (\texttt{typing\_\allowbreak least\_\allowbreak eq}).
+
+(3) It suffices to exhibit, for each of the eight syntactic forms $f \in \{0,1\}^3$, a concrete atom $\alpha \in \mathrm{FAtom}(\cL_{\mathrm{code}})$ with $\mathrm{form}(\alpha) = f$ and exact trust owed $\tau(\llbracket \alpha \rrbracket) = \mathrm{kindOf}(f)$, since soundness of $g$ then forces $\mathrm{kindOf}(f) = \tau(\llbracket \alpha \rrbracket) \subseteq g(f)$. For the two whole-log program forms, \texttt{codeLang\_\allowbreak complete} presents realizations of $\{\Mcond\}$ and $\{\Dcond, \Mcond\}$ from \texttt{cube\_\allowbreak realized\_\allowbreak pair}. For the two fixed-window program forms, we use the empty window $\mathrm{fixed}(0)$: \texttt{Code.zero} as a log test denotes $\top$ ($\tau = \varnothing$), while a world test checking $b_1 = \mathrm{true}$ denotes $(b_1 = \mathrm{true})$ ($\tau = \{\Dcond\}$). For the four raw forms, halting-problem witnesses supply exact realizations: ``length $\ge 1$ and the first entry diverges'' on $\mathrm{fixed}(1)$ ($\tau = \{\Ccond\}$), ``the last entry diverges'' on $\mathrm{whole}$ ($\tau = \{\Ccond, \Mcond\}$), ``length $\ge 1$ and either $b_1 = \mathrm{true}$ or the first entry diverges'' on $\mathrm{fixed}(1)$ ($\tau = \{\Dcond, \Ccond\}$), and the blind presentation of a claim owing $\Lambda$ on $\mathrm{whole}$ ($\tau = \Lambda$).
+
+(4) Suppose $c(T) = \mathrm{true}$. By Paper~1's computable completeness over $(\mathbb{N}, \mathrm{Bool})$ (\texttt{cube\_\allowbreak realized}), there exists $\varphi$ with $\tau(\varphi) = T$, and by Proposition~\ref{prop:eff-lang}(4) (\texttt{exact\_\allowbreak presentation\_\allowbreak computable}) there exists $t \in \mathrm{Term}(\cH_{\mathbb{N}})$ with $\llbracket t \rrbracket = \varphi$ and $T_{\mathrm{calc}}(t) = T$. Soundness of $c$ gives $\varphi \in \Ccond_{\cX} \cap \Mcond = \Dcond \cap \Ccond \cap \Mcond$, so $T = \tau(\varphi) = \varnothing$. Finally, for \texttt{Term.all}, induction on the list of citations using $T_1 \cup T_2 = \varnothing \iff (T_1 = \varnothing \wedge T_2 = \varnothing)$ yields \texttt{all\_\allowbreak full}.
+\end{proof}
+
+Theorem~\ref{thm:forcing}(2)--(3) together show that \emph{no part} of the monimic calculus is arbitrary at $\Delta^0_1$: neither the leaf typing from atom forms nor any of the four connective rules can be tightened without breaking soundness on some concrete log claim, and Theorem~\ref{thm:forcing}(4) shows that the empty-trust closing check $T_{\mathrm{calc}}(t) = \varnothing$ is the unique sound decision procedure that inspects only the calculated type. Moreover, instantiating Theorem~\ref{thm:no-exact}(3) at $\Delta^0_1$ over $(\mathbb{N}, \mathrm{Bool})$ (\texttt{Effective.Profiles.no\_\allowbreak exact\_\allowbreak profile\_\allowbreak rule}) confirms that the residual gap between $\tau(\llbracket t \rrbracket)$ and $T_{\mathrm{calc}}(t)$ is irreducible even at this concrete stratum.
+
+We close Part~I's syntactic calculus by recording why the typing theory stays at $\Delta^0_1$ rather than descending immediately to a polynomial-time stratum $\mathsf{P}$.
+
+\begin{rem}[The complexity-stratum boundary]\label{rem:complexity-boundary}
+In our unbounded-certificate model, replacing $\Delta^0_1$ checkers by deterministic polynomial-time checkers ($\mathsf{P}$) does not yield a genuinely weaker certifiability class: a prover can supply a complete execution transcript (computation tableau) of an arbitrary Turing machine accepting $(x, z)$, and verifying local step-by-step consistency of that transcript runs in polynomial time in the transcript's length, collapsing existential projection $\exists\mathsf{P}$ over unbounded witnesses right back to Kleene's $\Sigma^0_1$~\cite{kleene-1952}. Obtaining a complexity-bounded stratum such as $\Ccond = \mathsf{NP}$ therefore requires bounding certificate lengths polynomially in $|x|$. While determination ($\Dcond$) and monotonicity ($\Mcond$) are completely invariant to that change, two calculus theorems shift sharply once certificates are polynomially bounded: (i)~optimality of clearing $\Ccond$ under negation (our proof of \texttt{not\_\allowbreak optimal} uses $\Sigma^0_1 \ne \Pi^0_1$) hinges on the open separation $\mathsf{NP} \ne \mathsf{coNP}$, and (ii)~certifiability preservation under $\Once$ requires not only a polynomially checkable growth-closure graph, but also polynomially bounded anchor sizes ($|x_0| \le \mathrm{poly}(|x|)$ for $x_0 \rightsquigarrow^* x$, which holds automatically for log prefixes $|x_0| \le |x|$ but fails on arbitrary growths). Rather than encoding size-bounded complexity strata abstractly, Part~II (Sections~\ref{sec:boundary}--\ref{sec:certificates}) studies sublinear certificate size directly on the append-only log, leaving complexity-bounded strata to future work (Section~\ref{subsec:rel-boundaries}).
+\end{rem}
 
 % ============================================================================
 \section{Carrying Claims Across Logs (\texttt{Image} and Computable Lifting)}\label{sec:image}
