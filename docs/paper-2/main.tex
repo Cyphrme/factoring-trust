@@ -642,21 +642,111 @@ Notice two structural boundaries in Theorem~\ref{thm:image}. First, both injecti
 \section{Window Folds, Dyadic Covers, and the Recombination Boundary}\label{sec:boundary}
 % ============================================================================
 
+Part~I settled certificate \emph{existence} across connectives and distinct logs with unbounded certificates. Part~II now introduces \emph{certificate size} as a second measure on the append-only log $(\mathrm{List}(\Sigma), \sqsubseteq)$, working over the same indexed window fold primitive introduced in Section~\ref{subsec:calc-foldhost}. We characterize indexed folds as window-local homomorphisms, construct a generic bounded block-opening scheme over dyadic covers (defining \emph{eusynoptic} polylogarithmic-summary folds and checking a $13$-entry key-expiry run in Lean's kernel), and prove an exact recombination boundary characterizing non-over-revealing schemes via answer composition.
+
 \subsection{Flat and indexed window folds}\label{subsec:bnd-folds}
-% Modules: Log/Fold.lean, Log/QueryProof.lean, Log/Indexed.lean.
-% Declarations: FoldMonoid, foldAll_append, rangeFold, rangeClaim_enduring_exists;
-% Log/Indexed.lean's isLocalHom_iff_fold and leak_not_fold (window-locality
-% necessity).
+
+Fix an entry alphabet $\Sigma$ and records $\cX = \mathrm{List}(\Sigma)$ growing by prefix extension $\sqsubseteq$. A \emph{fold monoid} $\cM = (A, \oplus, e)$ (\texttt{Log.FoldMonoid}) is an associative binary operation with two-sided identity $e$ (carried explicitly so \texttt{Log} stays Mathlib-free). Given a flat entry measure $\mu : \Sigma \to A$, the left-to-right fold $\mathrm{foldAll}_{\cM,\mu}(w)$ satisfies the list-homomorphism law $\mathrm{foldAll}_{\cM,\mu}(x \mathbin{+\!\!+} y) = \mathrm{foldAll}_{\cM,\mu}(x) \oplus \mathrm{foldAll}_{\cM,\mu}(y)$ (\texttt{foldAll\_\allowbreak append}). Two basic instances are \texttt{listMonoid} ($(\mathrm{List}(\Sigma), \mathbin{+\!\!+}, [])$) and \texttt{countMonoid} ($(\mathbb{N}, +, 0)$).
+
+For a window $[a, b)$ on a log $w$, define its slice take-then-drop by $\mathrm{slice}(w, a, b) := (w.\mathrm{take}\,b).\mathrm{drop}\,a$. Framing slices this way makes $(w \mathbin{+\!\!+} u).\mathrm{take}\,b = w.\mathrm{take}\,b$ immediate whenever $b \le |w|$, so any flat \emph{range claim}
+\[
+  \mathrm{rangeClaim}_{\cM,\mu,\mathrm{fin},a,b,v}(w, z) \;\mathrel{:=}\; b \le |w| \;\wedge\; \mathrm{fin}\bigl(\mathrm{foldAll}_{\cM,\mu}(\mathrm{slice}(w, a, b))\bigr) = v
+\]
+is determined and monotone, hence admits an enduring oracle scheme over every deployed log commitment (\texttt{rangeClaim\_\allowbreak enduring\_\allowbreak exists}). Specializing to $a = 0$ (\texttt{Log.QueryProof}) yields fixed-prefix claims such as fixed-window refutation absence (\texttt{refutationAbsenceClaim}: no entry in $[0, b)$ satisfies a predicate \texttt{refutes}), contrasted directly with the moving-window absence claim over $[0, |w|)$ (\texttt{movingAbsence\_\allowbreak not\_\allowbreak monotone}) and tip currency \texttt{isTip} (\texttt{isTip\_\allowbreak no\_\allowbreak enduring\_\allowbreak scheme}), both non-monotone and therefore foreclosed by Paper~1's EON trilemma. Yet \texttt{rangeClaim\_\allowbreak enduring\_\allowbreak exists} produces only the unbounded anchor certificate carrying the entire prefix $w.\mathrm{take}\,b$.
+
+To capture position-sensitive structures---notably dyadic compact ranges (Section~\ref{subsec:cert-compact}), where identical entries placed at different offsets tile differently---we lift measures from raw entries to entry--position pairs $\mu : \Sigma \times \mathbb{N} \to A$. Pairing each entry of $\mathrm{slice}(w, a, b)$ with its absolute index $a, a+1, \dots, b-1$ gives the \emph{indexed window fold} (\texttt{Log.Indexed.indexedFold}):
+\[
+  \mathrm{fold}_{\cM,\mu}(w, a, b) \;\mathrel{:=}\; \mathrm{foldAll}_{\cM,\mu}\bigl(\mathrm{slice}(w, a, b).\mathrm{zipIdx}\,a\bigr).
+\]
+When $\mu$ ignores the index, $\mathrm{fold}_{\cM,\mu}$ collapses to the flat range fold (\texttt{indexedFold\_\allowbreak raw}). To characterize indexed folds intrinsically, define a \emph{window summary} $h \in \mathrm{Summary}(A, \Sigma)$ to assign a value $h(a, b, w) \in A$ to every valid window $a \le b \le |w|$ of $w$. Call $h$ a \emph{window-local homomorphism} (\texttt{IsLocalHom}) into $\cM$ if, for all valid $a \le b \le c \le |w|$ and $a \le b \le |w'|$:
+\begin{enumerate}
+  \item \emph{empty:} $h(a, a, w) = e$;
+  \item \emph{split:} $h(a, c, w) = h(a, b, w) \oplus h(b, c, w)$;
+  \item \emph{window-locality:} $\mathrm{slice}(w, a, b) = \mathrm{slice}(w', a, b) \implies h(a, b, w) = h(a, b, w')$.
+\end{enumerate}
+
+\begin{prop}[Window-local homomorphisms are indexed folds (\texttt{Log.Indexed})]\label{prop:local-hom}
+Fix a fold monoid $\cM = (A, \oplus, e)$ and an entry alphabet $\Sigma$.
+\begin{enumerate}
+  \item \emph{Exact representation (\texttt{isLocalHom\_\allowbreak iff\_\allowbreak fold}, \texttt{IsLocalHom.of\_\allowbreak localAtOne}):} A window summary $h \in \mathrm{Summary}(A, \Sigma)$ satisfies \texttt{IsLocalHom}---equivalently, the empty and split laws together with width-$1$ locality ($w[i] = w'[i] \implies h(i, i+1, w) = h(i, i+1, w')$, \texttt{LocalAtOne})---if and only if there exists an indexed measure $\mu : \Sigma \times \mathbb{N} \to A$ such that $h(a, b, w) = \mathrm{fold}_{\cM,\mu}(w, a, b)$ for all $a \le b \le |w|$.
+  \item \emph{Necessity of window-locality (\texttt{leak\_\allowbreak not\_\allowbreak fold}, \texttt{leak\_\allowbreak not\_\allowbreak local}):} Over the two-element group $(\mathrm{Bool}, \oplus_{\mathrm{xor}}, \mathrm{false})$ on $\Sigma = \mathrm{Bool}$, the summary
+  \[
+    \mathrm{leak}(a, b, w) \;\mathrel{:=}\; (\text{if } a \text{ odd then } w[0] \text{ else } \mathrm{false}) \;\oplus_{\mathrm{xor}}\; (\text{if } b \text{ odd then } w[0] \text{ else } \mathrm{false})
+  \]
+  satisfies both the empty and split laws on every log, yet equals no indexed fold.
+  \item \emph{Bird's homomorphism lemma (\texttt{foldAll\_\allowbreak eq\_\allowbreak of\_\allowbreak isListHom}):} Every list homomorphism $h : \mathrm{List}(\Sigma) \to A$ satisfying $h([]) = e$ and $h(x \mathbin{+\!\!+} y) = h(x) \oplus h(y)$ agrees with the flat fold $\mathrm{foldAll}_{\cM, e \mapsto h([e])}$~\cite{bird-1986-prg56,bird-1987}.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) Every indexed fold satisfies empty, split (shifting indices by $b - a$ when splitting $\mathrm{slice}(w, a, c)$ into $[a, b)$ and $[b, c)$), and locality. Conversely, given empty, split, and \texttt{LocalAtOne}, define the induced measure $\mu(e, i) := h(i, i+1, \mathrm{replicate}(i+1, e))$ (\texttt{measureOf}). Induction on window width $n = b - a$ proves $\mathrm{fold}_{\cM,\mu}(w, a, a+n) = h(a, a+n, w)$, using \texttt{LocalAtOne} at each unit step $[a+n, a+n+1)$ to replace $\mathrm{replicate}(a+n+1, w[a+n])$ by $w$. Full window-locality then follows from \texttt{indexedFold\_\allowbreak local}.
+
+(2) Cancellation $x \oplus_{\mathrm{xor}} x = \mathrm{false}$ gives empty and split for \texttt{leak}. Yet on $[1, 2)$, both $w_1 = [\mathrm{false}, \mathrm{true}]$ and $w_2 = [\mathrm{true}, \mathrm{true}]$ hold the identical entry $\mathrm{true}$ at index~$1$, forcing any indexed fold to return $\mu(\mathrm{true}, 1)$ on both, whereas $\mathrm{leak}(1, 2, w_1) = \mathrm{false} \ne \mathrm{true} = \mathrm{leak}(1, 2, w_2)$.
+
+(3) Reading a list homomorphism through slices defines a window-local homomorphism whose induced measure ignores the index ($\mu(e, i) = h([e])$); evaluating part~(1) on $[0, |w|)$ gives Bird's lemma.
+\end{proof}
+
+Proposition~\ref{prop:local-hom}(2) exposes a subtlety absent for standalone list functions: because a window summary sees an ambient log $w$ alongside $[a, b)$, coboundary-style summaries can satisfy empty and split while leaking entries outside the window. Window-locality eliminates such leaks exactly.
 
 \subsection{Block covers, eusynoptic folds, and the bounded window scheme}\label{subsec:bnd-window}
-% Modules: Log/Window.lean, Log/WindowScheme.lean, Log/WindowInstance.lean.
-% Declarations: Block, binaryCover, FoldBounded (define *eusynoptic* strictly via
-% summary representation size poly(log w) bits/digests, equivalently <= sigma^{p(log w)}
-% distinct states---never "poly(log w) distinct answers"), windowScheme,
-% windowScheme_pinsEnd_needed (reach necessity on empty windows [b, b)).
-% Concrete run: Log/WindowInstance.lean (Fig.~\ref{fig:window}), explicitly
-% distinguishing realized 1-bit values [0,1,0] (3 bits total) from worst-case
-% countMonoid summary widths (32-bit theorem bound).
+
+A general monoid $\cM$ lacks inverses (consider \texttt{listMonoid}, $\max$, or Boolean $\vee$), so $[a, b)$ cannot be recovered by subtracting $[0, a)$ from $[0, b)$. Instead, a bounded scheme tiles $[a, b)$ directly with authenticated blocks and recombines their summaries through $\cM$.
+
+\begin{defi}[Blocks, decompositions, aligned binary cover, and openers]\label{def:window-scheme}
+Fix an alphabet $\Sigma$, fold monoid $\cM = (A, \oplus, e)$, and deployed commitment $(\kappa, \cP, E)$ to $(\mathrm{List}(\Sigma), \sqsubseteq)$ over $\cK$.
+\begin{enumerate}
+  \item A \emph{block} (\texttt{Block}) is a pair $(\mathrm{off}, \mathrm{len}) \in \mathbb{N}^2$ representing $[\mathrm{off}, \mathrm{off}+\mathrm{len})$. A list of blocks is \emph{consecutive} from $a$ (\texttt{Consecutive}) if each block starts where the previous ends. A \emph{decomposition} $D$ (\texttt{Decomposition}) supplies a cover map $D.\mathrm{cover}(a, b)$ and a count bound $D.\mathrm{bound}(a, b)$ meeting three laws:
+  \begin{itemize}
+    \item \emph{coverage:} for $a \le b$, the positive-length blocks of $D.\mathrm{cover}(a, b)$ are consecutive from $a$ with lengths summing to $b - a$;
+    \item \emph{reach (\texttt{pinsEnd}):} for all $a, b$, every block of $D.\mathrm{cover}(a, b)$ satisfies $\mathrm{off} + \mathrm{len} \le b$, and some block satisfies $\mathrm{off} + \mathrm{len} = b$;
+    \item \emph{count:} $|D.\mathrm{cover}(a, b)| \le D.\mathrm{bound}(a, b)$.
+  \end{itemize}
+  \item A block is \emph{aligned} (\texttt{Aligned}) if $\mathrm{len} = 0$ (an end pin) or $(\mathrm{off}, \mathrm{len}) = (k \cdot 2^j, 2^j)$ for some $j, k \in \mathbb{N}$. The \emph{canonical binary cover} \texttt{binaryCover} emits the zero-length pin $[(b, 0)]$ when $a \ge b$, and for $a < b$ greedily peels the maximal aligned block fitting inside $[a, b)$ (exponent $\lfloor \log_2(b-a)\rfloor$ when $a = 0$, else $\min(v_2(a), \lfloor \log_2(b-a)\rfloor)$, where $v_2(a)$ is the $2$-adic valuation of $a$).
+  \item A \emph{block opener} (\texttt{BlockOpener}) is a relation $\mathrm{openBlock} \subseteq \cK \times \mathbb{N}^2 \times A$. Given an indexed measure $\mu : \Sigma \times \mathbb{N} \to A$, write $\mathrm{blockFold}(w, (\mathrm{off}, \mathrm{len})) := \mathrm{fold}_{\cM,\mu}(w, \mathrm{off}, \mathrm{off} + \mathrm{len})$. The opener is \emph{sound} (\texttt{OpeningSound}) if for all $w$, $\mathrm{blk} = (\mathrm{off}, \mathrm{len})$, and $m$,
+  \[
+    \mathrm{openBlock}(\kappa(w), \mathrm{blk}, m) \;\implies\; \mathrm{off} + \mathrm{len} \le |w| \;\wedge\; m = \mathrm{blockFold}(w, \mathrm{blk}),
+  \]
+  and \emph{complete on $P$} (\texttt{OpeningCompleteOn}) if every present block ($\mathrm{off}+\mathrm{len} \le |w|$) satisfying $P$ opens to $\mathrm{blockFold}(w, \mathrm{blk})$ against $\kappa(w)$. (The \emph{honest opener} \texttt{honestOpener}, opening $(\kappa(w), \mathrm{blk}, \mathrm{blockFold}(w, \mathrm{blk}))$ for present blocks, satisfies both via binding of $\kappa$.)
+  \item Given a finalizer $\mathrm{fin} : \mathbb{N} \times \mathbb{N} \times A \to \mathrm{Val}$, the \emph{window claim} is
+  \[
+    \mathrm{windowClaim}_{\cM,\mu,\mathrm{fin},a,b,v}(w, z) \;\mathrel{:=}\; a \le b \;\wedge\; b \le |w| \;\wedge\; \mathrm{fin}\bigl(a, b, \mathrm{fold}_{\cM,\mu}(w, a, b)\bigr) = v.
+  \]
+  A \emph{certificate} $c \in \mathrm{Cert}(A) := \mathrm{List}(\mathbb{N}^2 \times A)$ lists block--summary pairs. The \emph{window scheme} \texttt{windowScheme} (at the oracle stratum over $\kappa$) accepts $c$ at $h \in \cK$ (\texttt{windowAccepts}) when $c.\mathrm{map}\,\mathrm{fst} = D.\mathrm{cover}(a, b)$, $a \le b$, every $( \mathrm{blk}, m) \in c$ satisfies $\mathrm{openBlock}(h, \mathrm{blk}, m)$, and $\mathrm{fin}(a, b, \mathrm{recombine}_{\cM}(c_{>0})) = v$, where $c_{>0}$ retains positive-length blocks and $\mathrm{recombine}_{\cM}$ folds their summaries left-to-right through $\cM$.
+  \item Given a summary size function $\mathrm{size} : A \to \mathbb{N}$ (in bits or fixed-size digests), an indexed measure $\mu$ is \emph{fold-bounded by $s : \mathbb{N} \to \mathbb{N}$} (\texttt{FoldBounded}) if $\mathrm{size}(\mathrm{fold}_{\cM,\mu}(w, a, b)) \le s(b - a)$ for every valid window $a \le b \le |w|$. We call a fold \emph{eusynoptic} (with respect to $\mathrm{size}$) when it is fold-bounded by a polylogarithmic function $s(w) = \mathrm{poly}(\log w)$---equivalently, its summaries over width-$w$ windows have representation size $\mathrm{poly}(\log w)$ bits or digests (at most $\sigma^{p(\log w)}$ distinct states over alphabet or digest size $\sigma$). The \emph{summary cost} of $c$ is $\mathrm{certCost}(\mathrm{size}, c) := \sum_{(\mathrm{blk}, m) \in c} \mathrm{size}(m)$.
+\end{enumerate}
+\end{defi}
+
+Two choices in Definition~\ref{def:window-scheme} are deliberate. First, opener soundness (\texttt{OpeningSound}) and completeness (\texttt{OpeningCompleteOn}) appear as theorem hypotheses rather than fields of \texttt{BlockOpener}; scoping completeness to \texttt{Aligned} matches Merkle-tree aggregation~\cite{crosby-wallach-2009,li-yi-hadjieleftheriou-kollios-2007,miller-hicks-katz-shi-2014}, which opens only aligned dyadic subtrees. Second, \texttt{certCost} sums summary payload sizes across the certificate's opened blocks, deliberately excluding authentication paths inside \texttt{BlockOpener} (revisited in Section~\ref{subsec:rel-boundaries}).
+
+\begin{prop}[Dyadic cover bounds, window-scheme soundness, and eusynoptic cost]\label{prop:window-scheme}
+Fix an alphabet $\Sigma$, fold monoid $\cM = (A, \oplus, e)$, deployed log commitment $(\kappa, \cP, E)$, and block opener $\mathrm{Op}$ for an indexed measure $\mu$.
+\begin{enumerate}
+  \item \emph{Binary cover bounds (\texttt{Log.Window}):} Every block of \texttt{binaryCover.cover}(a, b) is \texttt{Aligned} (\texttt{binaryCover\_\allowbreak aligned}), with $|\texttt{binaryCover.cover}(a, b)| \le 2\lfloor \log_2(b-a)\rfloor + 2$ for all $a, b$ (with $\lfloor \log_2 0 \rfloor := 0$) and $|\texttt{binaryCover.cover}(0, b)| \le \lfloor \log_2 b \rfloor + 1$ (\texttt{binaryCover\_\allowbreak prefix\_\allowbreak bound}). For $b > 0$, the prefix cover has length exactly $\mathrm{popcount}(b)$ with pairwise distinct power-of-two block lengths (\texttt{binaryCover\_\allowbreak prefix\_\allowbreak popcount}, \texttt{binaryCover\_\allowbreak prefix\_\allowbreak lengths\_\allowbreak pow2}).
+  \item \emph{Enduring soundness and opening count (\texttt{Log.WindowScheme}):} Given any decomposition $D$ whose blocks satisfy $P$, under \texttt{OpeningCompleteOn}~$P$ and \texttt{OpeningSound}, \texttt{windowScheme} is enduringly sound along $\sqsubseteq$ (\texttt{windowScheme\_\allowbreak enduringSound}). Every accepted certificate obeys $|c| \le D.\mathrm{bound}(a, b)$ (\texttt{windowScheme\_\allowbreak certLen}); at \texttt{binaryCover} with $a = 0$, this yields $|c| \le \lfloor \log_2 b \rfloor + 1$ (\texttt{prefixScheme\_\allowbreak certLen}, specializing to \texttt{refutationAbsence\_\allowbreak certLen}).
+  \item \emph{Necessity of reach (\texttt{windowScheme\_\allowbreak pinsEnd\_\allowbreak needed}):} Assume $\cZ \ne \varnothing$. For every $b > 0$, dropping the second conjunct of \texttt{pinsEnd} on empty windows $[b, b)$ (replacing diagonal covers by $[]$ while preserving coverage, the first conjunct of \texttt{pinsEnd}, and \texttt{binaryCover}'s count bound everywhere) allows \texttt{windowAccepts} to accept the empty certificate $[]$ at $\kappa([])$ under every opener, even though \texttt{windowClaim} fails on $[]$ since $b \not\le 0$.
+  \item \emph{Summary cost, eusynoptic counts, and non-eusynoptic free fold:}
+  \begin{enumerate}
+    \item If $\mu$ is \texttt{FoldBounded} by a monotone function $s$ under $\mathrm{size}$ and \texttt{OpeningSound} holds, then every certificate $c$ accepted by \texttt{windowScheme} at $\kappa(w)$ satisfies (\texttt{windowScheme\_\allowbreak certCost})
+    \[
+      \mathrm{certCost}(\mathrm{size}, c) \;\le\; D.\mathrm{bound}(a, b) \cdot s(b - a).
+    \]
+    \item Counting entries satisfying $p : \Sigma \to \mathrm{Bool}$ (\texttt{countMeasure}) is eusynoptic in bit-length with $s(w) = \lfloor \log_2 w \rfloor + 1$ (\texttt{count\_\allowbreak foldBounded}). Fixed-window refutation absence over $[0, b)$ is equivalent to the count claim finalized at $n = 0$ (\texttt{refutationAbsence\_\allowbreak iff\_\allowbreak count}), so over \texttt{binaryCover} with a sound, aligned-complete count opener, every accepted certificate has summary cost at most $(2\lfloor \log_2 b \rfloor + 2)(\lfloor \log_2 b \rfloor + 1)$ bits (\texttt{absence\_\allowbreak count\_\allowbreak certCost}).
+    \item Under entry-count size on \texttt{listMonoid}, the identity fold costs $b - a$ (\texttt{listFold\_\allowbreak size}), and whenever $\Sigma$ is inhabited it fails \texttt{FoldBounded} for every bound $s$ with $s(k) < k$ for some $k$ (\texttt{list\_\allowbreak not\_\allowbreak foldBounded}).
+  \end{enumerate}
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) The greedy walk has at most two phases (\texttt{greedyAux\_\allowbreak length\_\allowbreak bound}): while $a > 0$ and $v_2(a) < \lfloor \log_2(b-a)\rfloor$, adding $2^{v_2(a)}$ turns the odd cofactor of $a$ even, strictly increasing $v_2$ (at most $\lfloor \log_2(b-a)\rfloor$ steps); once $v_2(a) \ge \lfloor \log_2(b-a)\rfloor$ (or $a = 0$), each step peels $2^{\lfloor \log_2(b-a)\rfloor}$, strictly halving the remaining span while preserving alignment for every subsequent step (at most $\lfloor \log_2(b-a)\rfloor + 1$ steps). Setting $a = 0$ eliminates the first phase, giving $\lfloor \log_2 b \rfloor + 1$ and exact popcount with strictly decreasing power-of-two lengths.
+
+(2) By \texttt{pinsEnd}, some opened block reaches $b$, so \texttt{OpeningSound} yields $b \le |w|$; every other opened block yields its true block fold, and consecutive positive-length blocks recombine to $\mathrm{fold}_{\cM,\mu}(w, a, b)$ (\texttt{recombine\_\allowbreak cover\_\allowbreak eq}), giving snapshot soundness. Monotonicity of \texttt{windowClaim} (via \texttt{indexedFold\_\allowbreak local}) upgrades snapshot soundness to enduring soundness. Length bounds hold structurally because \texttt{windowAccepts} enforces $c.\mathrm{map}\,\mathrm{fst} = D.\mathrm{cover}(a, b)$.
+
+(3) Define $\mathrm{cover}'(x, y) := []$ if $x = y$ and \texttt{binaryCover.cover}(x, y) otherwise. At $[b, b)$ with $b > 0$, \texttt{windowAccepts} holds vacuously for $c = []$ at $\kappa([])$ (all conditions on $p \in []$ are vacuous and $\mathrm{recombine}([]) = e$), whereas \texttt{windowClaim} requires $b \le |[]| = 0$.
+
+(4) Under \texttt{OpeningSound}, each opened block in $c$ has width $\le b - a$ (since positive-length widths sum to $b - a$) and summary equal to its true block fold, so $\mathrm{size}(m) \le s(\mathrm{len}) \le s(b - a)$ by monotonicity of $s$; summing over $|c| \le D.\mathrm{bound}(a, b)$ gives~(a). For~(b), a window's count is at most its width $b - a$, giving bit-length $\le \lfloor \log_2(b-a) \rfloor + 1$, and a list of refuting entries is empty iff its count is $0$. For~(c), the length-$k$ log $\mathrm{replicate}(k, \mathrm{default})$ has list-fold size $k > s(k)$.
+\end{proof}
+
+Figure~\ref{fig:window} renders the $13$-entry key-lifecycle instance checked in Lean's kernel (\texttt{Log.\allowbreak Window.\allowbreak Instance}): a log \texttt{keyRecord} issued at~$0$, used at $1$--$8$, renewed at~$9$, and used at $10$--$12$. Because $13 = 8 + 4 + 1$ ($1101_2$), \texttt{binaryCover.cover}(0, 13) yields the three aligned blocks $[0, 8)$, $[8, 12)$, $[12, 13)$ (\texttt{cover\_\allowbreak thirteen}), whose renewal counts are $[0, 1, 0]$ (\texttt{summaries\_\allowbreak eq}). Recombining gives $0 + 1 + 0 = 1$, matching the direct count (\texttt{combined\_\allowbreak eq\_\allowbreak direct}) and refuting unrenewed expiry (\texttt{not\_\allowbreak expired}). Notice the distinction between realized and worst-case summary cost (\texttt{cost\_\allowbreak within\_\allowbreak bound}): in this trace, each block's realized count ($0$ or $1$) fits in $1$~bit ($3$~bits total), comfortably inside the $32$-bit worst-case bound $(2\lfloor \log_2 13 \rfloor + 2)(\lfloor \log_2 13 \rfloor + 1) = 8 \times 4 = 32$ proved uniformly by \texttt{absence\_\allowbreak count\_\allowbreak certCost} for arbitrary $13$-entry traces, whereas \texttt{listMonoid} carries all $13$ entries.
 
 \begin{figure}[tbp]
   \centering
@@ -666,26 +756,67 @@ Notice two structural boundaries in Theorem~\ref{thm:image}. First, both injecti
 \end{figure}
 
 \subsection{Recombination boundary for non-over-revealing schemes}\label{subsec:bnd-iff}
-% Modules: Log/Boundary.lean, Log/BoundaryIff.lean.
-% Declarations:
-% - Log/Boundary.lean: sound_unsatisfiable (why Boundary.Sound takes bounds as
-%   hypotheses), representation, representation_flat & UnitNonOverRevealing.
-% - Log/BoundaryIff.lean (note [Inhabited Entry]): AnswersCompose, necessity,
-%   sufficiency (via Tilson category consolidation~\cite{tilson-1987}),
-%   boundary_iff, answersCompose_iff_syntactic (Myhill--Nerode~\cite{myhill-1957,
-%   nerode-1958,rabin-scott-1959} and Gibbons~\cite{gibbons-1996}),
-%   carrier_is_answers, free_scheme, foldQuery_scheme.
-% Framing: boundary_iff characterizes *non-over-revealing* (distributive, Gray et
-% al.~\cite{gray-data-cube-1997}) recombining schemes, cleanly separated from
-% algebraic FoldBounded schemes (e.g., decide (count = 1), which violates
-% NonOverRevealing yet has O(1)-bit summaries) and the linear free-list collapse.
-% Planned Fig. 2: recombination diagram for AnswersCompose vs. algebraic/non-composing.
+
+Proposition~\ref{prop:window-scheme} shows how any indexed fold gives a recombining block-opening scheme. We now invert the question: \emph{which window queries admit a recombining scheme at all?}
+
+To separate the scheme shape from any specific cover $D$, \texttt{Log.Boundary} defines the generic recombining acceptance relation \texttt{Verify} for a fold monoid $\cM = (A, \oplus, e)$, opener $\mathrm{Op} \subseteq \cK \times \mathbb{N}^2 \times A$, and finalizer $\mathrm{fin} : \mathbb{N} \times \mathbb{N} \times A \to \mathrm{Val}$: a certificate $c \in \mathrm{Cert}(A)$ verifies value $v$ on $[a, b)$ at commitment $h$ if $c.\mathrm{map}\,\mathrm{fst}$ is consecutive from $a$, its block lengths sum to $b - a$, every block opens against $h$, and $\mathrm{fin}(a, b, \mathrm{recombine}_{\cM}(c)) = v$. Note that recombination through $\cM$ is definitional in \texttt{Verify}: succinct arguments checked directly against a root without monoid recombination~\cite{kilian-1992,micali-2000,cormode-thaler-yi-2011} lie outside this scheme shape.
+
+Given a window query $q \in \mathrm{Summary}(\mathrm{Val}, \Sigma)$, call $q$ \emph{window-local} (\texttt{QueryLocal}) if $\mathrm{slice}(w, a, b) = \mathrm{slice}(w', a, b) \implies q(a, b, w) = q(a, b, w')$. Over a deployed log commitment $(\kappa, \cP, E)$, a recombining scheme $(\cM, \mathrm{Op}, \mathrm{fin})$ is:
+\begin{itemize}
+  \item \emph{sound} (\texttt{Sound}) if $\forall w, a \le b \le |w|, c, v,\; \mathrm{Verify}(\kappa(w), a, b, c, v) \implies v = q(a, b, w)$;
+  \item \emph{complete} (\texttt{Complete}) if $\forall w, a \le b \le |w|,\; \exists c,\; \mathrm{Verify}(\kappa(w), a, b, c, q(a, b, w))$;
+  \item \emph{non-over-revealing} (\texttt{NonOverRevealing}) if two \emph{realized} summaries $m, m' \in A$ of the same window $[a, b)$ (each arising as $\mathrm{recombine}_{\cM}(c)$ for some valid opened tiling of $[a, b)$ on some log) that finalize equally must coincide: $\mathrm{fin}(a, b, m) = \mathrm{fin}(a, b, m') \implies m = m'$ (automatically satisfied whenever $\mathrm{fin}(a, b, \cdot)$ is injective, \texttt{nonOverRevealing\_\allowbreak of\_\allowbreak injective}).
+\end{itemize}
+Why does \texttt{Sound} take $a \le b \le |w|$ as hypotheses rather than asking its conclusion to produce them? Because the stronger form is \emph{unsatisfiable by every scheme} (\texttt{sound\_\allowbreak unsatisfiable}): the empty certificate $[]$ satisfies \texttt{Verify} at $[1, 1)$ against $\kappa([])$ with zero openings, where $1 \le 0$ is impossible.
+
+Under \texttt{QueryLocal}, \texttt{Sound}, \texttt{Complete}, and \texttt{NonOverRevealing}, the extraction theorem \texttt{Log.\allowbreak Boundary.\allowbreak representation} yields a window-local homomorphism $h \in \mathrm{Summary}(A, \Sigma)$ (via choice over completeness, using \texttt{NonOverRevealing} for empty, split, and \texttt{LocalAtOne}) satisfying $q(a, b, w) = \mathrm{fin}(a, b, h(a, b, w))$---hence a finalized indexed fold by Proposition~\ref{prop:local-hom}(1) (and \texttt{windowScheme} discharges every hypothesis except \texttt{NonOverRevealing}, \texttt{windowScheme\_\allowbreak representation}). When $q$ is also translation-invariant (depending only on $\mathrm{slice}(w, a, b)$ regardless of position) and $\mathrm{fin}$ distinguishes realized width-$1$ summaries across positions (\texttt{UnitNonOverRevealing}, satisfied by the identity finalizer \texttt{id\_\allowbreak unitNonOverRevealing}), the extracted fold is \emph{flat} over raw entries (\texttt{representation\_\allowbreak flat}).
+
+We now turn this extraction bound into an exact biconditional (\texttt{Log.BoundaryIff}). Call a window query $q \in \mathrm{Summary}(\mathrm{Val}, \Sigma)$ \emph{answer-composing} (\texttt{AnswersCompose}) if equal answers on adjacent sub-windows force equal answers on their union: for all $a \le b \le c \le \min(|w|, |w'|)$,
+\[
+  q(a, b, w) = q(a, b, w') \;\wedge\; q(b, c, w) = q(b, c, w') \;\implies\; q(a, c, w) = q(a, c, w').
+\]
+When $\Sigma$ is inhabited (fixing a default padding entry $d \in \Sigma$), write $\mathrm{ans}_q(a, s) := q(a, a + |s|, \mathrm{replicate}(a, d) \mathbin{+\!\!+} s)$ for $q$'s answer on segment $s$ starting at $a$. Define Myhill's \emph{syntactic congruence}~\cite{myhill-1957,nerode-1958,rabin-scott-1959} at position $a$ (\texttt{Synt}): two equal-length segments $s, s'$ satisfy $\mathrm{Synt}_q(a, s, s')$ if $\mathrm{ans}_q(a - |u|, u \mathbin{+\!\!+} s \mathbin{+\!\!+} v) = \mathrm{ans}_q(a - |u|, u \mathbin{+\!\!+} s' \mathbin{+\!\!+} v)$ for all left and right contexts $u, v \in \mathrm{List}(\Sigma)$ with $|u| \le a$.
 
 \begin{thm}[Exact boundary for non-over-revealing recombining schemes]\label{thm:boundary-iff}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Log.BoundaryIff.boundary\_iff},
-\texttt{\footnotesize answersCompose\_iff\_syntactic}.
+Fix an alphabet $\Sigma$, a value type $\mathrm{Val}$, a deployed commitment $(\kappa, \cP, E)$ to $(\mathrm{List}(\Sigma), \sqsubseteq)$, and a window-local query $q \in \mathrm{Summary}(\mathrm{Val}, \Sigma)$.
+\begin{enumerate}
+  \item \emph{Exact characterization (\texttt{Log.BoundaryIff.boundary\_\allowbreak iff}):} Assume $\Sigma$ is inhabited. Then $q$ satisfies \texttt{AnswersCompose} if and only if there exist a fold monoid $\cM = (A, \oplus, e)$, an opener $\mathrm{Op}$, and a finalizer $\mathrm{fin}$ such that $(\cM, \mathrm{Op}, \mathrm{fin})$ is \texttt{Sound}, \texttt{Complete}, and \texttt{NonOverRevealing} for $q$ over $\kappa$. (Moreover, the ``if'' direction \texttt{necessity} holds without assuming $\Sigma$ inhabited.)
+  \item \emph{Syntactic congruence equivalence (\texttt{answersCompose\_\allowbreak iff\_\allowbreak syntactic}):} Assume $\Sigma$ is inhabited. Then \texttt{AnswersCompose} holds for $q$ if and only if equal answers coincide with Myhill's syntactic congruence:
+  \[
+    \forall a \in \mathbb{N},\; \forall s, s' \in \mathrm{List}(\Sigma),\quad |s| = |s'| \implies \bigl(\mathrm{ans}_q(a, s) = \mathrm{ans}_q(a, s') \iff \mathrm{Synt}_q(a, s, s')\bigr).
+  \]
+  \item \emph{Forced carrier, fold-atom join, and necessity of \texttt{NonOverRevealing}:}
+  \begin{enumerate}
+    \item For any \texttt{Sound}, \texttt{Complete}, \texttt{NonOverRevealing} scheme $(\cM, \mathrm{Op}, \mathrm{fin})$ for $q$, at every window $[a, b)$ the finalizer $\mathrm{fin}(a, b, \cdot)$ is a bijection from summaries accepted on valid records (\texttt{AcceptedIn}) onto the query's answers (\texttt{carrier\_\allowbreak is\_\allowbreak answers}).
+    \item Every indexed fold summary $\mathrm{foldQuery}_{\cM,\mu}(a, b, w) := \mathrm{fold}_{\cM,\mu}(w, a, b)$ satisfies \texttt{AnswersCompose}, hence (for inhabited $\Sigma$) admits a sound, complete, non-over-revealing recombining scheme (\texttt{foldQuery\_\allowbreak scheme}).
+    \item Conversely, dropping \texttt{NonOverRevealing} collapses the boundary completely: for inhabited $\Sigma$, \emph{every} window-local query $q$ admits a sound and complete recombining scheme over \texttt{listMonoid} with \texttt{honestOpener} (\texttt{free\_\allowbreak scheme}).
+  \end{enumerate}
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+(1) Necessity (\texttt{necessity}): given $(\cM, \mathrm{Op}, \mathrm{fin})$, \texttt{Log.Boundary.representation} extracts a window-local homomorphism $h$ with $\mathrm{fin}(a, b, h(a, b, w)) = q(a, b, w)$. If $q$ agrees across $w$ and $w'$ on both $[a, b)$ and $[b, c)$, then \texttt{NonOverRevealing} identifies $h(a, b, w) = h(a, b, w')$ and $h(b, c, w) = h(b, c, w')$; applying $h$'s split law identifies $h(a, c, w) = h(a, c, w')$, hence $q(a, c, w) = q(a, c, w')$.
+
+Sufficiency (\texttt{sufficiency}): quotient position--segment pairs $(a, s) \in \mathbb{N} \times \mathrm{List}(\Sigma)$ by equal start, equal length, and equal answer $\mathrm{ans}_q(a, s)$ (\texttt{segSetoid}), and consolidate this category of window classes into a monoid \texttt{clMonoid} by adjoining a unit $\mathbf{1}$ (for empty windows) and an absorbing zero $\mathbf{0}$ (for non-adjacent pairs), following Tilson's category consolidation~\cite{tilson-1987} and the quotient form of Gibbons's third homomorphism theorem~\cite{gibbons-1996}. On adjacent classes, concatenation is well-defined by \texttt{AnswersCompose} (\texttt{segOp\_\allowbreak resp}) and associative because list concatenation is (\texttt{segOp\_\allowbreak assoc}). Measuring $(e, i) \mapsto [(i, [e])]$ folds any nonempty $[a, b)$ to $[(a, \mathrm{slice}(w, a, b))]$ (\texttt{fold\_\allowbreak eq}); pairing with \texttt{honestOpener}, \texttt{binaryCover}, and the answer-reading finalizer \texttt{fin} yields \texttt{Sound} and \texttt{Complete}. Every realized summary of $[a, b)$ is either $\mathbf{1}$ (when $a = b$) or a class $[(a, s)]$ with $|s| = b - a > 0$, on which \texttt{fin} is injective by definition of \texttt{segSetoid}, establishing \texttt{NonOverRevealing}.
+
+(2) Under \texttt{AnswersCompose}, two applications of segment composition extend $\mathrm{ans}_q(a, s) = \mathrm{ans}_q(a, s')$ to any left context $u$ ($|u| \le a$) and right context $v$. Conversely, given \texttt{Synt}, replace $\mathrm{slice}(w, a, b)$ by $\mathrm{slice}(w', a, b)$ in right context $\mathrm{slice}(w, b, c)$, then replace $\mathrm{slice}(w, b, c)$ by $\mathrm{slice}(w', b, c)$ in left context $\mathrm{slice}(w', a, b)$.
+
+(3) Soundness maps accepted summaries into $q$'s answers, \texttt{NonOverRevealing} gives injectivity, and completeness gives surjectivity (\texttt{carrier\_\allowbreak is\_\allowbreak answers}). Part~(b) follows from \texttt{indexedFold\_\allowbreak split} and part~(1). For~(c), fold into \texttt{listMonoid} via $(e, i) \mapsto [e]$ (recovering $\mathrm{slice}(w, a, b)$ by Bird's lemma) and finalize by $\mathrm{ans}_q(a, \cdot)$.
+\end{proof}
+
+Theorem~\ref{thm:boundary-iff} aligns our recombination boundary precisely with Gray et al.'s classical data-cube taxonomy~\cite{gray-data-cube-1997} (Figure~\ref{fig:recomb}):
+\begin{itemize}
+  \item \emph{Distributive queries} (\texttt{AnswersCompose}) are \emph{exactly} those admitting sound, complete, non-over-revealing recombining schemes, where the summary carrier is forced to coincide with the answer space (\texttt{carrier\_\allowbreak is\_\allowbreak answers})---for instance, raw counts or compact-range peak lists (Section~\ref{subsec:cert-consistency}). Note that \texttt{AnswersCompose} is orthogonal to certificate size: the identity slice query $q(a, b, w) = \mathrm{slice}(w, a, b)$ satisfies \texttt{AnswersCompose} trivially with linear summary size.
+  \item \emph{Algebraic queries} fail \texttt{AnswersCompose}---for example, $q(a, b, w) := \mathrm{decide}(\mathrm{count}(a, b, w) = 1)$, where two windows with count~$0$ and count~$2$ both answer $\mathrm{false}$ yet combine with a count-$1$ neighbor to give $\mathrm{true}$ versus $\mathrm{false}$---so by Theorem~\ref{thm:boundary-iff}(1) no non-over-revealing recombining scheme exists for them. Dropping \texttt{NonOverRevealing} lets them run as compact \texttt{FoldBounded} schemes over a strictly richer summary (carrying the $O(\log w)$-bit count and finalizing many-to-one).
+  \item \emph{Holistic queries} admit no sublinear recombining carrier at all, falling back on \texttt{free\_\allowbreak scheme} (\texttt{listMonoid}) with linear $\Theta(w)$ summary size---unless one leaves recombining monoid schemes altogether for point openings (Section~\ref{subsec:cert-width}) or succinct arguments~\cite{kilian-1992,micali-2000}.
+\end{itemize}
+
+\begin{figure}[tbp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figs/fig-recomb.tex}}
+  \caption{The recombination boundary of Theorem~\ref{thm:boundary-iff} against Gray et al.'s aggregate taxonomy~\cite{gray-data-cube-1997}. (a)~For \emph{distributive} queries (\texttt{AnswersCompose}), answers compose directly in the consolidated syntactic quotient \texttt{clMonoid}, and \texttt{finalize} is forced to be bijective on accepted summaries (\texttt{NonOverRevealing}). (b)~When answers fail to compose, recombination requires lifting to a richer summary carrier $A$ followed by a many-to-one finalizer---either a compact \texttt{FoldBounded} carrier (\emph{algebraic}, e.g., \texttt{count} for $\mathrm{count}=1$) or the full raw slice (\emph{holistic}, \texttt{free\_scheme}).}
+  \label{fig:recomb}
+\end{figure}
 
 % ============================================================================
 \section{Compact Ranges, Consistency, Bounded Width, and Off-Image Failure}\label{sec:certificates}
