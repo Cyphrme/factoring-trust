@@ -1,6 +1,7 @@
 \documentclass{lmcs}
 
 \usepackage{amssymb}
+\usepackage{stmaryrd}
 \usepackage{array}
 \usepackage{booktabs}
 \usetikzlibrary{arrows.meta,patterns,positioning}
@@ -158,63 +159,205 @@ This bifurcation defines the exact seam between the two halves of the paper. Tru
 \section{The Monimic Calculus: Calculated Typing Over a Host}\label{sec:calculus}
 % ============================================================================
 
-\subsection{Hosts, terms, and syntactic soundness}\label{subsec:calc-host}
-% Modules: Core/Maps/Formers.lean, Core/Maps/Calculus.lean.
-% Declarations: Host, Term, Term.ty (presented in trust-owed polarity \vdash_\cH t : T
-% with T \subseteq \Lambda; never write \Gamma \vdash t : T), Term.ty_eq_foldTy,
-% Term.sound (explicitly stating its three ambient hypotheses: \Gamma closed,
-% CertifiableOr, certifiable graph of \rightsquigarrow^*, plus host leaf soundness),
-% CertifiableOr, certifiableOr_of_decOr, or_needed (proves necessity of CertifiableOr,
-% NOT DecOr), Profile.Holds.not, once_rule_best (conditional on monotone-face
-% realization, discharged in Sec. 4.2).
+Proposition~\ref{prop:p1-interface} classifies a single claim $\varphi$ semantically through its trust owed $\tau(\varphi) \subseteq \Lambda$. Real verification specifications, however, are built compositionally from simpler assertions via Boolean connectives and temporal modalities. This section develops the \emph{monimic calculus}: a syntactic type system $\vdash_{\cH} t : T$ ($T \subseteq \Lambda$) that calculates an upper bound on the trust owed by compound terms over any sound host of leaf atoms, instantiates that host on the append-only log via indexed window folds, and establishes the exact algebraic limits of compositional typing.
 
-\begin{thm}[Syntactic soundness and conditional optimality of $\Once$]\label{thm:calc-sound}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.Term.sound},
-\texttt{\footnotesize Factoring.once\_rule\_best}.
-\end{thm}
+\subsection{Hosts, terms, and syntactic soundness}\label{subsec:calc-host}
+
+Throughout this subsection, fix a reflexive record space $(\cX, \rightsquigarrow)$, a context space $\cZ$, and a verifier stratum $\Gamma$ encoding $\cX$ and $\cZ$. We separate the semantic stability of the three conditions under each connective from the syntactic host that assigns types to leaves.
+
+\begin{defi}[Host, terms, and calculated trust typing]\label{def:host-calc}
+A \emph{host} $\cH = (\mathcal{A}, \llbracket \cdot \rrbracket_{\cH}, \mathrm{kind}_{\cH})$ over $(\cX, \rightsquigarrow, \cZ, \Gamma)$ consists of a type $\mathcal{A}$ of leaf \emph{atoms}, a denotation map $\llbracket \cdot \rrbracket_{\cH} : \mathcal{A} \to \Phi$, and a syntactic trust-owed assignment $\mathrm{kind}_{\cH} : \mathcal{A} \to 2^\Lambda$ satisfying the host's one-time leaf soundness obligation:
+\[
+  \forall a \in \mathcal{A},\quad \tau\bigl(\llbracket a \rrbracket_{\cH}\bigr) \;\subseteq\; \mathrm{kind}_{\cH}(a).
+\]
+The \emph{terms} $t \in \mathrm{Term}(\cH)$ over $\cH$ are generated inductively by
+\[
+  t \;\mathrel{::=}\; a \;\mid\; t_1 \wedge t_2 \;\mid\; t_1 \vee t_2 \;\mid\; \neg t \;\mid\; \Once t \qquad (a \in \mathcal{A}),
+\]
+with denotation $\llbracket \cdot \rrbracket : \mathrm{Term}(\cH) \to \Phi$ interpreting $\wedge$, $\vee$, and $\neg$ pointwise in $\Phi$ and $\Once t$ as the monotone reflector $\Once\llbracket t \rrbracket$ (Proposition~\ref{prop:p1-interface}(4)).
+
+The \emph{calculated trust typing} judgment $\vdash_{\cH} t : T$ (with $T \subseteq \Lambda$) assigns to each term $t \in \mathrm{Term}(\cH)$ a unique trust-owed bound $T_{\mathrm{calc}}(t) \subseteq \Lambda$ by structural recursion:
+\[
+  \frac{}{\vdash_{\cH} a : \mathrm{kind}_{\cH}(a)}
+  \qquad
+  \frac{\vdash_{\cH} t_1 : T_1 \quad \vdash_{\cH} t_2 : T_2}{\vdash_{\cH} t_1 \wedge t_2 : T_1 \cup T_2}
+  \qquad
+  \frac{\vdash_{\cH} t_1 : T_1 \quad \vdash_{\cH} t_2 : T_2}{\vdash_{\cH} t_1 \vee t_2 : T_1 \cup T_2}
+\]
+\[
+  \frac{\vdash_{\cH} t : T}{\vdash_{\cH} \neg t : (T \cap \{\Dcond\}) \cup \{\Ccond, \Mcond\}}
+  \qquad
+  \frac{\vdash_{\cH} t : T}{\vdash_{\cH} \Once t : T \setminus \{\Mcond\}}.
+\]
+\end{defi}
+
+Because the rules in Definition~\ref{def:host-calc} are syntax-directed, $T_{\mathrm{calc}}$ is the structural fold (\texttt{Term.foldTy}, \texttt{Term.ty\_eq\_foldTy}) induced by the leaf map $\mathrm{kind}_{\cH}$ and the four operations $(T_1, T_2) \mapsto T_1 \cup T_2$ (at $\wedge$ and $\vee$), $T \mapsto (T \cap \{\Dcond\}) \cup \{\Ccond, \Mcond\}$ (at $\neg$), and $T \mapsto T \setminus \{\Mcond\}$ (at $\Once$). Notice two immediate syntactic consequences: first, a compound term owes nothing ($T_{\mathrm{calc}}(t) = \varnothing$) under $\wedge$ or $\vee$ only when both subterms owe nothing; second, no term with $\neg$ at its root ever earns $T_{\mathrm{calc}}(t) = \varnothing$, because negation always places $\Ccond$ and $\Mcond$ into the calculated bound.
+
+Because stratum closure (Section~\ref{subsec:interface-recap}) encodes products and conjunctions but neither sums nor disjunctions, disjunction closure of certifiability requires an explicit hypothesis. Say that $\Gamma$ satisfies \emph{disjunction closure on an encoded type $\alpha$}, written $\mathrm{CertifiableOr}_\Gamma(\alpha)$, if for every type $Y$ and predicates $\varphi, \psi : \alpha \times Y \to 2$, certifiability of $\varphi$ and $\psi$ from $\alpha$ alone implies certifiability of $\varphi \vee \psi$ from $\alpha$ alone. Say that $\Gamma$ satisfies \emph{verifier disjunction closure}, written $\mathrm{DecOr}_\Gamma$, if $\Dec_\Gamma(\alpha)$ is closed under pointwise $\vee$ for every encoded $\alpha$.
 
 \begin{prop}[Disjunction closure and negation asymmetry]\label{prop:connectives-asym}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.CertifiableOr},
-\texttt{\footnotesize Factoring.or\_needed},\\
-\texttt{\footnotesize Factoring.Profile.Holds.not}.
+Fix $(\cX, \rightsquigarrow)$, $\cZ$, and a stratum $\Gamma$ encoding $\cX$ and $\cZ$.
+\begin{enumerate}
+  \item \emph{Closure of the three conditions:} $\Dcond$ and $\Mcond$ are closed under pointwise $\wedge$ and $\vee$ unconditionally (with $\Mcond$ also closed under arbitrary intersections). If $\Gamma$ is closed, then $\Ccond$ and $\Ccond_{\cX}$ are closed under $\wedge$. For $\vee$, $\mathrm{CertifiableOr}_\Gamma(\alpha)$ holds at the oracle $2^{(\cdot)}$ for every $\alpha$, and holds at any closed stratum $\Gamma$ satisfying $\mathrm{DecOr}_\Gamma$ without requiring sum encodings.
+  \item \emph{Necessity of $\mathrm{CertifiableOr}_\Gamma(\cX \times \cZ)$:} Let $\cH_{\Ccond}$ be the host (\texttt{certHost}) whose atoms are the claims $\varphi \in \Ccond$, each assigned $\mathrm{kind}_{\cH_{\Ccond}}(\varphi) := \{\Dcond, \Mcond\}$. If every term $t \in \mathrm{Term}(\cH_{\Ccond})$ satisfies $\tau(\llbracket t \rrbracket) \subseteq T_{\mathrm{calc}}(t)$, then $\Ccond$ is closed under pointwise $\vee$:
+  \[
+    \forall \varphi, \psi \in \Phi,\quad \varphi \in \Ccond \wedge \psi \in \Ccond \implies (\varphi \vee \psi) \in \Ccond.
+  \]
+  \item \emph{Negation asymmetry:} For every $\varphi \in \Phi$, $\neg\varphi \in \Dcond \iff \varphi \in \Dcond$. Consequently, at every stratum $\Gamma$ (closed or not) and every reflexive growth,
+  \[
+    \tau(\varphi) \subseteq T \;\implies\; \tau(\neg\varphi) \subseteq (T \cap \{\Dcond\}) \cup \{\Ccond, \Mcond\}.
+  \]
+\end{enumerate}
 \end{prop}
 
+\begin{proof}
+(1) Closure of $\Dcond$ and $\Mcond$ under $\wedge$ and $\vee$ (and of $\Mcond$ under arbitrary intersections) is immediate pointwise. For $\wedge$ on $\Ccond_{\cX}$ (and on $\Ccond$ by replacing $\cX$ with $\cX \times \cZ$), given checkers $\chi_1 \in \Dec_\Gamma(\cX \times \cW_1)$ and $\chi_2 \in \Dec_\Gamma(\cX \times \cW_2)$, pairing witnesses in $\cW_1 \times \cW_2$ and conjoining the reindexed checkers via stratum closure yields $\chi(x, (w_1, w_2)) := \chi_1(x, w_1) \wedge \chi_2(x, w_2) \in \Dec_\Gamma$. At the oracle $2^{(\cdot)}$, $\Ccond_{\alpha}$ equals determination on $\alpha$, which is closed under $\vee$. Under $\Gamma$ closed and $\mathrm{DecOr}_\Gamma$, given $\chi_1, \chi_2$ over $\cW_1, \cW_2$, split classically on whether $\cW_1$ and $\cW_2$ are inhabited: if both contain default elements $d_1 \in \cW_1, d_2 \in \cW_2$, the product checker $\chi(a, (w_1, w_2)) := \chi_1(a, w_1) \vee \chi_2(a, w_2)$ lies in $\Dec_\Gamma(\alpha \times (\cW_1 \times \cW_2))$ by $\mathrm{DecOr}_\Gamma$ and certifies $\varphi \vee \psi$ (pairing a real witness on one side with the default element on the other); if $\cW_1$ is empty then $\varphi$ is everywhere false and $\chi_2$ certifies $\varphi \vee \psi$, and symmetrically if $\cW_2$ is empty.
+
+(2) Clearly $\cH_{\Ccond}$ satisfies leaf soundness because every atom lies in $\Ccond$, so $\tau(\varphi) \subseteq \{\Dcond, \Mcond\}$. Given $\varphi, \psi \in \Ccond$, the term $t = \varphi \vee \psi \in \mathrm{Term}(\cH_{\Ccond})$ has $T_{\mathrm{calc}}(t) = \{\Dcond, \Mcond\} \cup \{\Dcond, \Mcond\} = \{\Dcond, \Mcond\}$. Soundness yields $\tau(\varphi \vee \psi) \subseteq \{\Dcond, \Mcond\}$, i.e., $\Ccond \notin \tau(\varphi \vee \psi)$, so $\varphi \vee \psi \in \Ccond$.
+
+(3) $(\varphi(x,z) \iff \varphi(x,z'))$ is logically equivalent to $(\neg\varphi(x,z) \iff \neg\varphi(x,z'))$. If $\tau(\varphi) \subseteq T$, then $\Dcond \notin (T \cap \{\Dcond\}) \cup \{\Ccond, \Mcond\}$ implies $\Dcond \notin T$, hence $\varphi \in \Dcond$ and $\neg\varphi \in \Dcond$, while $\Ccond$ and $\Mcond$ are placed in the upper bound unconditionally.
+\end{proof}
+
+Observe the precise strength of Proposition~\ref{prop:connectives-asym}(1)--(2): soundness of the $\vee$-rule forces closure of $\Ccond$ under $\vee$ (the exact clause supplied by $\mathrm{CertifiableOr}_\Gamma(\cX \times \cZ)$), \emph{not} the stronger verifier-level condition $\mathrm{DecOr}_\Gamma$. At the computable stratum $\Delta^0_1$ (Section~\ref{subsec:eff-lang}), $\mathrm{CertifiableOr}$ holds directly via sum witness types $\cW_1 \oplus \cW_2$, while $\mathrm{DecOr}$ holds independently via De Morgan closure of $\Delta^0_1$.
+
+Combining Proposition~\ref{prop:connectives-asym} with the stability of $\Once$ (Proposition~\ref{prop:p1-interface}(4)) yields the central soundness theorem of the calculus, together with a conditional optimality theorem for the $\Once$-rule.
+
+\begin{thm}[Syntactic soundness and conditional optimality of $\Once$]\label{thm:calc-sound}
+Fix $(\cX, \rightsquigarrow)$, $\cZ$, and a stratum $\Gamma$ encoding $\cX$ and $\cZ$.
+\begin{enumerate}
+  \item \emph{Per-term premise-free soundness:} Assume three ambient hypotheses on the instance: (i)~$\Gamma$ is closed, (ii)~$\mathrm{CertifiableOr}_\Gamma(\cX \times \cZ)$ holds, and (iii)~the growth-closure graph $\{(x_0, x) \in \cX \times \cX : x_0 \rightsquigarrow^* x\}$ lies in $\exists\Gamma(\cX \times \cX)$. Then for every host $\cH$ over $(\cX, \rightsquigarrow, \cZ, \Gamma)$ and every term $t \in \mathrm{Term}(\cH)$, with no side condition on $t$,
+  \[
+    \vdash_{\cH} t : T \;\implies\; \tau\bigl(\llbracket t \rrbracket\bigr) \;\subseteq\; T.
+  \]
+  \item \emph{Conditional optimality of $\Once$:} Let $r : 2^\Lambda \to 2^\Lambda$ be any rule sound for $\Once$ on all claims:
+  \[
+    \forall T \subseteq \Lambda,\; \forall \varphi \in \Phi,\quad \tau(\varphi) \subseteq T \implies \tau(\Once\varphi) \subseteq r(T).
+  \]
+  Fix $T \subseteq \Lambda$. Whenever the monotone face realizes $T \setminus \{\Mcond\}$---that is, there exists $\varphi \in \Mcond$ with exact trust owed $\tau(\varphi) = T \setminus \{\Mcond\}$---the rule $r$ cannot assign strictly less trust owed than the calculus:
+  \[
+    T \setminus \{\Mcond\} \;\subseteq\; r(T).
+  \]
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+(1) Proceed by structural induction on $t \in \mathrm{Term}(\cH)$. At an atom $a \in \mathcal{A}$, $\tau(\llbracket a \rrbracket_{\cH}) \subseteq \mathrm{kind}_{\cH}(a)$ is the host's leaf soundness obligation. At $t_1 \wedge t_2$ and $t_1 \vee t_2$, the induction hypotheses give $\tau(\llbracket t_i \rrbracket) \subseteq T_i$; if $K \notin T_1 \cup T_2$, then $\llbracket t_1 \rrbracket, \llbracket t_2 \rrbracket \in \Phi_K$, and Proposition~\ref{prop:connectives-asym}(1) (using~(i) for $\wedge$ and~(ii) for $\vee$ when $K = \Ccond$) yields $\llbracket t_1 \wedge t_2 \rrbracket \in \Phi_K$ or $\llbracket t_1 \vee t_2 \rrbracket \in \Phi_K$, hence $K \notin \tau(\llbracket t_1 \circ t_2 \rrbracket)$. At $\neg t$, Proposition~\ref{prop:connectives-asym}(3) applies directly. At $\Once t$, the induction hypothesis gives $\tau(\llbracket t \rrbracket) \subseteq T$; Proposition~\ref{prop:p1-interface}(4) guarantees $\Once\llbracket t \rrbracket \in \Mcond$ unconditionally, preserves $\Dcond$ whenever $\Dcond \notin T$, and preserves $\Ccond$ whenever $\Ccond \notin T$ by hypotheses~(i) and~(iii), yielding $\tau(\Once\llbracket t \rrbracket) \subseteq T \setminus \{\Mcond\}$.
+
+(2) Let $\varphi \in \Mcond$ satisfy $\tau(\varphi) = T \setminus \{\Mcond\}$. Then $\tau(\varphi) \subseteq T$, so soundness of $r$ gives $\tau(\Once\varphi) \subseteq r(T)$. Since $\varphi \in \Mcond$, Proposition~\ref{prop:p1-interface}(4) yields $\Once\varphi = \varphi$, whence $T \setminus \{\Mcond\} = \tau(\varphi) = \tau(\Once\varphi) \subseteq r(T)$.
+\end{proof}
+
+Notice the exact sense in which Theorem~\ref{thm:calc-sound}(1) is premise-free: once the three ambient hypotheses on $(\Gamma, \rightsquigarrow)$ and the host's leaf soundness are discharged once, soundness holds for \emph{every} term $t$ purely by inspecting its syntactic shape, with no proof obligations attached to individual atoms or subterms. Theorem~\ref{thm:calc-sound}(2) is conditional on realizing the monotone face $T \setminus \{\Mcond\}$; Section~\ref{subsec:eff-forcing} discharges this realization hypothesis for all four monotone-face subsets at $\Delta^0_1$ over the log and extends optimality from $\Once$ to the entire calculated typing.
+
 \subsection{The log's fold host and \texorpdfstring{$\Once$}{once}-presentations}\label{subsec:calc-foldhost}
-% Modules: Log/Calculus.lean, Core/Maps/AtTheLog.lean.
-% Declarations: foldHost, FAtom.program (highlight explicit existential witness
-% \exists k enabling \Sigma^0_1 expressivity), FAtom.raw (raw_free_same),
-% Test.log / Test.world, Window.fixed / Window.whole, Lang (discharging Rice once
-% per language~\cite{rice-1953}), FAtom.kind_eq_kindOf, blind_den, blind_kind,
-% exact_presentation, full_endures, exists_is_once_last; paired with
-% Core/Maps/AtTheLog.lean's prefix_strict_wf and log_anchors_interval (exact
-% generating-anchor interval [\min \varphi, \varphi] explaining non-unique
-% \Once-presentations).
+
+We now instantiate Definition~\ref{def:host-calc} at the append-only log $(\mathrm{List}(\Sigma), \sqsubseteq)$ over an entry alphabet $\Sigma$, a context space $\cZ$, and a closed stratum $\Gamma$ encoding $\mathrm{List}(\Sigma)$ and $\cZ$. Every leaf atom evaluates an indexed monoid fold over a prefix window and applies a tagged test to the resulting summary.
+
+\begin{defi}[Fold monoids, tests, windows, and stratum languages]\label{def:foldhost}
+Fix an entry alphabet $\Sigma$, a context space $\cZ$, and a closed stratum $\Gamma$ encoding $\cX = \mathrm{List}(\Sigma)$ and $\cZ$.
+\begin{enumerate}
+  \item A \emph{fold monoid} $\cM = (A, \oplus, e)$ (\texttt{Log.FoldMonoid}) is a monoid on carrier $A$. Given an entry--position measure $\mu : \Sigma \times \mathbb{N} \to A$, a log $w \in \mathrm{List}(\Sigma)$, and $0 \le a \le b$, the \emph{indexed window fold} $\mathrm{fold}_{\cM,\mu}(w, a, b) \in A$ (\texttt{Log.Indexed.indexedFold}, developed further in Section~\ref{subsec:bnd-folds}) folds $\mu$ left-to-right over the entries of the slice $w[a, b)$ paired with their absolute positions $a, a+1, \dots, b-1$.
+  \item A \emph{summary test} $t \in \mathrm{Test}(A, \cZ)$ is syntactically tagged either as a \emph{log test} $\mathrm{log}(p)$ ($p : A \to 2$, ignoring $\cZ$, $\mathrm{isLog}(t) = \mathrm{true}$) or a \emph{world test} $\mathrm{world}(p)$ ($p : A \times \cZ \to 2$, $\mathrm{isLog}(t) = \mathrm{false}$). A \emph{window} $\mathrm{win} \in \mathrm{Window}$ is either a \emph{fixed prefix} $\mathrm{fixed}(n)$ ($n \in \mathbb{N}$, $\mathrm{isFixed}(\mathrm{win}) = \mathrm{true}$, bound $b := n$) or the \emph{whole log} $\mathrm{whole}$ ($\mathrm{isFixed}(\mathrm{win}) = \mathrm{false}$, bound $b := |w|$). Writing $b = \mathrm{bound}(\mathrm{win}, w)$, the \emph{fold claim} of $(\cM, \mu, t, \mathrm{win})$ is
+  \[
+    \mathrm{foldClaim}(\cM, \mu, t, \mathrm{win})(w, z) \;\mathrel{:=}\; b \le |w| \;\wedge\; \mathrm{eval}\bigl(t,\, \mathrm{fold}_{\cM,\mu}(w, 0, b),\, z\bigr).
+  \]
+  \item A \emph{stratum language} $\cL$ (\texttt{Log.Calculus.Lang}) consists of fold codes $c \in \mathrm{Code}$ (each assigning an encoded carrier $A_c$, a fold monoid $\cM_c$, and a measure $\mu_c : \Sigma \times \mathbb{N} \to A_c$) and test codes $t \in \mathrm{TCode}(c)$ (each assigning an encoded certificate type $\cW_{c,t}$ and a test $\mathrm{test}_{c,t} \in \mathrm{Test}(A_c \times \cW_{c,t}, \cZ)$), subject to four language-level obligations proved once for $\cL$:
+  \begin{itemize}
+    \item every coded whole-log fold $w \mapsto \mathrm{fold}_{\cM_c, \mu_c}(w, 0, |w|)$ lies in $\Fn_\Gamma(\cX, A_c)$;
+    \item every coded test $((a, k), z) \mapsto \mathrm{eval}(\mathrm{test}_{c,t}, (a, k), z)$ lies in $\Dec_\Gamma((A_c \times \cW_{c,t}) \times \cZ)$;
+    \item prefix truncation $\mathrm{take}_n \in \Fn_\Gamma(\cX, \cX)$ and length bounds $(w \mapsto n \le |w|) \in \Dec_\Gamma(\cX)$ hold for every $n \in \mathbb{N}$.
+  \end{itemize}
+  \item A \emph{fold atom} $\alpha \in \mathrm{FAtom}(\cL)$ is either a \emph{program atom} $\mathrm{program}(c, t, \mathrm{win})$ ($c \in \mathrm{Code}$, $t \in \mathrm{TCode}(c)$) denoting the existentially quantified fold claim
+  \[
+    \llbracket \mathrm{program}(c, t, \mathrm{win}) \rrbracket(w, z) \;\mathrel{:=}\; \exists k \in \cW_{c,t},\; \mathrm{foldClaim}\bigl(\cM_c, \mu_c, \mathrm{test}_{c,t}(\cdot, k), \mathrm{win}\bigr)(w, z),
+  \]
+  or a \emph{raw atom} $\mathrm{raw}(\mathrm{test}, \mathrm{win})$ ($\mathrm{test} \in \mathrm{Test}(\mathrm{List}(\Sigma), \cZ)$) denoting the identity-monoid fold claim $\mathrm{foldClaim}(\mathrm{listMonoid}, (e,i) \mapsto [e], \mathrm{test}, \mathrm{win})$.
+  \item Each atom's \emph{syntactic form} consists of three Boolean tags---$\mathrm{isLog}(\alpha)$, $\mathrm{isProgram}(\alpha)$, and $\mathrm{isFixed}(\alpha)$---and its calculated trust owed reads only those three bits (\texttt{FAtom.\allowbreak kind\_\allowbreak eq\_\allowbreak kindOf}):
+  \[
+    \mathrm{kind}(\alpha) \;\mathrel{:=}\; \{\Dcond \mid \neg\mathrm{isLog}(\alpha)\} \;\cup\; \{\Ccond \mid \neg\mathrm{isProgram}(\alpha)\} \;\cup\; \{\Mcond \mid \neg\mathrm{isFixed}(\alpha)\}.
+  \]
+\end{enumerate}
+\end{defi}
+
+Three design choices in Definition~\ref{def:foldhost} are load-bearing. First, $\cL$ is a parameter because Rice's theorem~\cite{rice-1953} precludes reading $\Delta^0_1$-certifiability off arbitrary raw predicates; discharging \texttt{fold\_fn} and \texttt{test\_dec} once per language makes the $\Ccond$ bit purely syntactic at every atom. Second, every program atom carries an explicit existential certificate quantifier $\exists k \in \cW_{c,t}$ over its coded $\Dec_\Gamma$-test: because certifiable claims form the existential closure $\exists\Gamma$ ($\Sigma^0_1$ at $\Delta^0_1$) rather than $\Dec_\Gamma$ itself, this witness slot is what allows a language to express every claim in $\Ccond$. Third, raw atoms carry no monoid carrier parameter of their own: as Proposition~\ref{prop:foldhost-props}(2) verifies, any arbitrary-carrier fold claim is reproduced identically by folding first onto the free list monoid (\texttt{raw\_free\_same}), avoiding universe inflation while losing zero expressive power.
+
+In the literature, the closest temporal logic combining aggregates with $\Once$ is Basin et al.'s first-order temporal logic with aggregations~\cite{basin-klaedtke-marinovic-zalinescu-2015}, whose aggregates evaluate order-insensitive functions of multisets; our fold atoms instead evaluate order-sensitive indexed monoid folds, following the lift-and-combine decomposition of sliding-window aggregation~\cite{tangwongsan-2015}.
+
+\begin{prop}[The log's fold host, exact presentations, and $\Once$-anchor intervals]\label{prop:foldhost-props}
+Fix an entry alphabet $\Sigma$, a context space $\cZ$, a closed stratum $\Gamma$ encoding $\cX = \mathrm{List}(\Sigma)$ and $\cZ$, and a stratum language $\cL$.
+\begin{enumerate}
+  \item \emph{Host soundness (\texttt{foldHost}):} $(\mathrm{FAtom}(\cL), \llbracket \cdot \rrbracket, \mathrm{kind})$ is a sound host $\cH_{\cL}$ over $(\mathrm{List}(\Sigma), \sqsubseteq, \cZ, \Gamma)$: log tests yield $\Dcond$, program atoms yield $\Ccond$ (evaluating the coded fold on $w$ or $\mathrm{take}_n(w)$), and fixed windows yield $\Mcond$ (appending never alters $[0, n)$ once $n \le |w|$).
+  \item \emph{Free raw carrier and blind presentation:} For every fold monoid $\cM = (A, \oplus, e)$, measure $\mu : \Sigma \times \mathbb{N} \to A$, test $t \in \mathrm{Test}(A, \cZ)$, and window $\mathrm{win}$, pulling $t$ back along the fold yields a raw atom $\alpha = \mathrm{raw}(\mathrm{pull}_{\cM,\mu}(t), \mathrm{win})$ with $\llbracket \alpha \rrbracket = \mathrm{foldClaim}(\cM, \mu, t, \mathrm{win})$ and identical calculated trust owed (\texttt{raw\_free\_same}). In particular, every claim $\varphi \in \Phi$ admits the structure-blind atom $\mathrm{blind}(\varphi) := \mathrm{raw}(\mathrm{world}(\varphi), \mathrm{whole})$ with $\llbracket \mathrm{blind}(\varphi) \rrbracket = \varphi$ and $\mathrm{kind}(\mathrm{blind}(\varphi)) = \Lambda$.
+  \item \emph{Exact presentation over complete languages:} Call $\cL$ \emph{complete for $\Gamma$} if every $\varphi \in \Ccond$ is denoted by some whole-log program atom $\mathrm{program}(c, t, \mathrm{whole})$ whose test satisfies $\mathrm{isLog}(\mathrm{test}_{c,t}) = \mathrm{true}$ whenever $\varphi \in \Dcond$. Whenever $\cZ \ne \varnothing$ and $\cL$ is complete for $\Gamma$, every claim $\varphi \in \Phi$ admits a term $t \in \mathrm{Term}(\cH_{\cL})$ satisfying $\llbracket t \rrbracket = \varphi$ and exact calculated trust owed $T_{\mathrm{calc}}(t) = \tau(\varphi)$ (\texttt{exact\_presentation}).
+  \item \emph{Empty trust implies endurance:} Assume $\mathrm{DecOr}_\Gamma$ holds and the prefix-closure graph $\{(w_0, w) : w_0 \sqsubseteq^* w\}$ lies in $\exists\Gamma(\cX \times \cX)$. Then every term $t \in \mathrm{Term}(\cH_{\cL})$ with $\vdash_{\cH_{\cL}} t : \varnothing$ denotes a claim in $\Ccond_{\cX} \cap \Mcond$ (\texttt{full\_endures}), hence enduringly verifiable over any admissible cohesive commitment $\kappa$.
+  \item \emph{$\Once$-presentations and the anchor interval:} For any $e_0 \in \Sigma$, writing $\mathrm{last}(w)$ for the last entry of $w$ (if any), entry presence satisfies $\Once(\mathrm{last}(w) = \mathrm{some}\,e_0) = (e_0 \in w)$ (\texttt{exists\_is\_once\_last}). More generally, strict prefix growth $w' \sqsubset w :\!\iff (w' \sqsubseteq^* w \wedge w' \ne w)$ is well-founded by list length (\texttt{prefix\_strict\_wf}). Defining the minimal records of $\varphi$ by $\min(\varphi)(w, z) := \varphi(w, z) \wedge \forall w',\; (w' \sqsubseteq^* w \wedge \varphi(w', z) \implies w' = w)$, the generating anchor sets of any monotone log claim $\varphi \in \Mcond$ form the exact closed interval $[\min(\varphi), \varphi]$ (\texttt{log\_anchors\_interval}):
+  \[
+    \forall A \in \Phi,\quad \Once A = \varphi \;\iff\; \min(\varphi) \le A \le \varphi.
+  \]
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) A log test ignores $z$, giving $\Dcond$. For a fixed window $\mathrm{fixed}(n)$, if $n \le |w|$ and $w \sqsubseteq w' = w \mathbin{+\!\!+} u$, then $n \le |w'|$ and the slice $w'[0, n)$ equals $w[0, n)$, so the indexed fold is unchanged, giving $\Mcond$. For $\mathrm{program}(c, t, \mathrm{win})$, the checker over certificate type $\cW_{c,t}$ runs the coded fold on $w$ (for $\mathrm{whole}$) or checks $n \le |w|$ and runs the coded fold on $\mathrm{take}_n(w)$ (for $\mathrm{fixed}(n)$, since folding $[0, n)$ on $w$ equals folding the whole of $\mathrm{take}_n(w)$ when $n \le |w|$) and evaluates $\mathrm{test}_{c,t}$; by closure of $\Gamma$ and the four language obligations, this checker lies in $\Dec_\Gamma((\cX \times \cZ) \times \cW_{c,t})$, certifying $\llbracket \mathrm{program}(c, t, \mathrm{win}) \rrbracket \in \Ccond$.
+
+(2) Because folding \texttt{listMonoid} over $[0, n)$ returns $\mathrm{take}_n(w)$, pulling $t$ back via $\mathrm{pull}_{\cM,\mu}(t)$ preserves both $\mathrm{isLog}$ and evaluation on every prefix. Specializing to $\mathrm{world}(\varphi)$ over $\mathrm{whole}$ yields $\mathrm{blind}(\varphi)$ with $\mathrm{kind} = \Lambda$.
+
+(3) First build a whole-log atom $\alpha$ denoting $\varphi$ with exact $\Dcond$ and $\Ccond$ bits and $\Mcond \in \mathrm{kind}(\alpha)$: if $\varphi \in \Ccond$, completeness of $\cL$ supplies $\mathrm{program}(c, t, \mathrm{whole})$ (whose test is a log test iff $\varphi \in \Dcond$, by completeness and leaf soundness); if $\varphi \notin \Ccond$, pick any $z_0 \in \cZ$ and take $\mathrm{raw}(\mathrm{log}(w \mapsto \varphi(w, z_0)), \mathrm{whole})$ when $\varphi \in \Dcond$ and $\mathrm{blind}(\varphi)$ otherwise. If $\varphi \in \Mcond$, output $\Once \alpha$ (since $\Once\varphi = \varphi$ and $T_{\mathrm{calc}}(\Once\alpha) = \mathrm{kind}(\alpha) \setminus \{\Mcond\} = \tau(\varphi)$); if $\varphi \notin \Mcond$, output $\alpha$ itself.
+
+(4) Apply Theorem~\ref{thm:calc-sound}(1) with $\mathrm{CertifiableOr}_\Gamma(\cX \times \cZ)$ supplied by Proposition~\ref{prop:connectives-asym}(1) from $\mathrm{DecOr}_\Gamma$. Since $T_{\mathrm{calc}}(t) = \varnothing$, $\llbracket t \rrbracket \in \Dcond \cap \Ccond \cap \Mcond = \Ccond_{\cX} \cap \Mcond$ (Proposition~\ref{prop:p1-interface}(1)).
+
+(5) If $w_0 \sqsubseteq^* w$ and $w_0$ ends with $e_0$, then $e_0 \in w_0 \subseteq w$; conversely, if $e_0 \in w$, splitting $w = l_1 \mathbin{+\!\!+} [e_0] \mathbin{+\!\!+} l_2$ yields the prefix $w_0 = l_1 \mathbin{+\!\!+} [e_0] \sqsubseteq w$ ending with $e_0$. Strict prefix growth $w' \sqsubset w$ strictly increases list length ($|w'| < |w|$), so it is well-founded by inverse image of $<_{\mathbb{N}}$. Given $\varphi \in \Mcond$, if $\Once A = \varphi$ then $A \le \Once A = \varphi$, and for any $(w, z) \in \min(\varphi)$ some $w_0 \sqsubseteq^* w$ satisfies $A(w_0, z)$ and hence $\varphi(w_0, z)$, forcing $w_0 = w$ by minimality so $A(w, z)$ holds. Conversely, if $\min(\varphi) \le A \le \varphi$, then $\Once A \le \varphi$ by adjunction (Proposition~\ref{prop:p1-interface}(4)), while well-founded induction along $\sqsubset$ places a minimal record $w_0 \sqsubseteq^* w$ below every $(w, z) \in \varphi$, giving $A(w_0, z)$ and hence $(\Once A)(w, z)$.
+\end{proof}
+
+Part~(3) of Proposition~\ref{prop:foldhost-props} shows that the syntactic calculus loses no claim when paired with a complete language (constructed at $\Delta^0_1$ in Section~\ref{subsec:eff-lang}), though selecting the exact term uses classical case analysis on $\Ccond$, $\Dcond$, and $\Mcond$ and is therefore non-effective. Part~(5) explains why $\Once$-presentations are inherently non-unique: for entry presence $\mathrm{pres}_{e_0}$, $\min(\mathrm{pres}_{e_0})$ asserts that $e_0$ occurs for the \emph{first} time at the log's last entry, $\mathrm{pres}_{e_0}$ itself is the greatest anchor, and the compact check ``the last entry is $e_0$'' sits strictly inside the interval $[\min(\mathrm{pres}_{e_0}), \mathrm{pres}_{e_0}]$.
 
 \subsection{Contamination and connective incompleteness}\label{subsec:calc-limits}
-% Modules: Core/Maps/Formers.lean, Core/Maps/AtTheLog.lean, Log/Calculus.lean.
-% Semantic motivation: conditional vs. overlap contamination (and_contamination*,
-% or_contamination*).
-% Separate cleanly:
-% (1) Inherent incompleteness of \wedge and \vee (Core/Maps/Formers.lean):
-%     and_det_summary_injective, and_mono_summary_injective,
-%     or_det_summary_injective (no summary of ANY size suffices unless injective;
-%     do NOT overclaim or_mono_summary_injective).
-% (2) 3-bit summary incompleteness vs. 5-bit exactness for \neg: distinguish
-%     record-only `conditions` (\Ccond_\cX: Factoring.no_exact_rule,
-%     Factoring.exact_not_rule) from given-context `Profile` (\Ccond:
-%     Log.Calculus.no_exact_profile_rule with its decidability hypotheses).
-% Place against trust analysis, coeffects, and abstract interpretation:
-% orbaek-1995, orbaek-palsberg-1997, petricek-orchard-mycroft-2014,
-% cousot-cousot-1979, giacobazzi-ranzato-scozzari-2000, cousot-giacobazzi-ranzato-2018.
+
+Although every single claim admits an exact presentation over a complete language, compound terms can be typed strictly more conservatively than their denotation's true trust owed: $\tau(\llbracket t \rrbracket) \subsetneq T_{\mathrm{calc}}(t)$. Semantically, this gap arises because failure of determination or monotonicity propagates through $\wedge$ and $\vee$ only on \emph{overlap} with the failing witness, never universally.
+
+On any append-only log with an entry $e \in \Sigma$ and $\cZ \ne \varnothing$, the claim $\mathrm{empty}(w, z) := (w = [])$ is determined but fails $\Mcond$ at $[] \sqsubseteq [e]$, yet both $\bot \wedge \mathrm{empty}$ and $\top \vee \mathrm{empty}$ are monotone (\texttt{and\_\allowbreak contamination\_\allowbreak not\_\allowbreak universal}, \texttt{or\_\allowbreak contamination\_\allowbreak not\_\allowbreak universal}); similarly, when $|\cZ| \ge 2$, $\bot \wedge (z = z_1)$ is determined despite $(z = z_1) \notin \Dcond$ (\texttt{and\_\allowbreak determined\_\allowbreak contamination\_\allowbreak not\_\allowbreak universal}). What holds unconditionally---with \emph{no} assumption on the partner $\varphi$---is the overlap form (\texttt{Core.Maps.AtTheLog}):
+\begin{itemize}
+  \item if $\psi(w, z) \wedge \neg\psi(w', z)$ at $w \sqsubseteq w'$ and $\varphi(w, z)$ holds at the base point, then $\varphi \wedge \psi \notin \Mcond$ (\texttt{and\_contamination});
+  \item dually, if $\psi(w, z) \wedge \neg\psi(w', z)$ at $w \sqsubseteq w'$ and $\neg\varphi(w', z)$ holds at the extension, then $\varphi \vee \psi \notin \Mcond$ (\texttt{or\_contamination});
+  \item if $\psi(w, z_1)$ holds, $\psi(w, z_2)$ fails, and $\varphi(w, z_1)$ holds, then $\varphi \wedge \psi \notin \Dcond$ (\texttt{and\_\allowbreak determined\_\allowbreak contamination}).
+\end{itemize}
+
+This overlap structure drives a sharp separation between the binary connectives ($\wedge, \vee$) and unary negation ($\neg$). For $\wedge$ and $\vee$, incompleteness is \emph{inherent}: no abstract summary of a claim, of any cardinality, can compute the compound's determination or monotonicity unless the summary remembers the entire claim injectively. For $\neg$, by contrast, incompleteness is purely a defect of the $3$-bit summary and disappears once two negated bits are tracked. To state both sides cleanly, write
+\[
+  \chi_{\cX}(\varphi) \;\mathrel{:=}\; \bigl(\mathbf{1}_{\Dcond}(\varphi),\; \mathbf{1}_{\Ccond_{\cX}}(\varphi),\; \mathbf{1}_{\Mcond}(\varphi)\bigr) \;\in\; \{0,1\}^3
+\]
+for the $3$-bit record-only condition vector (\texttt{Factoring.conditions}, using $\Ccond_{\cX}$), distinct from the trust-owed subset $\tau(\varphi) \subseteq \Lambda$ (which uses given-context $\Ccond$).
 
 \begin{thm}[Inherent and summary-level connective incompleteness]\label{thm:no-exact}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.and\_det\_summary\_injective},
-\texttt{\footnotesize Factoring.exact\_not\_rule},\\
-\texttt{\footnotesize Log.Calculus.no\_exact\_profile\_rule}.
+Fix a reflexive record space $(\cX, \rightsquigarrow)$, a context space $\cZ$, and a stratum $\Gamma$.
+\begin{enumerate}
+  \item \emph{Inherent incompleteness of $\wedge$ and $\vee$ (\texttt{Core.Maps.Formers}):} Let $\beta : \Phi \to B$ be any summary map into an arbitrary type $B$ and $g : B \times B \to 2$ any binary predicate.
+  \begin{enumerate}
+    \item If $|\cZ| \ge 2$ and $\forall \varphi, \psi \in \Phi,\; (\varphi \wedge \psi \in \Dcond \iff g(\beta(\varphi), \beta(\psi)))$, then $\beta$ is injective (\texttt{and\_\allowbreak det\_\allowbreak summary\_\allowbreak injective}).
+    \item If every record has a strict growth ($\forall x \in \cX,\; \exists x' \in \cX,\; x \rightsquigarrow x' \wedge x' \ne x$) and $\forall \varphi, \psi \in \Phi,\; (\varphi \wedge \psi \in \Mcond \iff g(\beta(\varphi), \beta(\psi)))$, then $\beta$ is injective (\texttt{and\_\allowbreak mono\_\allowbreak summary\_\allowbreak injective}).
+    \item If $|\cZ| \ge 2$ and $\forall \varphi, \psi \in \Phi,\; (\varphi \vee \psi \in \Dcond \iff g(\beta(\varphi), \beta(\psi)))$, then $\beta$ is injective (\texttt{or\_\allowbreak det\_\allowbreak summary\_\allowbreak injective}).
+  \end{enumerate}
+  \item \emph{Record-only $3$-bit incompleteness vs.\ $5$-bit exactness for $\neg$:}
+  \begin{enumerate}
+    \item On $(\mathrm{List}(\Sigma), \sqsubseteq)$ with an entry $e \in \Sigma$ and $z_1 \ne z_2 \in \cZ$, at every stratum $\Gamma$ encoding $\mathrm{List}(\Sigma)$, no function on $\{0,1\}^3$ computes $\chi_{\cX}(\varphi \wedge \psi)$, $\chi_{\cX}(\varphi \vee \psi)$, or $\chi_{\cX}(\neg\varphi)$ from the subclaims' vectors $\chi_{\cX}$ (\texttt{Factoring.no\_exact\_rule}).
+    \item Over every $(\cX, \rightsquigarrow)$, $\cZ$, and stratum $\Gamma$ encoding $\cX$, enriching $\chi_{\cX}(\varphi)$ with the two extra bits $\bigl(\mathbf{1}_{\Ccond_{\cX}}(\neg\varphi),\, \mathbf{1}_{\Mcond}(\neg\varphi)\bigr)$ yields an exact $5$-bit transfer function for $\neg$ with no side conditions (\texttt{Factoring.exact\_not\_rule}): keep $\mathbf{1}_{\Dcond}$ and swap the two $(\Ccond_{\cX}, \Mcond)$ pairs.
+  \end{enumerate}
+  \item \emph{Trust-owed ($2^\Lambda$) incompleteness at the log (\texttt{Log.Calculus.no\_exact\_profile\_rule}):} On $(\mathrm{List}(\Sigma), \sqsubseteq)$ with an entry $e \in \Sigma$ and $z_1 \ne z_2 \in \cZ$, let $\Gamma$ be a closed stratum encoding $\cX = \mathrm{List}(\Sigma)$ and $\cZ$ such that $\mathrm{CertifiableOr}_\Gamma(\cX \times \cZ)$ holds, $(z = z_1)$ and $(z \ne z_1)$ lie in $\Dec_\Gamma(\cZ)$, and $(w \ne [])$ lies in $\Dec_\Gamma(\cX)$. Then no function on $2^\Lambda$ computes $\tau(\varphi \wedge \psi)$, $\tau(\varphi \vee \psi)$, or $\tau(\neg\varphi)$ from the exact trust owed of the subclaims.
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+(1) For any $(x_0, z_0) \in \cX \times \cZ$, define the point claim $\delta_{x_0, z_0}(x, z) := (x = x_0 \wedge z = z_0)$. Under $|\cZ| \ge 2$, we have $\varphi \wedge \delta_{x_0, z_0} \in \Dcond \iff \neg\varphi(x_0, z_0)$: if $\varphi(x_0, z_0)$ holds, picking $z' \ne z_0$ distinguishes $(x_0, z_0)$ from $(x_0, z')$; if $\neg\varphi(x_0, z_0)$, the conjunction is everywhere false, hence determined. Under strict growth, picking $x' \ne x_0$ with $x_0 \rightsquigarrow x'$ gives $\varphi \wedge \delta_{x_0, z_0} \in \Mcond \iff \neg\varphi(x_0, z_0)$ identically. Thus, in parts~(a) and~(b), if $\beta(\varphi) = \beta(\varphi')$, applying $g(\beta(\cdot), \beta(\delta_{x_0, z_0}))$ yields $\neg\varphi(x_0, z_0) \iff \neg\varphi'(x_0, z_0)$ at every $(x_0, z_0)$, forcing $\varphi = \varphi'$. For part~(c), De Morgan duality $\varphi \vee \psi = \neg(\neg\varphi \wedge \neg\psi)$ and Proposition~\ref{prop:connectives-asym}(3) ($\Dcond$-invariance of $\neg$) show that $\varphi \mapsto \beta(\neg\varphi)$ determines $\Dcond$ for $\wedge$, so part~(a) makes $\varphi \mapsto \beta(\neg\varphi)$ injective, and double negation yields injectivity of $\beta$.
+
+(2a) Consider the two claims $\theta_1(w, z) := (z = z_1)$ and $\theta_2(w, z) := (z = z_1 \vee w \ne [])$. Since $z_1 \ne z_2$, $\theta_1$, $\neg\theta_1$, and $\theta_2$ all fail $\Dcond$ (evaluated at $w = []$), hence also fail $\Ccond_{\cX}$ at every stratum (since $\Ccond_{\cX} \subseteq \Dcond$), and all three are monotone along $\sqsubseteq$; thus $\chi_{\cX}(\theta_1) = \chi_{\cX}(\neg\theta_1) = \chi_{\cX}(\theta_2) = (0, 0, 1)$. For $\wedge$ and $\vee$, an exact rule on $\chi_{\cX}$ would make $\chi_{\cX}$ injective by parts~(1a) and~(1c), contradicting $\chi_{\cX}(\theta_1) = \chi_{\cX}(\neg\theta_1)$ with $\theta_1 \ne \neg\theta_1$. For $\neg$, $\theta_1$ and $\theta_2$ share $\chi_{\cX} = (0, 0, 1)$, yet $\neg\theta_1 \in \Mcond$ while $\neg\theta_2(w, z) \iff (z \ne z_1 \wedge w = [])$ fails $\Mcond$ at $[] \sqsubseteq [e]$ in context $z_2$.
+
+(2b) Define $f((d, c, m), (c', m')) := ((d, c', m'), (c, m))$. Since $\neg\neg\varphi = \varphi$ and $\neg\varphi \in \Dcond \iff \varphi \in \Dcond$ (Proposition~\ref{prop:connectives-asym}(3)), $f$ tracks the $5$-bit state of $\neg\varphi$ exactly.
+
+(3) Reuse $\theta_1$, $\neg\theta_1$, and $\theta_2$ from part~(2a). Under the decidability hypotheses on $(z = z_1)$, $(z \ne z_1)$, and $(w \ne [])$, stratum closure places $\theta_1$, $\neg\theta_1$, and $(w \ne [])$ in $\Ccond$, and $\mathrm{CertifiableOr}_\Gamma(\cX \times \cZ)$ places $\theta_2 \in \Ccond$. Hence all three claims share the exact trust owed $\tau(\theta_1) = \tau(\neg\theta_1) = \tau(\theta_2) = \{\Dcond\}$. Yet $\theta_1 \wedge \theta_1 = \theta_1 \notin \Dcond$ whereas $\neg\theta_1 \wedge \theta_1 = \bot \in \Dcond$; $\theta_1 \vee \theta_1 = \theta_1 \notin \Dcond$ whereas $\neg\theta_1 \vee \theta_1 = \top \in \Dcond$; and $\neg\theta_1 \in \Mcond$ whereas $\neg\theta_2 \notin \Mcond$.
+\end{proof}
+
+Notice two structural subtleties in Theorem~\ref{thm:no-exact}. First, part~(1) asserts injectivity for $\wedge$-$\Dcond$, $\wedge$-$\Mcond$, and $\vee$-$\Dcond$, and deliberately does \emph{not} assert $\vee$-$\Mcond$, because De Morgan duality maps monotonicity to antitonicity rather than back to monotonicity. Second, the extra decidability hypotheses in part~(3) compared with part~(2a) reflect the real mathematical gap between $\Ccond_{\cX}$ and $\Ccond$: under $\Ccond_{\cX}$, failure of determination forces $\varphi \notin \Ccond_{\cX}$ at every stratum automatically, whereas under given-context $\Ccond$, one must certify that the undetermined witnesses $\theta_1, \neg\theta_1, \theta_2$ all lie in $\Ccond$.
+
+Read through programming-language theory, the monimic calculus occupies a precise position between trust typing, coeffects, and abstract interpretation. Assigning trust grades to terms and combining them structurally echoes {\O}rb{\ae}k and Palsberg's trust calculus~\cite{orbaek-1995,orbaek-palsberg-1997} and the flat-coeffect algebra of Petricek, Orchard, and Mycroft~\cite{petricek-orchard-mycroft-2014}, where grades join across subterms; here, however, the lattice $(2^\Lambda, \subseteq)$ is not an ad hoc policy order but the exact semantic factorization of Paper~1. From the perspective of abstract interpretation~\cite{cousot-cousot-1979}, our typing rules are best correct approximations (proven conditionally for $\Once$ in Theorem~\ref{thm:calc-sound}(2) and globally at $\Delta^0_1$ in Section~\ref{subsec:eff-forcing}), and Theorem~\ref{thm:no-exact} sharpens abstract-interpretation completeness~\cite{giacobazzi-ranzato-scozzari-2000}: unary negation admits a finite $5$-bit complete domain refinement, whereas binary $\wedge$ and $\vee$ resist every non-injective domain refinement altogether (with Rice-type undecidability~\cite{cousot-giacobazzi-ranzato-2018} quarantined inside the per-language leaf interface $\cL$).
 
 % ============================================================================
 \section{Computable Completeness, Class Equation, and Forcing}\label{sec:effective}
