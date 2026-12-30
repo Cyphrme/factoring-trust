@@ -45,6 +45,12 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 
 % TODO: Motivation bridging Paper 1's three-bit trust factoring (D, C, M) to
 % syntactic trust calculation and concrete sublinear certificate bounds.
+% Framing note: present bounded-width summarization as an order-of-operations /
+% commutativity boundary (which claim classes commute with bounded-width folding
+% vs. blowing up when summarizing before fixing the query class), not mere storage
+% compression. Keep main-text theorem statements in clean mathematical notation,
+% with 1-to-1 Lean mapping in Appendix A and one explicit sentence per load-bearing
+% hypothesis explaining what breaks when dropped.
 
 \subsection{Three running log queries}\label{subsec:intro-examples}
 % TODO: Ground the exposition immediately in three concrete log queries:
@@ -153,6 +159,12 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 % Modules: Log/Boundary.lean, Log/BoundaryIff.lean, Log/OffImage.lean.
 % Declarations: AnswersCompose, necessity, sufficiency, boundary_iff,
 % answersCompose_iff_syntactic, foldQuery_scheme; Log.OffImage necessity witness.
+% Framing: AnswersCompose is the exact commutativity / order-of-operations boundary
+% between summarization and query evaluation: summarizing before fixing the query
+% class forces retention of every independent query axis, whereas composing queries
+% commute losslessly with bounded-width folding. State explicitly what breaks when
+% each hypothesis (OpeningSound, NonOverRevealing, PeakBinding, RootBinding,
+% Image soundness via Log.OffImage) is dropped.
 % TODO(bib): add Gibbons 1996 (Third Homomorphism Theorem), Myhill/Nerode,
 % Basin et al. 2015, Tangwongsan et al. 2015.
 
@@ -199,18 +211,41 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 \emph{Scaffold placeholder.}
 \end{rem}
 
-\subsection{Bounded-width point openings and the two-genus picture}\label{subsec:cert-width}
+\subsection{Bounded-width point openings and matched-resource mirrors}\label{subsec:cert-width}
 % Module: Log/Width.lean.
 % Declarations: Atoms, Sat, HasOpenings, WidthDNF, width_iff, widthDNF_monotone,
 % pointScheme_enduringSound, pointScheme_count, pointScheme_cost, twoPointEq_width.
-% Compare the two overlapping, mutually incomparable small-certificate genera
-% (citing arora-barak-2009 ch. 13 for the disjointness fooling-set bound).
+% Pair every bounded-width positive scheme with its exact non-separable or unindexed
+% failure mirror on a matched log and budget (disjointness fooling-set bound cited
+% from arora-barak-2009 ch. 13):
+%   (1) Flat folds (Log.Fold) vs. dyadic peak count (peak_count_not_flat);
+%   (2) Eusynoptic consistency fold (Log.Consistency) vs. globally coupled
+%       two-point equality (twoPointEq_width: exponential fold summary blowup);
+%   (3) Constant-width two-point equality vs. window count (unbounded opening width);
+%   (4) Sound window scheme (windowScheme) vs. off-image failure (Log.OffImage).
 
 \begin{thm}[Width normal form and point-opening soundness]\label{thm:width}
 \mbox{}\par\noindent
 \emph{Scaffold placeholder:} \texttt{\footnotesize Log.Width.width\_iff},
 \texttt{\footnotesize pointScheme\_enduringSound}.
 \end{thm}
+
+\begin{table}[tbp]
+  \centering
+  \footnotesize
+  \caption{Matched-resource positive schemes and non-separable mirrors (scaffold summary).}
+  \label{tab:mirrors}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+    \toprule
+    Boundary & Positive Construction & Matched Mirror / Obstruction \\
+    \midrule
+    Flat vs.\ indexed & Flat \texttt{FoldMonoid} (\texttt{Log.Fold}) & Dyadic peak count (\texttt{peak\_count\_not\_flat}) \\
+    Fold vs.\ coupled & Compact consistency (\texttt{Log.Consistency}) & Two-point equality (exponential fold state~\cite{arora-barak-2009}) \\
+    Width vs.\ aggregate & Width-$2$ opening (\texttt{twoPointEq\_width}) & Window count (unbounded opening width) \\
+    Image soundness & Window scheme (\texttt{windowScheme}) & Off-image witness (\texttt{Log.OffImage}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 % ============================================================================
 \section{Related Work, Scope Boundaries, and Conclusion}\label{sec:related}
