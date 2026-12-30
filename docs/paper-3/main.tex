@@ -44,8 +44,19 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 
 % TODO: Motivate provenance closures across software supply chains (slsa, sigstore),
 % build reproducibility (thompson-1984), trust anchors (rfc5914), and cryptographic
-% deployments: when can an artifact graph be driven down to explicit seeds, and what
-% happens structurally when a premise is later refuted?
+% deployments:
+% - Specification-audit bottleneck: as automated code and proof generators produce
+%   derivations orders of magnitude larger than humans can inspect line by line,
+%   deterministic closing checks scale derivation verification mechanically and push
+%   100% of the residual human trust bottleneck onto declared seeds (axioms, specs,
+%   threat models, release policies).
+% - Agrippa's trilemma: finite justification always terminates at stops; undeclared
+%   leaves are the mechanical anatomy of hidden dogma, whereas declared, least,
+%   inspectable seeds make stops explicit and accountable.
+% Craft note: keep main-text statements in clean mathematical notation, map 1-to-1
+% to Lean declarations in Appendix A, use matched-resource contrasts, and include one
+% sentence per load-bearing hypothesis (Identified, ProvenanceThreshold, soundness of
+% closureOk/entails/refutes, wellFormed) explaining what breaks when dropped.
 
 \subsection{Main results}\label{subsec:intro-results}
 % TODO: Summarize the five core contributions:
@@ -120,13 +131,18 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 \section{Admission, Refutation, and the Bounded/Defeasible Split}\label{sec:admission}
 % ============================================================================
 
-\subsection{Entailed versus presumed steps}\label{subsec:adm-modes}
+\subsection{Entailed versus presumed steps as forced structural endpoints}\label{subsec:adm-modes}
 % Module: Evidence/Premises.lean.
 % Declarations: SomePart, AllParts, defeasibleStep, Bounded, Defeasible,
 % not_bounded_and_defeasible, bounded_or_defeasible_of_provenanceThreshold,
 % neither_iff, admission_kept, bounded_admission_kept.
-% Connect step modes to Paper 1's Write-once dual repairs of determination
-% (Factoring.det_below, Factoring.det_above).
+% Framing: Bounded (entailed from below: sound, zero false acceptances, categorical
+% mode) and Defeasible (held provisionally until refuted from above: complete, zero
+% false refutations, scientific/hypothetical mode) are the two forced one-sided
+% undominated endpoints corresponding to Paper 1's best repairs of determination
+% (Factoring.det_below, Factoring.det_above)---not an ad hoc taxonomy. Contrast
+% undeclared leaves (ground i false, neither_iff, ground_never_closed: hidden dogma)
+% against declared, least, inspectable seeds (seeds_least).
 
 \subsection{Refutation sorting, the seal, and bounded soundness}\label{subsec:adm-sort}
 % Modules: Evidence/Premises.lean, Evidence/BoundedSound.lean.
@@ -188,6 +204,10 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 \subsection{Software build surety and release admission}\label{subsec:dom-surety}
 % Modules: Evidence/SuretyLite.lean (surety_ceiling, w1--w4),
 % Effective/Release.lean (lemmaL_verifies, release_never_stands, inhabited).
+% Framing: highlight how mechanical closing checks shift human review effort from
+% derivation steps onto the declared specification seed (`spec`) and release policy,
+% and point forward to Section~\ref{subsec:rel-triage} for pre-verification triage
+% under finite verifier bandwidth.
 % Cite: slsa, sigstore, thompson-1984.
 
 \subsection{Worked example: cryptographic provenance}\label{subsec:dom-crypto}
@@ -232,18 +252,32 @@ We contrast two cryptographic artifact closures past the provenance threshold:
 % Modules: Evidence/Grades.lean, Evidence/SelfInstance.lean.
 
 % ============================================================================
-\section{Related Work, Scope Boundaries, and Conclusion}\label{sec:related}
+\section{Discussion, Scope Boundaries, and Conclusion}\label{sec:related}
 % ============================================================================
+
+\subsection{Deployment architecture: soundness knife-edge and pre-verification triage}\label{subsec:rel-triage}
+\emph{Scaffold note (architectural discussion above the deterministic Lean layer).}
+Preempts the crank-paralysis / vetocracy objection to open defeasible admission via two sharp boundaries:
+\begin{enumerate}
+  \item \emph{Soundness knife-edge.} When the refutation check is sound (zero false refutations on valid claims---e.g., deterministic reproducers, failing type or proof checks, signed equivocation witnesses), defeasible admission is asymmetric and idempotent: a single valid refutation overturns arbitrary authority while noisy challengers produce zero false rejections. Relaxing soundness to noisy heuristics turns open unilateral refutation (or fixed veto quorums) into liveness paralysis.
+  \item \emph{Pre-verification triage versus admission gate.} Checking candidate refutations consumes finite verifier bandwidth. Under spam or Sybil flooding, noisy heuristics, identity, reputation, and rate-limiting belong strictly in a \emph{pre-verification triage and routing layer} that prioritizes which candidates reach the finite verifier without weakening admission-gate soundness or granting unsound heuristics unilateral veto power.
+\end{enumerate}
 
 \subsection{Related work}\label{subsec:rel-work}
 \emph{Scaffold note.} Relates provenance closures and seed grounding to software supply-chain frameworks~\cite{slsa,sigstore}, trust-anchor management~\cite{rfc5914}, transparency logs~\cite{rfc9162}, and classical trusting-trust build dependencies~\cite{thompson-1984}.
 % TODO(bib): verify and add in-toto, Green-Karvounarakis-Tannen 2007,
 % Doyle 1979, Pollock 1987, Carter-Wegman 1979, Wegman-Carter 1981.
 
-\subsection{Scope boundaries and open directions}\label{subsec:rel-boundaries}
-% TODO: Full build/surety engine cited as companion work (never vendored);
-% quantitative/probabilistic conservation bounds live in the companion
-% grounding-necessity artifact; polynomial/probabilistic strata out of scope.
+\subsection{Scope boundaries and institutional quarantine}\label{subsec:rel-boundaries}
+\emph{Scaffold note.} Explicitly marks where the formal provenance model ends and external institutional engineering begins:
+\begin{enumerate}
+  \item \emph{Ownership and legal governance.} Provenance closures govern informational and epistemic topology (inspectable records versus opaque vouching), not corporate ownership, legal liability, or software licensing.
+  \item \emph{Strategic incentives and the rivalrous attention commons.} Maintaining verifiers, auditing declared seeds, and triaging candidate refutations consume rivalrous human attention and compute; sustaining honest participation against free-riding, vulnerability hoarding, and flooding requires bounded institutional governance (clear boundaries, triage, graduated sanctions) rather than permissionless anonymity.
+  \item \emph{Normative seed selection.} Grounding makes trust stops declared, least, and accountable; choosing which aims or axioms to adopt remains an external human commitment.
+\end{enumerate}
+% Technical boundaries: full build/surety engine cited as companion work (never
+% vendored); quantitative/probabilistic conservation bounds and polynomial strata
+% lie outside Paper 3's deterministic Mathlib-free Evidence layer.
 
 \subsection{Conclusion}\label{subsec:rel-conclusion}
 % TODO: Summarize the three-paper arc and operational takeaways for defeasible provenance.
