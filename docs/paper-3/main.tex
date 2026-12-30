@@ -80,11 +80,12 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 % ============================================================================
 
 \subsection{Dependency closures, evidence records, and policies}\label{subsec:rec-model}
-% Modules: Evidence/Node.lean, Evidence/Items.lean, Evidence/Distinct.lean.
+% Modules: Evidence/Node.lean, Evidence/Items.lean, Evidence/Distinct.lean,
+% Effective/NormalForm.lean (incl_graph_certifiable, incl_cert_mono_eq_once).
 % Declarations: Node, depclosure, parts, Identified, Item (vouch/attestation,
-% corroboration), EvidenceRecord, Policy.
+% corroboration), EvidenceRecord, Policy, incl_cert_mono_eq_once.
 % Terminology note: paper writes attestation/attested/attester where Lean uses
-% vouch/vouched/admittedVoucher.
+% vouch/vouched/admittedVoucher. Builds on Paper 1~\cite{deherrera-collier-paper1}.
 
 \subsection{Four grades and the two landmarks}\label{subsec:rec-grades}
 % Modules: Evidence/Classify.lean, Evidence/Claim.lean, Evidence/Accounting.lean,
@@ -113,11 +114,10 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 % standsOnSeeds_mono_evidence, standsOnSeeds_of_subset.
 
 \subsection{Attainability, \texorpdfstring{\texttt{seeds\_least}}{seeds\_least}, and distance}\label{subsec:gnd-attain}
-% Modules: Evidence/Grounding.lean, Evidence/Realization.lean.
+% Module: Evidence/Grounding.lean.
 % Declarations: fullEvidence, vouchAll, attainable_iff,
 % provenanceThreshold_attainable_iff, attainable_conditions_independent,
-% seeds_least, owedCount_anti, owedCount_eq_zero_iff;
-% openSurface_not_function_of_record, openSurface_of_linRecord.
+% seeds_least, owedCount_anti, owedCount_eq_zero_iff.
 
 \begin{thm}[Grounding and exact attainability]\label{thm:grounding}
 \mbox{}\par\noindent
@@ -126,6 +126,22 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 \texttt{\footnotesize Evidence.seeds\_least},\\
 \texttt{\footnotesize Evidence.owedCount\_eq\_zero\_iff}.
 \end{thm}
+
+\subsection{Log realizations: what recording parts buys}\label{subsec:gnd-realization}
+% Module: Evidence/Realization.lean (507 LOC).
+% Declarations: RecordRealization (R1 faithful, R2 seedBoundary),
+% countRealization, linRealization, openSurface_not_function_of_record,
+% openSurface_of_linRecord.
+% Matched-resource contrast: a count-only build log forgets part identities and
+% cannot determine the open surface, whereas recording parts and dependency edges
+% determines it from the log alone.
+
+\begin{prop}[Open-surface realization separation]\label{prop:realization}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:}
+\texttt{\footnotesize Evidence.openSurface\_not\_function\_of\_record},\\
+\texttt{\footnotesize Evidence.openSurface\_of\_linRecord}.
+\end{prop}
 
 % ============================================================================
 \section{Admission, Refutation, and the Bounded/Defeasible Split}\label{sec:admission}
@@ -264,9 +280,7 @@ Preempts the crank-paralysis / vetocracy objection to open defeasible admission 
 \end{enumerate}
 
 \subsection{Related work}\label{subsec:rel-work}
-\emph{Scaffold note.} Relates provenance closures and seed grounding to software supply-chain frameworks~\cite{slsa,sigstore}, trust-anchor management~\cite{rfc5914}, transparency logs~\cite{rfc9162}, and classical trusting-trust build dependencies~\cite{thompson-1984}.
-% TODO(bib): verify and add in-toto, Green-Karvounarakis-Tannen 2007,
-% Doyle 1979, Pollock 1987, Carter-Wegman 1979, Wegman-Carter 1981.
+\emph{Scaffold note.} Relates provenance closures and seed grounding to Paper~1~\cite{deherrera-collier-paper1}, software supply-chain frameworks~\cite{slsa,sigstore}, functional build systems~\cite{dolstra-2004}, trust-anchor management~\cite{rfc5914}, transparency logs~\cite{rfc9162}, trusting-trust build dependencies~\cite{thompson-1984}, provenance semirings~\cite{green-karvounarakis-tannen-2007}, truth-maintenance and belief revision~\cite{doyle-tms-1979,dekleer-1986,agm-1985}, defeasible argumentation~\cite{bondarenko-dung-kowalski-toni-1997,modgil-prakken-2014}, and unconditional universal authentication~\cite{carter-wegman-1979,wegman-carter-1981}.
 
 \subsection{Scope boundaries and institutional quarantine}\label{subsec:rel-boundaries}
 \emph{Scaffold note.} Explicitly marks where the formal provenance model ends and external institutional engineering begins:
@@ -302,8 +316,8 @@ Preempts the crank-paralysis / vetocracy objection to open defeasible admission 
     \toprule
     Sec. & Lean Modules & Headline Declarations \\
     \midrule
-    \S\ref{sec:records} & \texttt{Evidence.Classify}, \texttt{Evidence.Accounting} & \texttt{grades\_coarsest}, \texttt{provenanceThreshold\_\allowbreak iff\_\allowbreak reliedOn\_\allowbreak determined} \\
-    \S\ref{sec:grounding} & \texttt{Evidence.Grounding} & \texttt{attainable\_iff}, \texttt{seeds\_least}, \texttt{owedCount\_eq\_zero\_iff} \\
+    \S\ref{sec:records} & \texttt{Evidence.Classify}, \texttt{Evidence.Accounting}, \texttt{Effective.NormalForm} & \texttt{grades\_coarsest}, \texttt{provenanceThreshold\_\allowbreak iff\_\allowbreak reliedOn\_\allowbreak determined}, \texttt{incl\_cert\_mono\_eq\_once} \\
+    \S\ref{sec:grounding} & \texttt{Evidence.Grounding}, \texttt{Evidence.Realization} & \texttt{attainable\_iff}, \texttt{seeds\_least}, \texttt{owedCount\_eq\_zero\_iff}, \texttt{openSurface\_of\_linRecord} \\
     \S\ref{sec:admission} & \texttt{Evidence.Premises}, \texttt{Evidence.BoundedSound} & \texttt{strikes\_or\_contradicts}, \texttt{bounded\_sound\_valid} \\
     \S\ref{sec:faults} & \texttt{Evidence.Faults} & \texttt{identified\_no\_naming\_fault}, \texttt{core\_greatest} \\
     \S\ref{sec:coupling} & \texttt{Evidence.Endures}, \texttt{Evidence.Closure} & \texttt{standsOnSeeds\_verifiable}, \texttt{Endures.endures\_not\_closed} \\
