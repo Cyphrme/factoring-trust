@@ -72,25 +72,87 @@ Paper~1 of this series proves that offline, non-interactive enduring verificatio
 \section{Paper~1 Interface and the Unbounded-to-Bounded Seam}\label{sec:interface}
 % ============================================================================
 
+This section sets the formal baseline inherited from Paper~1~\cite{deherrera-collier-paper1} and exposes the exact structural seam linking the two halves of the present paper: Part~I (Sections~\ref{sec:calculus}--\ref{sec:image}), which develops verdict-level composition over unbounded certificates, and Part~II (Sections~\ref{sec:boundary}--\ref{sec:certificates}), which introduces certificate size as a second measure on the same underlying fold primitive.
+
 \subsection{Records, strata, trust owed, and \texorpdfstring{$\Once$}{once}}\label{subsec:interface-recap}
-% Strictly Paper 1 recap~\cite{deherrera-collier-paper1}: (\cX, \rightsquigarrow),
-% \cZ, \kappa : \cX \to \cK, closed stratum \Gamma (\Dec_\Gamma, \Fn_\Gamma),
-% verifier stratum \Delta^0_1 vs. certifiable class \Sigma^0_1, settings
-% S \subseteq \Lambda = {\Dcond, \Ccond, \Mcond}, trust owed \tau(\varphi) \subseteq
-% \Lambda, monotone reflector \Once, characterization theorem.
-% State ONCE here (and in Appendix A) the De Morgan bijection T \leftrightarrow
-% \Lambda \setminus T between trust-owed sets T \subseteq \Lambda and Lean's
-% order-dual `Profile` bitvector; keep all main-body prose in trust-owed polarity.
+
+We recall from Paper~1~\cite{deherrera-collier-paper1} the minimal signature of offline, non-interactive, error-free verification. A verification problem fixes four components:
+\begin{itemize}
+  \item a \emph{record space} $\cX$ equipped with a reflexive \emph{growth relation} $\rightsquigarrow\,\subseteq \cX \times \cX$ (with reflexive--transitive closure $\rightsquigarrow^*$; neither transitivity, antisymmetry, nor erasure-freedom is assumed in general);
+  \item a \emph{context space} $\cZ$ representing information outside the record that the verifier does not observe, with claims $\varphi : \cX \times \cZ \to 2$ forming $\Phi = 2^{\cX \times \cZ}$ ordered pointwise ($\varphi \le \psi$ iff $\forall x, z,\; \varphi(x,z) \implies \psi(x,z)$);
+  \item a \emph{commitment map} $\kappa : \cX \to \cK$ taking each record to the committed value visible to the verifier;
+  \item a \emph{verifier stratum} $\Gamma$, assigning to each type $\alpha$ an encoding type $\Enc_\Gamma(\alpha)$, a pair encoding $\mathrm{prod}_\Gamma : \Enc_\Gamma(\alpha) \to \Enc_\Gamma(\beta) \to \Enc_\Gamma(\alpha \times \beta)$, a class of \emph{verifier predicates} $\Dec_\Gamma(e_\alpha) \subseteq 2^\alpha$, and a class of \emph{admissible maps} $\Fn_\Gamma(e_\alpha, e_\beta) \subseteq \beta^\alpha$.
+\end{itemize}
+When encodings are clear from context we write simply $p \in \Dec_\Gamma(\alpha)$ and $f \in \Fn_\Gamma(\alpha, \beta)$. A stratum $\Gamma$ is \emph{closed} if $\Dec_\Gamma$ is closed under pullback along admissible maps and under conjunction ($\wedge$), while $\Fn_\Gamma$ is closed under composition, contains both product projections $\mathrm{fst}, \mathrm{snd}$, and is closed under pairing. Crucially, stratum closure assumes neither sum encodings nor disjunction or negation closure of $\Dec_\Gamma$; disjunction closure enters explicitly only when typing compound claims in Section~\ref{sec:calculus}.
+
+Two concrete strata anchor the paper: the \emph{oracle stratum} $2^{(\cdot)}$, with trivial encodings and all predicates and maps admitted, and the \emph{computable stratum} $\Delta^0_1$, whose encodings $\Enc_{\Delta^0_1}(\alpha)$ are computable injections into $\mathbb{N}$ with primitive-recursively decidable code range and partial decoder (Mathlib's \texttt{Primcodable}), whose verifier predicates $\Dec_{\Delta^0_1}$ are Turing-decidable, and whose admissible maps $\Fn_{\Delta^0_1}$ are computable. Note the type-level distinction maintained throughout: $\Delta^0_1$ is the verifier stratum (decidable checks), whereas the induced certifiable class---existential projection of $\Delta^0_1$ checkers over unbounded encoded witnesses---is Kleene's recursively enumerable class $\Sigma^0_1$~\cite{kleene-1952}.
+
+A \emph{scheme} for $\varphi \in \Phi$ at $\Gamma$ over $\kappa$ (with encoded $\cK$) consists of an encoded certificate type $\cW$, a verifier predicate $V \in \Dec_\Gamma(\cK \times \cW)$, and \emph{completeness}:
+\[
+  \forall x \in \cX,\; \forall z \in \cZ,\quad \varphi(x,z) \implies \exists c \in \cW,\; V(\kappa(x), c).
+\]
+Given a reflexive reach $\triangleright\,\subseteq \cX \times \cX$, the scheme is \emph{sound along $\triangleright$} if
+\[
+  \forall x \in \cX,\; \forall c \in \cW,\quad V(\kappa(x), c) \implies \forall x' \in \cX,\; \forall z \in \cZ,\; \bigl(x \mathrel{\triangleright} x' \implies \varphi(x', z)\bigr).
+\]
+Soundness along $\rightsquigarrow$ is \emph{enduring soundness}, and soundness along equality ($=$) is \emph{snapshot soundness}. We write $\Ver^{\triangleright}_{\Gamma,\kappa}(\varphi)$ if there exists a scheme for $\varphi$ at $\Gamma$ over $\kappa$ that is sound along $\triangleright$. A \emph{deployed commitment} to $(\cX, \rightsquigarrow)$ is a triple $(\kappa, \cP, E)$ pairing $\kappa : \cX \to \cK$ with an extension check $E \subseteq \cK \times \cK \times \cP$ satisfying $(\exists \eta \in \cP,\; E(\kappa(x_0), \kappa(x), \eta)) \iff x_0 \rightsquigarrow x$.
+
+Independent of $\kappa$ or any scheme, Paper~1 isolates three conditions on a claim $\varphi \in \Phi$:
+\begin{itemize}
+  \item \emph{Determination} ($\varphi \in \Dcond$): $\forall x \in \cX,\; \forall z, z' \in \cZ,\; (\varphi(x,z) \iff \varphi(x,z'))$.
+  \item \emph{Certifiability from the record} ($\varphi \in \Ccond_{\cX}$) and \emph{certifiability given the context} ($\varphi \in \Ccond$): $\varphi \in \Ccond_{\cX}$ holds when some encoded $\cW$ and checker $\chi \in \Dec_\Gamma(\cX \times \cW)$ satisfy $\forall x,z,\; \varphi(x,z) \iff \exists w \in \cW,\; \chi(x, w)$; $\varphi \in \Ccond$ holds when the same holds for a checker $\chi \in \Dec_\Gamma((\cX \times \cZ) \times \cW)$ reading both $x$ and $z$. At every closed stratum encoding $\cX$ and $\cZ$, $\Ccond_{\cX} = \Dcond \cap \Ccond$.
+  \item \emph{Monotonicity} ($\varphi \in \Mcond$): $\forall x, x' \in \cX,\; \forall z \in \cZ,\; (\varphi(x,z) \wedge x \rightsquigarrow x') \implies \varphi(x', z)$ (equivalently along $\rightsquigarrow^*$).
+\end{itemize}
+We also write $\exists\Gamma(\alpha)$ for the class of predicates $p : \alpha \to 2$ of the form $p(a) \iff \exists w \in \cW,\; \chi(a, w)$ for some encoded $\cW$ and $\chi \in \Dec_\Gamma(\alpha \times \cW)$.
+
+The framework rests on two explicit grants: \emph{Grant~1 (cohesion)}, requiring that $\kappa$ be \emph{cohesive} along the reach---meaning $\forall x,x',\; \kappa(x) = \kappa(x') \implies x \rightsquigarrow^* x'$ along $\rightsquigarrow$, which collapses to injectivity (\emph{binding}) along $=$---and \emph{Grant~2 (faithful execution)}, the unmechanized operational assumption that the deployed verifier executes the specified predicate $V$. Separate from physical execution, \emph{stratum admissibility} requires $\Gamma$ to be closed, to compute $\kappa \in \Fn_\Gamma(\cX, \cK)$, and to decide equality on $\cK$ (and on $\cZ$ when contexts are recorded, or to decide $E$ for a deployed commitment).
+
+\begin{prop}[Paper~1 interface~\cite{deherrera-collier-paper1}]\label{prop:p1-interface}
+Fix a reflexive record space $(\cX, \rightsquigarrow)$, a context space $\cZ$, a stratum $\Gamma$, and a commitment map $\kappa : \cX \to \cK$.
+\begin{enumerate}
+  \item \emph{Characterization:} If $\Gamma$ is closed, encodes $\cX$ and $\cK$, computes $\kappa \in \Fn_\Gamma(\cX, \cK)$, and either $\kappa$ is cohesive along $\rightsquigarrow$ with $=_{\cK} \in \Dec_\Gamma(\cK \times \cK)$, or $(\kappa, \cP, E)$ is a deployed commitment with encoded $\cP$ and $E \in \Dec_\Gamma(\cK \times (\cK \times \cP))$, then for every $\varphi \in \Phi$,
+  \[
+    \Ver^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi) \;\iff\; \varphi \in \Ccond_{\cX} \cap \Mcond,
+  \]
+  which equals $\varphi \in \Dcond \cap \Ccond \cap \Mcond$ when $\Gamma$ also encodes $\cZ$. Along discrete reach $=$ over an injective $\kappa$, $\Ver^{=}_{\Gamma,\kappa}(\varphi) \iff \varphi \in \Ccond_{\cX}$.
+  \item \emph{Trust owed and exact representation:} Let $\Lambda = \{\Dcond, \Ccond, \Mcond\}$ with associated classes $\Phi_{\Dcond} := \Dcond$, $\Phi_{\Ccond} := \Ccond$, $\Phi_{\Mcond} := \Mcond$. A claim's \emph{trust owed} is the subset of condition labels it fails:
+  \[
+    \tau(\varphi) \;\mathrel{:=}\; \{K \in \Lambda : \varphi \notin \Phi_K\} \;\subseteq\; \Lambda,
+  \]
+  naming one trusted party per failed condition: a \emph{witness} ($\Dcond$), a \emph{voucher} ($\Ccond$), or a \emph{watcher} ($\Mcond$). Identifying each of the eight verifier settings with the subset $S \subseteq \Lambda$ of live conditions ($\Dcond \in S$: context hidden vs.\ recorded; $\Ccond \in S$: stratum $\Gamma$ vs.\ oracle $2^{(\cdot)}$; $\Mcond \in S$: reach $\rightsquigarrow$ vs.\ $=$) and writing $S \Vdash \varphi$ for verifiability at $S$, every admissible setting $S$ satisfies
+  \[
+    S \Vdash \varphi \;\iff\; \tau(\varphi) \cap S = \varnothing.
+  \]
+  \item \emph{The append-only log:} Over an entry alphabet $\Sigma$, the list record space $\cX = \mathrm{List}(\Sigma)$ equipped with prefix growth $x \sqsubseteq x' :\!\iff \exists u \in \mathrm{List}(\Sigma),\; x' = x \mathbin{+\!\!+} u$ is an erasure-free \emph{monimograph} (reflexive, transitive, antisymmetric) on which cohesion, admitting an exact extension check, and binding coincide.
+  \item \emph{The monotone reflector $\Once$:} Defining $(\Once\varphi)(x, z) := \exists x_0 \in \cX,\; x_0 \rightsquigarrow^* x \wedge \varphi(x_0, z)$ yields the left adjoint to $\Mcond \hookrightarrow \Phi$: $\varphi \le \Once\varphi \in \Mcond$, and $\Once\varphi = \varphi \iff \varphi \in \Mcond$. Moreover, $\Once$ preserves $\Dcond$ unconditionally, and preserves both $\Ccond$ and $\Ccond_{\cX}$ at any closed stratum $\Gamma$ for which the growth-closure graph $\{(x_0, x) \in \cX \times \cX : x_0 \rightsquigarrow^* x\}$ lies in $\exists\Gamma(\cX \times \cX)$ (a necessary hypothesis when $\cZ = \cX$ and the equality claim $(x = z)$ lies in $\Ccond$).
+\end{enumerate}
+\end{prop}
+
+Throughout this paper we adhere strictly to Paper~1's notation: $\Gamma$ denotes exclusively a verifier stratum (never a typing context), $S \subseteq \Lambda$ denotes exclusively a verifier setting (never a stratum), and all main-body judgments are written in the trust-owed polarity $(2^\Lambda, \subseteq)$.
+
+\begin{rem}[Trust-owed polarity and the Lean~4 mechanization]\label{rem:polarity}
+The unified Lean~4 workspace mechanizes the typing calculus via the order-dual bitvector \texttt{Factoring.Profile} ($\langle \mathrm{det}, \mathrm{given}, \mathrm{mono} \rangle \in \mathrm{Bool}^3$), which records conditions \emph{met} rather than conditions \emph{owed}. The De Morgan bijection between trust-owed sets $T \subseteq \Lambda$ and \texttt{Profile} records is
+\[
+  T \;\longleftrightarrow\; p_T := \bigl\langle \Dcond \notin T,\; \Ccond \notin T,\; \Mcond \notin T \bigr\rangle,
+  \qquad
+  T = \Lambda \setminus \{K \in \Lambda : p_T(K) = \mathrm{true}\}.
+\]
+This bijection reverses order and dualizes every operation: fewer owed parties ($T_1 \subseteq T_2$) corresponds to more conditions met ($p_{T_2} \le p_{T_1}$, \texttt{Profile.le}); owing nothing ($T = \varnothing$) corresponds to \texttt{Profile.full} ($\langle\mathrm{true}, \mathrm{true}, \mathrm{true}\rangle$); union $T_1 \cup T_2$ corresponds to coordinatewise meet (\texttt{Profile.meet}); $(T \cap \{\Dcond\}) \cup \{\Ccond, \Mcond\}$ corresponds to \texttt{Profile.neg} ($\langle p.\mathrm{det}, \mathrm{false}, \mathrm{false}\rangle$); and $T \setminus \{\Mcond\}$ corresponds to setting \texttt{mono := true}. All prose and theorem statements in Sections~\ref{sec:calculus}--\ref{sec:related} remain exclusively in trust-owed polarity $(2^\Lambda, \subseteq)$; Appendix~\ref{app:lean} repeats this translation alongside the declaration index.
+\end{rem}
 
 \subsection{From certificate existence to certificate size}\label{subsec:interface-seam}
-% Real structural bridge between Part I (Secs. 3--5) and Part II (Secs. 6--7):
-% (1) Every atom of Log.Calculus.foldHost already evaluates an indexed window fold
-%     (Log.Indexed.indexedFold) on [0, n).
-% (2) Yet computable completeness in Sec. 4 (codeLang) relies on the unbounded
-%     identity fold (listMonoid: entire log as summary), whereas O(1)-summary
-%     proof-free languages (lang: last, count) are incomplete.
-% Thus syntactic typing settles certificate *existence*; *sublinear* certificates
-% require a second measure---summary representation size and opening width.
+
+Proposition~\ref{prop:p1-interface} characterizes \emph{whether} an enduring certificate exists, without constraining how large that certificate must be. Indeed, both sufficiency proofs in Paper~1---the pullback verifier of Proposition~\ref{prop:p1-interface}(1) and the anchor verifier over a deployed commitment---place an entire record $x_0 \in \cX$ inside the certificate. On an append-only log $(\mathrm{List}(\Sigma), \sqsubseteq)$ of length $n = |x|$, such certificates grow linearly in $n$, even when the underlying claim asks only whether a particular entry occurred or how many renewals fell in a fixed prefix window.
+
+Part~I of this paper (Sections~\ref{sec:calculus}--\ref{sec:image}) stays in that unbounded-certificate regime and develops verdict-level composition along two orthogonal axes: syntactic composition of claims under connectives ($\wedge, \vee, \neg, \Once$) in Sections~\ref{sec:calculus}--\ref{sec:effective}, and semantic transport of settled claims from one log to another via commitment carrying in Section~\ref{sec:image}. Crucially, however, Part~I and Part~II (Sections~\ref{sec:boundary}--\ref{sec:certificates}) do not study unrelated formalisms; they meet at a single shared algebraic primitive on the append-only log.
+
+Every leaf atom of the log's fold host (\texttt{Log.Calculus.foldHost}, Section~\ref{subsec:calc-foldhost}) already evaluates an \emph{indexed window fold} (\texttt{Log.Indexed.indexedFold}, Section~\ref{subsec:bnd-folds}) of an entry--position measure $\mu : \Sigma \times \mathbb{N} \to A$ in a fold monoid $\cM = (A, \oplus, e)$ over a prefix window $[0, n)$---either a fixed prefix or the whole log $[0, |x|)$---and tests the resulting summary. Yet when Section~\ref{sec:effective} instantiates this host at $\Delta^0_1$, completeness splits cleanly along summary size:
+\begin{itemize}
+  \item A proof-free deep-embedded language (\texttt{Effective.Language.lang}) provides two compact scalar folds---last entry (\texttt{last}, carrier $\mathrm{Option}\,\Sigma$) and single-entry count (\texttt{count}, carrier $\mathbb{N}$, taking $O(\log n)$ bits on a length-$n$ log)---whose summaries stay small and whose trust types are calculated purely syntactically, but which express only a narrow slice of $\Sigma^0_1$ log claims.
+  \item Achieving completeness for all of $\Sigma^0_1$---the class equation and forcing theorems of Section~\ref{subsec:eff-forcing}---requires the full language (\texttt{Effective.Language.codeLang}), which adopts the unbounded \emph{identity fold} (\texttt{listMonoid}, carrying $\mathrm{List}(\Sigma)$ itself so the summary of $[0, n)$ is the entire raw slice) paired with step-bounded partial recursive tests.
+\end{itemize}
+
+This bifurcation defines the exact seam between the two halves of the paper. Trust owed $\tau(\varphi)$ and syntactic trust typing settle certificate \emph{existence}, and remain blind to whether a summary has $O(1)$ bits or $\Theta(n)$ entries. Part~II holds the same indexed window fold primitive fixed on arbitrary windows $[a, b)$ of an append-only log and introduces \emph{certificate size}---measured by summary representation size and point-opening width---as a second dimension orthogonal to $\tau(\varphi)$. Section~\ref{sec:boundary} characterizes exactly when a window query admits a sound, complete, non-over-revealing recombining scheme over dyadic covers; Section~\ref{sec:certificates} constructs confluent compact-range consistency proofs at logarithmic summary cost, exhibits bounded-width point openings as a second overlapping certificate genus, and closes the loop with Part~I by proving that bounded window schemes fail the image-soundness property forced by cross-log carrying in Section~\ref{sec:image}.
 
 % ============================================================================
 \section{The Monimic Calculus: Calculated Typing Over a Host}\label{sec:calculus}
