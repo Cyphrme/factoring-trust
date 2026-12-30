@@ -5,11 +5,15 @@
 \usepackage{booktabs}
 \usetikzlibrary{arrows.meta,patterns,positioning}
 
-% Core semantic notation macros (aligned with Paper 1).
+% Core semantic notation macros (aligned verbatim with Paper 1).
 \newcommand{\cX}{\mathcal{X}}
+\newcommand{\cZ}{\mathcal{Z}}
 \newcommand{\cK}{\mathcal{K}}
 \newcommand{\cW}{\mathcal{W}}
 \newcommand{\cP}{\mathcal{P}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
 \newcommand{\Dcond}{\mathsf{D}}
 \newcommand{\Ccond}{\mathsf{C}}
 \newcommand{\Mcond}{\mathsf{M}}
@@ -33,8 +37,8 @@
 \keywords{verification, trust calculus, abstract interpretation, transparency logs, Merkle trees, homomorphic folds, Lean~4}
 
 \begin{abstract}
-% Working scaffold abstract.
-Paper~1 of this series establishes that offline, non-interactive enduring verification over an evolving committed state factors uniquely into three orthogonal conditions---determination ($\Dcond$), certifiability given the context ($\Ccond$), and monotonicity ($\Mcond$)---over unbounded certificates. This paper addresses the two structural questions left open by that representation on append-only logs: how a claim's trust profile can be calculated mechanically from syntax, and when an enduring log claim admits sublinear certificates. First, we develop the \emph{monimic calculus}, a calculated typing over a fold host built from $\wedge$, $\vee$, $\neg$, and the monotone reflector $\Once$. We prove premise-free soundness, optimality of the $\Once$ rule, structural incompleteness across profile connectives, and---at the computable stratum---a complete deep-embedded language establishing the class equation, leastness of the typing, and forcedness of the ``owes nothing'' closing check. Second, introducing certificate size as a second measure beyond the three-bit profile, we characterize recombining window schemes exactly via answer composition (recovering Myhill--Nerode syntactic congruence and Gibbons's third homomorphism theorem), construct a confluent indexed compact-range monoid yielding three distinct $\lfloor \log_2 n \rfloor + 1$ consistency bounds, separate indexed from flat folds via translation invariance, and show that bounded-width point openings form a second, incomparable certificate genus. Every theorem is machine-checked in Lean~4 on the same unified workspace as Paper~1, with zero custom axioms and Mathlib-free core and log libraries.
+% Working scaffold abstract (finalized in Unit 3 against landed theorems).
+Paper~1 of this series proves that offline, non-interactive enduring verification over an evolving committed state factors uniquely into three conditions---determination ($\Dcond$), certifiability given the context ($\Ccond$), and monotonicity ($\Mcond$)---encoded by a claim's trust owed $\tau(\varphi) \subseteq \Lambda = \{\Dcond, \Ccond, \Mcond\}$ over unbounded certificates. This paper develops the compositional theory built atop that foundation across three levels: connectives, distinct logs, and log windows. First, we define the \emph{monimic calculus}, a calculated trust typing $\vdash_{\cH} t : T \subseteq \Lambda$ over a fold host built from $\wedge$, $\vee$, $\neg$, and the monotone reflector $\Once$. We establish per-term premise-free soundness, necessary and sufficient disjunction closure, inherent summary incompleteness for $\wedge$ and $\vee$ contrasted with $5$-bit exactness for $\neg$, and---at the computable stratum $\Delta^0_1$---a complete deep-embedded language proving the class equation, leastness of the calculated trust owed, and forcedness of the empty-trust ($T = \varnothing$) closing check. Second, we characterize cross-log carrying (\emph{Image}): a second log reads a claim settled on a first log through its verifier alone if and only if that verifier is complete and \emph{image-sound}, with computable certifiability invariant under injective lifting. Third, introducing certificate size as a second measure beyond $\tau(\varphi)$, we characterize non-over-revealing (distributive) recombining window schemes exactly via answer composition (recovering Myhill--Nerode congruence and Gibbons's third homomorphism theorem), construct a confluent indexed compact-range monoid yielding three distinct $\lfloor \log_2 n \rfloor + 1$ transparency-log consistency bounds, separate indexed from endpoint-blind flat folds, place bounded-width point openings alongside polylogarithmically fold-bounded (\emph{eusynoptic}) summaries as an overlapping certificate genus, and prove that bounded window schemes are not image-sound. All core calculus, lifting, recombination, compact-range, consistency, point-opening, and off-image theorems are machine-checked in Lean~4 on the same unified workspace as Paper~1 with zero custom axioms; two classical complexity lower bounds separating the certificate genera are explicitly marked as cited or elementary.
 \end{abstract}
 
 \maketitle
@@ -43,66 +47,66 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 \section{Introduction}\label{sec:intro}
 % ============================================================================
 
-% TODO: Motivation bridging Paper 1's three-bit trust factoring (D, C, M) to
-% syntactic trust calculation and concrete sublinear certificate bounds.
-% Framing note: present bounded-width summarization as an order-of-operations /
-% commutativity boundary (which claim classes commute with bounded-width folding
-% vs. blowing up when summarizing before fixing the query class), not mere storage
-% compression. Keep main-text theorem statements in clean mathematical notation,
-% with 1-to-1 Lean mapping in Appendix A and one explicit sentence per load-bearing
-% hypothesis explaining what breaks when dropped.
+% Drafted in Unit 3 after Sections 2--7 settle exact theorem numbers and notation.
+% Three compositional pillars: (1) Monimic calculus (Secs. 3--4), (2) Cross-log
+% carrying / Image (Sec. 5), (3) Recombining window schemes, compact ranges,
+% bounded width, and off-image failure (Secs. 6--7).
 
-\subsection{Three running log queries}\label{subsec:intro-examples}
-% TODO: Ground the exposition immediately in three concrete log queries:
-% 1. Key expiry over a fixed prefix (Log/QueryProof.lean, Log/WindowInstance.lean:
-%    13-entry run decided from 3 binary-cover block summaries).
-% 2. Certificate-Transparency-style prefix consistency (rfc9162; Log/CompactRange.lean,
-%    Log/Consistency.lean).
-% 3. Two-point equality vs. window count (Log/Width.lean: motivating the two
-%    incomparable small-certificate genera).
+\subsection{Running log queries}\label{subsec:intro-examples}
+% Four running anchors: (1) key expiry over [0, 13) (Log/WindowInstance.lean,
+% Fig.~\ref{fig:window}), (2) CT-style prefix consistency (rfc6962, rfc9162;
+% Log/CompactRange.lean, Log/Consistency.lean), (3) two-point equality vs.
+% renewal-absence count (Log/Width.lean), and (4) cross-log commitment carrying
+% (Core/Maps/Image.lean, Log/OffImage.lean).
 
 \subsection{Main results}\label{subsec:intro-results}
-% TODO: Enumerate the four headline contributions:
-% (1) Sound, optimal, forced, presentation-complete, connective-incomplete monimic calculus.
-% (2) Exact boundary characterization of recombining window schemes (boundary_iff).
-% (3) Confluent indexed compactMonoid (Newman's lemma), indexed-vs.-flat separation
-%     (peak_count_not_flat), and three log2(n)+1 consistency bounds.
-% (4) Width-k normal form (width_iff) and incomparability of folds and point openings.
+% Enumerate the three compositional pillars with explicit mechanization honesty
+% (distinguishing Lean-checked theorems from cited/elementary width separations).
 
 \subsection{Scope and mechanization}\label{subsec:intro-scope}
-% TODO: Unified Lean 4 workspace with Paper 1; Mathlib-free Core/ and Log/;
-% Effective/Language.lean for computable completeness; 0 warnings, 0 custom axioms.
+% Unified Lean 4 workspace with Paper 1~\cite{deherrera-collier-paper1};
+% Mathlib-free Core/ and Log/; computable realizations in Effective/{Connectives,
+% Language, Lifting, NormalForm}; 0 warnings, 0 custom axioms, 0 trust escapes.
 
 % ============================================================================
-\section{Paper~1 Interface and Certificate Size as a Second Measure}\label{sec:interface}
+\section{Paper~1 Interface and the Unbounded-to-Bounded Seam}\label{sec:interface}
 % ============================================================================
 
-\subsection{Records, prefix growth, profiles, and \texorpdfstring{$\Once$}{once}}\label{subsec:interface-recap}
-% TODO: Compact recap (1--2 pp.) of Paper 1's foundation~\cite{deherrera-collier-paper1}:
-% prefixGrowth, Profile, Owes, enduring verification, once reflector, and
-% characterization theorem.
-% Modules also surfaced here:
-% - Effective/NormalForm.lean: prefix_graph_certifiable, log_cert_mono_eq_once
-%   (normal form at Delta^0_1: enduring log claims are once of certifiable anchors).
-% - Core/Maps/AtTheLog.lean: prefix_strict_wf, log_anchors_interval (generating
-%   anchor sets for once A = phi form the exact interval [min phi, phi]).
-% - Effective/Pins.lean (compact remark): asOf_certifiable, stuck_pinned,
-%   joint_not_certifiable (pinning to any fixed anchor repairs certifiability
-%   non-uniformly; a voucher is owed for families of claims, not single pinned instances).
+\subsection{Records, strata, trust owed, and \texorpdfstring{$\Once$}{once}}\label{subsec:interface-recap}
+% Strictly Paper 1 recap~\cite{deherrera-collier-paper1}: (\cX, \rightsquigarrow),
+% \cZ, \kappa : \cX \to \cK, closed stratum \Gamma (\Dec_\Gamma, \Fn_\Gamma),
+% verifier stratum \Delta^0_1 vs. certifiable class \Sigma^0_1, settings
+% S \subseteq \Lambda = {\Dcond, \Ccond, \Mcond}, trust owed \tau(\varphi) \subseteq
+% \Lambda, monotone reflector \Once, characterization theorem.
+% State ONCE here (and in Appendix A) the De Morgan bijection T \leftrightarrow
+% \Lambda \setminus T between trust-owed sets T \subseteq \Lambda and Lean's
+% order-dual `Profile` bitvector; keep all main-body prose in trust-owed polarity.
 
-\subsection{Why certificate tractability lives outside a polynomial stratum}\label{subsec:interface-poly}
-\emph{Scaffold note.} Unbounded polynomial-time checkers collapse to $\Sigma^0_1$ via Kleene's $T$-predicate~\cite{kleene-1952}, while adding certificate-length bounds forks Paper~1's unbounded \texttt{Core} and makes negation optimality conditional on $\mathsf{NP} \neq \mathsf{coNP}$. This paper therefore keeps the syntactic typing calculus unconditional at $\Delta^0_1 / \Sigma^0_1$ (grounded in Rice's theorem~\cite{rice-1953}) and captures tractability directly via machine-model-independent certificate bounds in \texttt{Log/}.
+\subsection{From certificate existence to certificate size}\label{subsec:interface-seam}
+% Real structural bridge between Part I (Secs. 3--5) and Part II (Secs. 6--7):
+% (1) Every atom of Log.Calculus.foldHost already evaluates an indexed window fold
+%     (Log.Indexed.indexedFold) on [0, n).
+% (2) Yet computable completeness in Sec. 4 (codeLang) relies on the unbounded
+%     identity fold (listMonoid: entire log as summary), whereas O(1)-summary
+%     proof-free languages (lang: last, count) are incomplete.
+% Thus syntactic typing settles certificate *existence*; *sublinear* certificates
+% require a second measure---summary representation size and opening width.
 
 % ============================================================================
 \section{The Monimic Calculus: Calculated Typing Over a Host}\label{sec:calculus}
 % ============================================================================
 
-\subsection{Hosts, terms, and premise-free soundness}\label{subsec:calc-host}
+\subsection{Hosts, terms, and syntactic soundness}\label{subsec:calc-host}
 % Modules: Core/Maps/Formers.lean, Core/Maps/Calculus.lean.
-% Declarations: Host, Term, Term.ty, Term.ty_eq_foldTy, Term.sound, CertifiableOr,
-% or_needed, Profile.Holds.not, once_rule_best, all_full.
+% Declarations: Host, Term, Term.ty (presented in trust-owed polarity \vdash_\cH t : T
+% with T \subseteq \Lambda; never write \Gamma \vdash t : T), Term.ty_eq_foldTy,
+% Term.sound (explicitly stating its three ambient hypotheses: \Gamma closed,
+% CertifiableOr, certifiable graph of \rightsquigarrow^*, plus host leaf soundness),
+% CertifiableOr, certifiableOr_of_decOr, or_needed (proves necessity of CertifiableOr,
+% NOT DecOr), Profile.Holds.not, once_rule_best (conditional on monotone-face
+% realization, discharged in Sec. 4.2).
 
-\begin{thm}[Premise-free soundness and optimality of $\Once$]\label{thm:calc-sound}
+\begin{thm}[Syntactic soundness and conditional optimality of $\Once$]\label{thm:calc-sound}
 \mbox{}\par\noindent
 \emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.Term.sound},
 \texttt{\footnotesize Factoring.once\_rule\_best}.
@@ -115,107 +119,171 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 \texttt{\footnotesize Factoring.Profile.Holds.not}.
 \end{prop}
 
-\subsection{The log's fold host}\label{subsec:calc-foldhost}
-% Module: Log/Calculus.lean.
-% Declarations: foldHost, FAtom, Test.log / Test.world, Window.fixed / Window.whole,
-% Lang, FAtom.det_sound, FAtom.given_sound, FAtom.mono_sound, FAtom.kind_eq_kindOf,
-% exists_is_once_last.
-% Explain how each bit is read off form alone (D by signature, M by fixed window or
-% once, C by stratum language discharging Rice once per language; rice-1953).
-
-\subsection{Exact presentation, contamination, and connective incompleteness}\label{subsec:calc-limits}
+\subsection{The log's fold host and \texorpdfstring{$\Once$}{once}-presentations}\label{subsec:calc-foldhost}
 % Modules: Log/Calculus.lean, Core/Maps/AtTheLog.lean.
-% Declarations: blind_den, blind_kind, exact_presentation, full_endures,
-% no_exact_profile_rule; Core/Maps/AtTheLog.lean conditional contamination
-% (and_contamination_not_universal, or_contamination_not_universal, and_contamination,
-% or_contamination), no_exact_rule (inherent incompleteness for and/or vs. summary
-% incompleteness for neg), and exact_not_rule (tracking negation's two bits makes
-% negation exact).
-% Placement against trust analysis, coeffects, and abstract interpretation:
+% Declarations: foldHost, FAtom.program (highlight explicit existential witness
+% \exists k enabling \Sigma^0_1 expressivity), FAtom.raw (raw_free_same),
+% Test.log / Test.world, Window.fixed / Window.whole, Lang (discharging Rice once
+% per language~\cite{rice-1953}), FAtom.kind_eq_kindOf, blind_den, blind_kind,
+% exact_presentation, full_endures, exists_is_once_last; paired with
+% Core/Maps/AtTheLog.lean's prefix_strict_wf and log_anchors_interval (exact
+% generating-anchor interval [\min \varphi, \varphi] explaining non-unique
+% \Once-presentations).
+
+\subsection{Contamination and connective incompleteness}\label{subsec:calc-limits}
+% Modules: Core/Maps/Formers.lean, Core/Maps/AtTheLog.lean, Log/Calculus.lean.
+% Semantic motivation: conditional vs. overlap contamination (and_contamination*,
+% or_contamination*).
+% Separate cleanly:
+% (1) Inherent incompleteness of \wedge and \vee (Core/Maps/Formers.lean):
+%     and_det_summary_injective, and_mono_summary_injective,
+%     or_det_summary_injective (no summary of ANY size suffices unless injective;
+%     do NOT overclaim or_mono_summary_injective).
+% (2) 3-bit summary incompleteness vs. 5-bit exactness for \neg: distinguish
+%     record-only `conditions` (\Ccond_\cX: Factoring.no_exact_rule,
+%     Factoring.exact_not_rule) from given-context `Profile` (\Ccond:
+%     Log.Calculus.no_exact_profile_rule with its decidability hypotheses).
+% Place against trust analysis, coeffects, and abstract interpretation:
 % orbaek-1995, orbaek-palsberg-1997, petricek-orchard-mycroft-2014,
 % cousot-cousot-1979, giacobazzi-ranzato-scozzari-2000, cousot-giacobazzi-ranzato-2018.
 
-\begin{thm}[No exact profile connective rule]\label{thm:no-exact}
+\begin{thm}[Inherent and summary-level connective incompleteness]\label{thm:no-exact}
 \mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Log.Calculus.no\_exact\_profile\_rule},\\
-\texttt{\footnotesize Factoring.no\_exact\_rule},
-\texttt{\footnotesize Factoring.exact\_not\_rule}.
+\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.and\_det\_summary\_injective},
+\texttt{\footnotesize Factoring.exact\_not\_rule},\\
+\texttt{\footnotesize Log.Calculus.no\_exact\_profile\_rule}.
 \end{thm}
 
 % ============================================================================
-\section{Computable Completeness and Forcing of the Typing}\label{sec:effective}
+\section{Computable Completeness, Class Equation, and Forcing}\label{sec:effective}
 % ============================================================================
 
-\subsection{Computable connectives and deep-embedded languages}\label{subsec:eff-lang}
-% Modules: Effective/Connectives.lean, Effective/Language.lean, Effective/NormalForm.lean.
+\subsection{Computable connectives, normal form, and languages}\label{subsec:eff-lang}
+% Modules: Effective/Connectives.lean, Effective/NormalForm.lean, Effective/Language.lean.
 % Declarations:
-% - Effective/Connectives.lean: certifiable_or, computable_certifiableOr,
-%   computable_decOr (discharging CertifiableOr via sum witness types at Delta^0_1),
-%   join_and_bits, join_or_bits (independent-halves optimality engine).
-% - Effective/Language.lean: Fold (last, count), lastMonoid, lang, fold_primrec,
-%   test_dec, codeLang, codeLang_complete, exact_presentation_computable,
-%   someEntry_ty, windowCount_ty.
+% - Effective/Connectives.lean: computable_certifiableOr (via sum witness types
+%   W_1 \oplus W_2) vs. computable_decOr (via De Morgan, feeding full_endures),
+%   plus join_and_bits and join_or_bits (independent-halves optimality engine).
+% - Effective/NormalForm.lean: prefix_graph_certifiable (discharges Term.sound at
+%   \Delta^0_1) and log_cert_mono_eq_once (enduring log claims are \Once of
+%   record-certifiable \Ccond_\cX anchor sets).
+% - Effective/Language.lean: proof-free deep-embedded lang (last, count;
+%   fold_primrec, test_dec, someEntry_ty, windowCount_ty) vs. complete codeLang
+%   (listMonoid + step-bounded partial recursive tests, codeLang_complete,
+%   classical/non-effective exact_presentation_computable).
 
-\subsection{The class equation and forcing theorems}\label{subsec:eff-forcing}
-% Modules: Effective/Language.lean, Effective/Profiles.lean.
-% Declarations: class_equation, class_equation_verifiable, typing_least,
-% typing_least_eq, atom_form_best, once_rule_best_computable, owesNothing_forced.
+\subsection{Class equation, forcing, and the complexity-stratum boundary}\label{subsec:eff-forcing}
+% Modules: Effective/Language.lean, Effective/Profiles.lean, Core/Maps/Calculus.lean.
+% Split cleanly to match exact Lean quantifiers:
+% - Class equation (arbitrary [Primcodable Entry], [Nonempty X]): class_equation,
+%   class_equation_verifiable.
+% - Forcing: once_rule_best_computable, typing_least & typing_least_eq (fixed leaf
+%   typing on N \oplus N and Bool \times Bool via join_and_bits/join_or_bits),
+%   atom_form_best (leaf form optimality), owesNothing_forced (on N and Bool,
+%   paired with Core/Maps/Calculus.lean's all_full).
+% - Complexity-stratum remark (relocated from Sec. 2.2): under unbounded witnesses,
+%   a polynomial-time verifier reading a full execution transcript/tableau collapses
+%   \exists P to \Sigma^0_1~\cite{kleene-1952}; under polynomially bounded witnesses
+%   (\Ccond = NP), negation optimality hinges on NP != coNP and \Once requires
+%   polynomially bounded ancestors.
 
-\begin{thm}[Class equation and forcedness of the typing]\label{thm:class-eq}
+\begin{thm}[Class equation at $\Delta^0_1$]\label{thm:class-eq}
 \mbox{}\par\noindent
 \emph{Scaffold placeholder:} \texttt{\footnotesize Effective.Language.class\_equation},
-\texttt{\footnotesize typing\_least},
+\texttt{\footnotesize class\_equation\_verifiable}.
+\end{thm}
+
+\begin{thm}[Forcing of the calculated typing and empty-trust closing check]\label{thm:forcing}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:} \texttt{\footnotesize Effective.Language.typing\_least},
+\texttt{\footnotesize atom\_form\_best},\\
 \texttt{\footnotesize owesNothing\_forced}.
+\end{thm}
+
+% ============================================================================
+\section{Carrying Claims Across Logs (\texttt{Image} and Computable Lifting)}\label{sec:image}
+% ============================================================================
+
+\subsection{Existential lifting and forced image-soundness}\label{subsec:img-core}
+% Module: Core/Maps/Image.lean.
+% Declarations: Carries, lift, liftC, lift_monotone (over erasure-free growth),
+% ReadsLift, ImageSound, readsLift_of, forced_of_readsLift (requires injective
+% embed), LiftChain, enduringScheme_imageSound_iff, enduringScheme_not_imageSound.
+
+\subsection{Computable certifiability invariance under lifting}\label{subsec:img-eff}
+% Module: Effective/Lifting.lean (Mathlib-scoped Primcodable; unbounded witnesses).
+% Declarations: certifiable_lift (preservation: computability only),
+% certifiable_of_lift & certifiable_lift_iff (reflection requires injective embed
+% and CA), lift_snapshot_scheme_iff, stuck_lift_not_certifiable.
+% Forward bridge: Sec. 7.4 proves bounded window schemes break ImageSound.
+
+\begin{thm}[Forced image-soundness and computable lift invariance]\label{thm:image}
+\mbox{}\par\noindent
+\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.forced\_of\_readsLift},
+\texttt{\footnotesize Effective.Lifting.certifiable\_lift\_iff}.
 \end{thm}
 
 % ============================================================================
 \section{Window Folds, Dyadic Covers, and the Recombination Boundary}\label{sec:boundary}
 % ============================================================================
 
-\subsection{Flat and indexed folds}\label{subsec:bnd-folds}
-% Modules: Log/Fold.lean, Log/Indexed.lean, Log/QueryProof.lean.
-% Declarations: FoldMonoid, foldAll_append, rangeFold, rangeClaim_enduring_exists.
+\subsection{Flat and indexed window folds}\label{subsec:bnd-folds}
+% Modules: Log/Fold.lean, Log/QueryProof.lean, Log/Indexed.lean.
+% Declarations: FoldMonoid, foldAll_append, rangeFold, rangeClaim_enduring_exists;
+% Log/Indexed.lean's isLocalHom_iff_fold and leak_not_fold (window-locality
+% necessity).
 
-\subsection{Block covers and the bounded window scheme}\label{subsec:bnd-window}
+\subsection{Block covers, eusynoptic folds, and the bounded window scheme}\label{subsec:bnd-window}
 % Modules: Log/Window.lean, Log/WindowScheme.lean, Log/WindowInstance.lean.
-% Declarations: Block, binaryCover, FoldBounded (eusynoptic queries), windowScheme.
-% Worked run: key expiry over 13 entries via 3 binary-cover block summaries (Fig.~\ref{fig:window}).
+% Declarations: Block, binaryCover, FoldBounded (define *eusynoptic* strictly via
+% summary representation size poly(log w) bits/digests, equivalently <= sigma^{p(log w)}
+% distinct states---never "poly(log w) distinct answers"), windowScheme,
+% windowScheme_pinsEnd_needed (reach necessity on empty windows [b, b)).
+% Concrete run: Log/WindowInstance.lean (Fig.~\ref{fig:window}), explicitly
+% distinguishing realized 1-bit values [0,1,0] (3 bits total) from worst-case
+% countMonoid summary widths (32-bit theorem bound).
 
 \begin{figure}[tbp]
   \centering
   \input{figs/fig-window.tex}
-  \caption{Kernel-checked instance from \texttt{Log.Window.Instance}: thirteen key events tiled by the binary cover $[0,8)$, $[8,12)$, $[12,13)$. Each block's renewal count is a $1$-bit summary ($0+1+0=1$, deciding that the key did not expire unrenewed), whereas the raw-list fold carries all thirteen entries.}
+  \caption{Kernel-checked instance from \texttt{Log.Window.Instance}: thirteen key events tiled by the binary cover $[0,8)$, $[8,12)$, $[12,13)$. In this trace each block's realized renewal count $[0,1,0]$ fits in $1$~bit ($3$~bits total, within the $32$-bit worst-case \texttt{countMonoid} bound; sum $0+1+0=1$ refutes unrenewed expiry), whereas the raw-list fold carries all thirteen entries.}
   \label{fig:window}
 \end{figure}
 
-\subsection{The recombination boundary theorem}\label{subsec:bnd-iff}
-% Modules: Log/Boundary.lean, Log/BoundaryIff.lean, Log/OffImage.lean.
-% Declarations: AnswersCompose, necessity, sufficiency, boundary_iff,
-% answersCompose_iff_syntactic, foldQuery_scheme; Log.OffImage necessity witness.
-% Framing: AnswersCompose is the exact commutativity / order-of-operations boundary
-% between summarization and query evaluation: summarizing before fixing the query
-% class forces retention of every independent query axis, whereas composing queries
-% commute losslessly with bounded-width folding. State explicitly what breaks when
-% each hypothesis (OpeningSound, NonOverRevealing, PeakBinding, RootBinding,
-% Image soundness via Log.OffImage) is dropped.
-% TODO(bib): add Gibbons 1996 (Third Homomorphism Theorem), Myhill/Nerode,
-% Basin et al. 2015, Tangwongsan et al. 2015.
+\subsection{Recombination boundary for non-over-revealing schemes}\label{subsec:bnd-iff}
+% Modules: Log/Boundary.lean, Log/BoundaryIff.lean.
+% Declarations:
+% - Log/Boundary.lean: sound_unsatisfiable (why Boundary.Sound takes bounds as
+%   hypotheses), representation, representation_flat & UnitNonOverRevealing.
+% - Log/BoundaryIff.lean (note [Inhabited Entry]): AnswersCompose, necessity,
+%   sufficiency (via Tilson category consolidation~\cite{tilson-1987}),
+%   boundary_iff, answersCompose_iff_syntactic (Myhill--Nerode~\cite{myhill-1957,
+%   nerode-1958,rabin-scott-1959} and Gibbons~\cite{gibbons-1996}),
+%   carrier_is_answers, free_scheme, foldQuery_scheme.
+% Framing: boundary_iff characterizes *non-over-revealing* (distributive, Gray et
+% al.~\cite{gray-data-cube-1997}) recombining schemes, cleanly separated from
+% algebraic FoldBounded schemes (e.g., decide (count = 1), which violates
+% NonOverRevealing yet has O(1)-bit summaries) and the linear free-list collapse.
+% Planned Fig. 2: recombination diagram for AnswersCompose vs. algebraic/non-composing.
 
-\begin{thm}[Exact recombination boundary]\label{thm:boundary-iff}
+\begin{thm}[Exact boundary for non-over-revealing recombining schemes]\label{thm:boundary-iff}
 \mbox{}\par\noindent
 \emph{Scaffold placeholder:} \texttt{\footnotesize Log.BoundaryIff.boundary\_iff},
 \texttt{\footnotesize answersCompose\_iff\_syntactic}.
 \end{thm}
 
 % ============================================================================
-\section{Compact Ranges, Consistency Proofs, and Bounded Width}\label{sec:certificates}
+\section{Compact Ranges, Consistency, Bounded Width, and Off-Image Failure}\label{sec:certificates}
 % ============================================================================
 
 \subsection{The compact-range monoid and indexed-vs.-flat separation}\label{subsec:cert-compact}
 % Module: Log/CompactRange.lean.
-% Declarations: Sibling, Normal, ValidCompact, compactMonoid, merge_assoc
-% (Newman's lemma), ValidCompact.length_le, ValidCompact.prefix_length_le,
-% peak_count_not_flat.
+% Declarations: Sibling, sibling_not_both, Normal, ValidCompact, compactMonoid,
+% mergeStep_diamond_le (strong 1-step diamond property -> merge_assoc via
+% Newman's lemma~\cite{newman-1942}), ValidCompact.length_le (2 floor(log2(b-a))+1),
+% ValidCompact.prefix_length_le (floor(log2 n)+1 for n >= 1, with floor(log2 0):=0),
+% compact_count_not_prefix_form (at [1, 15)), and peak_count_not_flat (explicitly
+% over endpoint-blind finalizers f : M -> Nat).
 
 \begin{thm}[Compact-range confluence and flat-fold separation]\label{thm:compact}
 \mbox{}\par\noindent
@@ -226,27 +294,30 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 \subsection{Transparency-log consistency and three logarithmic bounds}\label{subsec:cert-consistency}
 % Module: Log/Consistency.lean.
 % Declarations: compactPrefixClaim, compactRootClaim, compactRootClaim_iff_bag,
-% compactPrefixScheme_certLen, compactPrefixScheme_summaryLen,
-% compactPrefixScheme_certCost, compactWindow_representation,
-% compactRootWindow_representation.
-% Cite: rfc9162, chase-meiklejohn-2016, barbosa-et-al-2024.
+% OpensRanges, PeakBinding, RootBinding, RootInjective,
+% compactRoot_not_nonOverRevealing (bagging breaks NonOverRevealing),
+% entriesComb_not_rootInjective, non-vacuity witnesses (entriesComb_peakBinding,
+% entriesComb_rootBinding, freeDigest_rootInjective), and the three distinct
+% floor(log2 n)+1 bounds (n >= 1): compactPrefixScheme_certLen,
+% compactPrefixScheme_summaryLen (needs OpensRanges), compactPrefixScheme_certCost
+% (counts summary peaks/digests excluding Merkle auth paths; needs OpeningSound).
+% Cite: rfc6962, rfc9162, todd-2012, transparency-dev-compact-ranges,
+% chase-meiklejohn-2016, barbosa-et-al-2024.
 
-\begin{rem}[Associative polynomial folds versus dyadic tree commitments]\label{rem:hash-monoid}
-\emph{Scaffold note.} Keyed polynomial universal hashing~\cite{carter-wegman-1979,wegman-carter-1981} over $\mathbb{F}_q \times \mathbb{F}_q$ with $(h_1, p_1) \oplus (h_2, p_2) = (h_1 p_2 + h_2, p_1 p_2)$ forms a flat associative \texttt{FoldMonoid} satisfying \texttt{AnswersCompose} across arbitrary window splits. Domain-separated Merkle trees intentionally break raw unindexed associativity; lifting to indexed dyadic peak lists (\texttt{compactMonoid}, proved associative via Newman's lemma~\cite{newman-1942}) restores associativity and aligns with canonical binary covers.
+\begin{rem}[Associative algebraic hashes versus dyadic Merkle trees]\label{rem:hash-monoid}
+\emph{Scaffold note.} Incremental collision-resistant hashing~\cite{bellare-goldreich-goldwasser-1994} yields associative flat fold monoids whose induced queries satisfy \texttt{AnswersCompose} across arbitrary window splits (by contrast, secret-key polynomial universal hashing~\cite{carter-wegman-1979,wegman-carter-1981} is associative as a fold monoid over $\mathbb{F}_q \times \mathbb{F}_q$ but leaks its key in public summaries and cannot provide publicly verifiable binding). Standard Merkle trees are built from binary compression functions that form a non-associative free magma; lifting to indexed dyadic peak lists (\texttt{compactMonoid}) restores associativity and aligns with canonical binary covers, while domain separation enforces leaf-versus-internal binding (\texttt{PeakBinding}/\texttt{RootInjective}).
 \end{rem}
 
-\subsection{Bounded-width point openings and matched-resource mirrors}\label{subsec:cert-width}
+\subsection{Bounded-width point openings and separation boundaries}\label{subsec:cert-width}
 % Module: Log/Width.lean.
 % Declarations: Atoms, Sat, HasOpenings, WidthDNF, width_iff, widthDNF_monotone,
 % pointScheme_enduringSound, pointScheme_count, pointScheme_cost, twoPointEq_width.
-% Pair every bounded-width positive scheme with its exact non-separable or unindexed
-% failure mirror on a matched log and budget (disjointness fooling-set bound cited
-% from arora-barak-2009 ch. 13):
-%   (1) Flat folds (Log.Fold) vs. dyadic peak count (peak_count_not_flat);
-%   (2) Eusynoptic consistency fold (Log.Consistency) vs. globally coupled
-%       two-point equality (twoPointEq_width: exponential fold summary blowup);
-%   (3) Constant-width two-point equality vs. window count (unbounded opening width);
-%   (4) Sound window scheme (windowScheme) vs. off-image failure (Log.OffImage).
+% Honest two-genus comparison (planned Fig. 3 + Table~\ref{tab:separations}):
+% - twoPointEq_width (width 2, mechanized) requires 2^n fold states / Omega(n)-bit
+%   summaries on width 2n whenever |Entry| >= 2n (cited: arora-barak-2009 ch. 13).
+% - refutationAbsenceClaim (count = 0 for non-constant predicate) is a flat
+%   eusynoptic fold with unbounded opening width k >= b (3-line elementary proof;
+%   explicitly marked elementary, not mechanized).
 
 \begin{thm}[Width normal form and point-opening soundness]\label{thm:width}
 \mbox{}\par\noindent
@@ -257,38 +328,33 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 \begin{table}[tbp]
   \centering
   \footnotesize
-  \caption{Matched-resource positive schemes and non-separable mirrors (scaffold summary).}
-  \label{tab:mirrors}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+  \caption{Key separation boundaries across certificate constructions (scaffold summary).}
+  \label{tab:separations}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}l@{}}
     \toprule
-    Boundary & Positive Construction & Matched Mirror / Obstruction \\
+    Boundary & Positive Construction & Obstruction / Mirror & Status \\
     \midrule
-    Flat vs.\ indexed & Flat \texttt{FoldMonoid} (\texttt{Log.Fold}) & Dyadic peak count (\texttt{peak\_count\_not\_flat}) \\
-    Fold vs.\ coupled & Compact consistency (\texttt{Log.Consistency}) & Two-point equality (exponential fold state~\cite{arora-barak-2009}) \\
-    Width vs.\ aggregate & Width-$2$ opening (\texttt{twoPointEq\_width}) & Window count (unbounded opening width; elementary) \\
-    Image soundness & Lifting verifier (\texttt{readsLift\_of}) & Bounded window off-image witness (\texttt{Log.OffImage}) \\
+    Flat vs.\ indexed & Endpoint-blind \texttt{Log.Fold} & Dyadic peak count (\texttt{peak\_count\_not\_flat}) & Mechanized \\
+    Fold vs.\ coupled & Compact consistency (\texttt{Log.Consistency}) & \texttt{twoPointEq} ($|\mathrm{Entry}| \ge 2n$: $\Omega(n)$-bit fold~\cite{arora-barak-2009}) & Pos.\ mech. / Neg.\ cited \\
+    Width vs.\ count & Width-$2$ \texttt{twoPointEq\_width} & \texttt{refutationAbsenceClaim} (width $\ge b$) & Pos.\ mech. / Neg.\ elem. \\
+    On- vs.\ off-image & Lifting verifier (\texttt{readsLift\_of}) & Bounded window scheme (\texttt{Log.OffImage}) & Mechanized \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Cross-log carrying (\texttt{Image}) and off-image non-soundness}\label{subsec:cert-image}
-% Modules: Core/Maps/Image.lean, Effective/Lifting.lean, Log/OffImage.lean.
-% Declarations:
-% - Core/Maps/Image.lean: Carries, lift, liftC, ReadsLift, ImageSound,
-%   readsLift_of, forced_of_readsLift, LiftChain, enduringScheme_imageSound_iff,
-%   enduringScheme_not_imageSound.
-% - Effective/Lifting.lean: certifiable_lift, certifiable_of_lift,
-%   certifiable_lift_iff, lift_snapshot_scheme_iff, stuck_lift_not_certifiable.
-% - Log/OffImage.lean: offImageOpener_sound, offImageOpener_complete,
-%   windowScheme_not_imageSound (necessity witness: OpeningSound + OpeningCompleteOn
-%   do not entail ImageSound, exposing why cross-log composition of bounded window
-%   or compact-range schemes requires knowledge soundness / extractability).
+\subsection{Off-image non-soundness of bounded window schemes}\label{subsec:cert-offimage}
+% Module: Log/OffImage.lean.
+% Declarations: offImageOpener_sound, offImageOpener_complete,
+% windowScheme_not_imageSound.
+% Closes the Sec. 5 loop: OpeningSound + OpeningCompleteOn constrain an opener only
+% on Γ.C's image, so neither windowScheme nor compactPrefixScheme is automatically
+% ImageSound; composing bounded schemes across logs therefore requires computational
+% knowledge soundness / extractability (Proof-Carrying Data~\cite{chiesa-tromer-2010,
+% bitansky-canetti-chiesa-tromer-2013}).
 
-\begin{thm}[Forcedness of image-soundness and off-image failure of window schemes]\label{thm:image}
+\begin{thm}[Bounded window schemes are not image-sound]\label{thm:offimage}
 \mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.forced\_of\_readsLift},
-\texttt{\footnotesize Effective.Lifting.certifiable\_lift\_iff},\\
-\texttt{\footnotesize Log.OffImage.windowScheme\_not\_imageSound}.
+\emph{Scaffold placeholder:} \texttt{\footnotesize Log.OffImage.windowScheme\_not\_imageSound}.
 \end{thm}
 
 % ============================================================================
@@ -296,27 +362,41 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
 % ============================================================================
 
 \subsection{Related work}\label{subsec:rel-work}
-\emph{Scaffold note.} Relates the monimic calculus to trust analysis~\cite{orbaek-1995,orbaek-palsberg-1997}, flat coeffects~\cite{petricek-orchard-mycroft-2014}, and abstract interpretation~\cite{cousot-cousot-1979,giacobazzi-ranzato-scozzari-2000,cousot-giacobazzi-ranzato-2018}; places window folds and the boundary characterization against temporal and sliding-window aggregation~\cite{basin-klaedtke-marinovic-zalinescu-2015,tangwongsan-2015}, Gibbons's third homomorphism theorem~\cite{gibbons-1996}, and Myhill--Nerode congruence~\cite{rabin-scott-1959}; places compact-range consistency against Certificate Transparency~\cite{rfc9162}, Merkle mountain ranges~\cite{todd-2012,transparency-dev-compact-ranges}, and mechanized Merkle analyses~\cite{chase-meiklejohn-2016,barbosa-et-al-2024}; relates bounded-width openings to $1$-certificate complexity~\cite{buhrman-dewolf-2002} and communication-complexity fooling sets~\cite{arora-barak-2009}; and separates recombining window schemes from succinct arguments~\cite{kilian-1992,micali-2000} and streaming interactive proofs~\cite{cormode-thaler-yi-2011}. Builds directly on Paper~1~\cite{deherrera-collier-paper1}.
+\emph{Scaffold note.} Relates the monimic calculus to trust analysis~\cite{orbaek-1995,orbaek-palsberg-1997}, flat coeffects~\cite{petricek-orchard-mycroft-2014}, and abstract interpretation~\cite{cousot-cousot-1979,giacobazzi-ranzato-scozzari-2000,cousot-giacobazzi-ranzato-2018}; places window folds and the recombination boundary against Bird's homomorphism lemma~\cite{bird-1986-prg56,bird-1987}, Gibbons's third homomorphism theorem~\cite{gibbons-1996}, Tilson's category consolidation~\cite{tilson-1987}, Myhill--Nerode congruence~\cite{myhill-1957,nerode-1958,rabin-scott-1959}, data-cube aggregate classes~\cite{gray-data-cube-1997}, and temporal/sliding-window aggregation~\cite{basin-klaedtke-marinovic-zalinescu-2015,tangwongsan-2015}; places authenticated log queries and compact ranges against authenticated data structures~\cite{tamassia-2003,crosby-wallach-2009,li-yi-hadjieleftheriou-kollios-2007,miller-hicks-katz-shi-2014}, Certificate Transparency~\cite{rfc6962,rfc9162}, Merkle mountain ranges~\cite{todd-2012,transparency-dev-compact-ranges}, and mechanized Merkle analyses~\cite{chase-meiklejohn-2016,barbosa-et-al-2024}; relates bounded-width openings to $1$-certificate complexity~\cite{buhrman-dewolf-2002} and communication complexity~\cite{arora-barak-2009}; and contrasts deterministic recombining schemes and off-image lifting with succinct arguments~\cite{kilian-1992,micali-2000}, streaming interactive proofs~\cite{cormode-thaler-yi-2011}, and proof-carrying data~\cite{chiesa-tromer-2010,bitansky-canetti-chiesa-tromer-2013}. Builds on Paper~1~\cite{deherrera-collier-paper1} and cites~\cite{kleene-1952,rice-1953,newman-1942}.
 
 \subsection{Scope boundaries and open directions}\label{subsec:rel-boundaries}
-% TODO: Opener soundness and root/peak binding parameterized rather than instantiated
-% with concrete cryptographic hashes; succinct arguments outside recombining Sound;
-% polynomial/probabilistic strata deferred to dedicated follow-up work.
+% Explicit scope boundaries:
+% (1) Abstract opener authentication paths: certCost/pointScheme_cost bound summary
+%     payloads, not cryptographic Merkle path hashes inside BlockOpener/PointOpener
+%     (O(log n * log m) unshared vs. O(log n) shared RFC 9162 consistency proofs).
+% (2) Idealized injectivity vs. collision resistance: PeakBinding/RootBinding/
+%     RootInjective are idealized injectivities (non-vacuous via incompressible
+%     witnesses), not fixed-lambda cryptographic hashes.
+% (3) Boundary scope: boundary_iff characterizes non-over-revealing (distributive)
+%     recombining schemes; algebraic rich-carrier schemes and succinct arguments
+%     sit outside its necessity half.
+% (4) Single-view append-only log: split-view equivocation lies outside the
+%     commitment interface.
+% Open directions (self-contained for LMCS): complexity/probabilistic strata,
+% mechanized cryptographic opener & shared-path bounds, extractable cross-log
+% composition (PCD), and algebraic non-distributive schemes / empirical benchmarks.
 
 \subsection{Conclusion}\label{subsec:rel-conclusion}
-% TODO: Synthesize the calculus + two-genus certificate landscape and handoff to Paper 3.
+% Self-contained synthesis of the three compositional levels (connectives, distinct
+% logs, log windows) with no dangling external handoff.
 
 % ============================================================================
 \appendix
 \section{Lean~4 Mechanization and Declaration Index}\label{app:lean}
 % ============================================================================
 
-\subsection{Library architecture and audit gates}\label{subsec:app-gates}
-% TODO: Summary of Mathlib isolation (Core/, Log/), rank guards, axiom scan,
-% and trust-escape scan (Checks.lean).
+\subsection{Library architecture, polarity dictionary, and audit gates}\label{subsec:app-gates}
+% Mathlib isolation (Core/, Log/ Mathlib-free; Effective/ Mathlib-scoped),
+% De Morgan dictionary (trust owed T \subseteq \Lambda <-> Lean Profile),
+% rank guards, axiom scan, trust-escape scan (Checks.lean).
 
 \subsection{Declaration index}\label{subsec:app-index}
-% TODO: Complete theorem-to-Lean declaration table populated during drafting.
+% Complete 1-to-1 theorem-to-Lean declaration table populated during drafting.
 
 \begin{table}[tbp]
   \centering
@@ -327,13 +407,11 @@ Paper~1 of this series establishes that offline, non-interactive enduring verifi
     \toprule
     Sec. & Lean Modules & Headline Declarations \\
     \midrule
-    \S\ref{sec:interface} & \texttt{Effective.NormalForm}, \texttt{Effective.Pins} & \texttt{log\_cert\_mono\_eq\_once}, \texttt{log\_anchors\_interval}, \texttt{joint\_not\_certifiable} \\
-    \S\ref{sec:calculus} & \texttt{Core.Maps.Calculus}, \texttt{Log.Calculus}, \texttt{Core.Maps.AtTheLog} & \texttt{Term.sound}, \texttt{or\_needed}, \texttt{once\_rule\_best}, \texttt{no\_exact\_rule}, \texttt{exact\_not\_rule} \\
-    \S\ref{sec:effective} & \texttt{Effective.Connectives}, \texttt{Effective.Language} & \texttt{certifiable\_or}, \texttt{class\_equation}, \texttt{typing\_least}, \texttt{owesNothing\_forced} \\
-    \S\ref{sec:boundary} & \texttt{Log.BoundaryIff}, \texttt{Log.WindowScheme} & \texttt{boundary\_iff}, \texttt{answersCompose\_iff\_syntactic} \\
-    \S\ref{sec:certificates} & \texttt{Log.CompactRange}, \texttt{Log.Consistency} & \texttt{merge\_assoc}, \texttt{peak\_count\_not\_flat}, \texttt{compactPrefixScheme\_certLen} \\
-    \S\ref{sec:certificates} & \texttt{Log.Width} & \texttt{width\_iff}, \texttt{pointScheme\_enduringSound}, \texttt{twoPointEq\_width} \\
-    \S\ref{subsec:cert-image} & \texttt{Core.Maps.Image}, \texttt{Effective.Lifting}, \texttt{Log.OffImage} & \texttt{forced\_of\_readsLift}, \texttt{certifiable\_lift\_iff}, \texttt{windowScheme\_not\_imageSound} \\
+    \S\ref{sec:calculus} & \texttt{Core.Maps.Formers}, \texttt{Core.Maps.Calculus}, \texttt{Core.Maps.AtTheLog}, \texttt{Log.Calculus} & \texttt{Term.sound}, \texttt{or\_needed}, \texttt{once\_rule\_best}, \texttt{log\_anchors\_interval}, \texttt{and\_det\_summary\_injective}, \texttt{exact\_not\_rule}, \texttt{no\_exact\_profile\_rule} \\
+    \S\ref{sec:effective} & \texttt{Effective.Connectives}, \texttt{Effective.NormalForm}, \texttt{Effective.Language}, \texttt{Effective.Profiles} & \texttt{computable\_certifiableOr}, \texttt{log\_cert\_mono\_eq\_once}, \texttt{class\_equation}, \texttt{typing\_least}, \texttt{atom\_form\_best}, \texttt{owesNothing\_forced} \\
+    \S\ref{sec:image} & \texttt{Core.Maps.Image}, \texttt{Effective.Lifting} & \texttt{readsLift\_of}, \texttt{forced\_of\_readsLift}, \texttt{LiftChain}, \texttt{certifiable\_lift\_iff} \\
+    \S\ref{sec:boundary} & \texttt{Log.Fold}, \texttt{Log.Indexed}, \texttt{Log.WindowScheme}, \texttt{Log.Boundary}, \texttt{Log.BoundaryIff} & \texttt{isLocalHom\_iff\_fold}, \texttt{leak\_not\_fold}, \texttt{windowScheme\_pinsEnd\_needed}, \texttt{representation\_flat}, \texttt{boundary\_iff} \\
+    \S\ref{sec:certificates} & \texttt{Log.CompactRange}, \texttt{Log.Consistency}, \texttt{Log.Width}, \texttt{Log.OffImage} & \texttt{mergeStep\_diamond\_le}, \texttt{peak\_count\_not\_flat}, \texttt{compactRoot\_\allowbreak not\_\allowbreak nonOverRevealing}, \texttt{width\_iff}, \texttt{windowScheme\_\allowbreak not\_\allowbreak imageSound} \\
     \bottomrule
   \end{tabular}
 \end{table}
