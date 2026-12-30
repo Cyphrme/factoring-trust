@@ -23,6 +23,7 @@
 \newcommand{\Dec}{\mathrm{Dec}}
 \newcommand{\Fn}{\mathrm{Fn}}
 \newcommand{\Once}{\blacklozenge}
+\newcommand{\Vanc}{V^{\mathrm{anc}}}
 
 \begin{document}
 
@@ -518,24 +519,124 @@ In our unbounded-certificate model, replacing $\Delta^0_1$ checkers by determini
 \section{Carrying Claims Across Logs (\texttt{Image} and Computable Lifting)}\label{sec:image}
 % ============================================================================
 
+Sections~\ref{sec:calculus}--\ref{sec:effective} developed \emph{syntactic} composition of claims over a single evolving record. Real verification architectures also compose \emph{semantically across distinct logs}: a claim $\psi$ settled on Log~$A$ is carried into Log~$B$ by recording a commitment to Log~$A$'s state as an entry inside Log~$B$---for instance, checkpointing a build log into a release transparency log, or anchoring a key-transparency root inside an audit log. Crucially, Log~$B$'s verifier should never need to parse Log~$A$'s claim language or record format; it should inspect only a carried commitment entry and Log~$A$'s own verifier verdict. This section establishes the exact mathematical conditions forced by cross-log carrying (\texttt{Core.Maps.Image}) and proves that computable certifiability is invariant under injective lifting (\texttt{Effective.Lifting}).
+
 \subsection{Existential lifting and forced image-soundness}\label{subsec:img-core}
-% Module: Core/Maps/Image.lean.
-% Declarations: Carries, lift, liftC, lift_monotone (over erasure-free growth),
-% ReadsLift, ImageSound, readsLift_of, forced_of_readsLift (requires injective
-% embed), LiftChain, enduringScheme_imageSound_iff, enduringScheme_not_imageSound.
+
+Fix two entry alphabets $\Sigma_A, \Sigma_B$ with finite-list record spaces $\cX_A = \mathrm{List}(\Sigma_A)$ and $\cX_B = \mathrm{List}(\Sigma_B)$, a commitment map $\kappa_A : \cX_A \to \cK_A$, and a carrier embedding $\mathrm{embed} : \cK_A \to \Sigma_B$ encoding $A$-commitments as entries of $B$.
+
+\begin{defi}[Carrying, existential lift, reading the lift, and image-soundness]\label{def:lift-reads}
+Let $\cZ$ be a context space.
+\begin{enumerate}
+  \item \emph{Carrying (\texttt{Carries}):} A $B$-record $w_B \in \cX_B$ \emph{carries} an $A$-record $w_A \in \cX_A$, written $\mathrm{Carries}_{\mathrm{embed},\kappa_A}(w_B, w_A)$, if $\exists h \in \cK_A,\; \mathrm{embed}(h) \in w_B \wedge \kappa_A(w_A) = h$ (equivalently, $\mathrm{embed}(\kappa_A(w_A)) \in w_B$).
+  \item \emph{Existential lift (\texttt{liftC}, \texttt{lift}):} For a context-reading claim $\varphi : \cX_A \times \cZ \to 2$, its lift to $\cX_B$ is the existential image along carrying:
+  \[
+    (\mathrm{liftC}_{\mathrm{embed},\kappa_A}\,\varphi)(w_B, z) \;\mathrel{:=}\; \exists w_A \in \cX_A,\; \mathrm{Carries}_{\mathrm{embed},\kappa_A}(w_B, w_A) \wedge \varphi(w_A, z).
+  \]
+  For a context-free predicate $\psi : \cX_A \to 2$, we write $\mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi)(w_B) :\!\iff \exists w_A \in \cX_A,\; \mathrm{Carries}_{\mathrm{embed},\kappa_A}(w_B, w_A) \wedge \psi(w_A)$ (\texttt{lift\_\allowbreak iff\_\allowbreak exists\_\allowbreak carries}), lifted to any context $\cZ$ as $(w_B, z) \mapsto \mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi)(w_B)$ (\texttt{liftedClaim}).
+  \item \emph{Reading the lift (\texttt{ReadsLift}):} A verifier predicate $V : \cK_A \times \cW \to 2$ (with no completeness or soundness assumed a priori) \emph{reads the lift} of $\psi : \cX_A \to 2$ if
+  \[
+    \forall w_B \in \cX_B,\quad \mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi)(w_B) \;\iff\; \exists h \in \cK_A,\; \exists c \in \cW,\; \mathrm{embed}(h) \in w_B \wedge V(h, c).
+  \]
+  \item \emph{Image-soundness (\texttt{ImageSound}):} A verifier predicate $V : \cK_A \times \cW \to 2$ is \emph{image-sound} for $\psi : \cX_A \to 2$ along $\kappa_A$ if acceptance at \emph{any} value $h \in \cK_A$ guarantees a real $A$-preimage satisfying $\psi$:
+  \[
+    \forall h \in \cK_A,\; \forall c \in \cW,\quad V(h, c) \;\implies\; \exists w_A \in \cX_A,\; \kappa_A(w_A) = h \wedge \psi(w_A).
+  \]
+  A scheme $(\cW, V)$ for $\varphi : \cX_A \times \cZ \to 2$ over $\kappa_A$ is \emph{image-sound} (\texttt{Scheme.ImageSound}) if $V$ is image-sound for $w_A \mapsto \forall z \in \cZ,\; \varphi(w_A, z)$ along $\kappa_A$.
+\end{enumerate}
+\end{defi}
+
+Compare \texttt{ImageSound} against ordinary soundness from Section~\ref{subsec:interface-recap}. Ordinary snapshot or enduring soundness quantifies over \emph{real records} $w_A \in \cX_A$ and constrains $V(\kappa_A(w_A), c)$; it places zero constraint on $V(h, c)$ when $h \in \cK_A \setminus \mathrm{im}(\kappa_A)$ lies outside the commitment map's image. When Log~$B$ inspects an arbitrary carried entry $\mathrm{embed}(h) \in w_B$, however, Log~$B$ cannot tell on its own whether $h$ ever came from a valid $A$-record. Our first theorem shows that completeness and image-soundness are not merely sufficient to bridge this gap---under injective $\mathrm{embed}$, they are mathematically forced.
+
+\begin{thm}[Forced image-soundness for cross-log carrying]\label{thm:reads-lift}
+Fix $\mathrm{embed} : \cK_A \to \Sigma_B$, $\kappa_A : \cX_A \to \cK_A$, $\psi : \cX_A \to 2$, and a verifier predicate $V : \cK_A \times \cW \to 2$.
+\begin{enumerate}
+  \item \emph{Sufficiency (\texttt{readsLift\_of}):} If $V$ is complete for $\psi$ along $\kappa_A$ ($\forall w_A,\; \psi(w_A) \implies \exists c,\; V(\kappa_A(w_A), c)$) and image-sound for $\psi$ along $\kappa_A$, then $V$ reads the lift (\texttt{ReadsLift}), with no injectivity assumed on $\mathrm{embed}$ or $\kappa_A$.
+  \item \emph{Necessity (\texttt{forced\_of\_readsLift}):} If $\mathrm{embed}$ is injective and $V$ reads the lift, then $V$ is both complete and image-sound for $\psi$ along $\kappa_A$.
+  \item \emph{Scheme-level necessity:} Assume $\mathrm{embed}$ is injective. Both completeness and image-soundness of $V$ are likewise forced whenever a $B$-side verifier accepting $(w_B', h, c)$ on $\kappa_B(w_B') = \kappa_B(w_B) \wedge \mathrm{embed}(h) \in w_B' \wedge V(h, c)$ is complete and snapshot-sound for $\mathrm{lift}(\psi)$ over a binding map $\kappa_B : \cX_B \to \cK_B$ (\texttt{forced\_\allowbreak at\_\allowbreak snapshot\_\allowbreak scheme\_\allowbreak level}), or whenever a $B$-side anchor verifier accepting $(w_B', (h, c), \eta)$ on $\mathrm{embed}(h) \in w_B' \wedge V(h, c) \wedge E_B(\kappa_B(w_B'), \kappa_B(w_B), \eta)$ is complete and sound for $\mathrm{lift}(\psi)$ over a deployed commitment $(\kappa_B, \cP_B, E_B)$ to an erasure-free growth $\rightsquigarrow_B$ on $\cX_B$ (\texttt{forced\_\allowbreak at\_\allowbreak enduring\_\allowbreak scheme\_\allowbreak level}).
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+(1) If $\mathrm{lift}(\psi)(w_B)$ holds via $w_A$ with $\mathrm{embed}(\kappa_A(w_A)) \in w_B$ and $\psi(w_A)$, completeness supplies $c$ with $V(\kappa_A(w_A), c)$. Conversely, if $\mathrm{embed}(h) \in w_B$ and $V(h, c)$, image-soundness supplies $w_A$ with $\kappa_A(w_A) = h$ and $\psi(w_A)$, witnessing $\mathrm{lift}(\psi)(w_B)$.
+
+(2) For completeness, given $w_A$ with $\psi(w_A)$, $\mathrm{lift}(\psi)$ holds on the singleton log $w_B = [\mathrm{embed}(\kappa_A(w_A))]$; \texttt{ReadsLift} yields $h, c$ with $\mathrm{embed}(h) = \mathrm{embed}(\kappa_A(w_A))$ and $V(h, c)$, and injectivity of $\mathrm{embed}$ forces $h = \kappa_A(w_A)$. For image-soundness, given $h, c$ with $V(h, c)$, the right-hand side of \texttt{ReadsLift} holds on $w_B = [\mathrm{embed}(h)]$, yielding $w_A$ and $h'$ with $\mathrm{embed}(h') = \mathrm{embed}(h)$, $\kappa_A(w_A) = h'$, and $\psi(w_A)$; injectivity forces $h' = h$, so $\kappa_A(w_A) = h$.
+
+(3) Both clauses reduce directly to \texttt{ReadsLift} and part~(2): binding of $\kappa_B$ identifies $w_B' = w_B$ in the snapshot form; soundness of $E_B$ gives $w_B' \rightsquigarrow_B w_B$ and erasure-freedom transfers $\mathrm{embed}(h) \in w_B'$ to $\mathrm{embed}(h) \in w_B$ (while completeness of $E_B$ at reflexivity $w_B \rightsquigarrow_B w_B$ gives the converse).
+\end{proof}
+
+We now collect the structural properties of lifting: free monotonicity on any monimograph, arbitrary-depth chain composition, and the exact criterion determining when a deployed commitment's anchor verifier is image-sound.
+
+\begin{prop}[Monotonicity, chains, and the anchor image-soundness criterion]\label{prop:lift-chains}
+Fix alphabets $\Sigma_A, \Sigma_B$, $\mathrm{embed} : \cK_A \to \Sigma_B$, and $\kappa_A : \cX_A \to \cK_A$.
+\begin{enumerate}
+  \item \emph{Free determination and monotonicity; Boolean asymmetry:} For any context space $\cZ$ and any erasure-free growth $\rightsquigarrow_B$ on $\cX_B$, $\mathrm{liftedClaim}(\psi) \in \Dcond \cap \Mcond_{\rightsquigarrow_B}$ unconditionally for every $\psi : \cX_A \to 2$---even when $\psi$ is not monotone on $A$---and $\mathrm{liftC}(\varphi) \in \Mcond_{\rightsquigarrow_B}$ for every $\varphi : \cX_A \times \cZ \to 2$ (\texttt{lift\_\allowbreak determined}, \texttt{lift\_\allowbreak monotone}, \texttt{liftC\_\allowbreak monotone}). When $\mathrm{embed}$ and $\kappa_A$ are both injective, $\mathrm{liftC}(\varphi) \in \Dcond \iff \varphi \in \Dcond$ (\texttt{liftC\_\allowbreak determined\_\allowbreak iff}). Moreover, $\mathrm{lift}(\psi \wedge \chi) \le \mathrm{lift}(\psi) \wedge \mathrm{lift}(\chi)$ (\texttt{lift\_\allowbreak and\_\allowbreak imp}), but the converse fails (\texttt{lift\_\allowbreak and\_\allowbreak not\_\allowbreak of\_\allowbreak and}: distinct carried snapshots can witness $\psi$ and $\chi$ separately), and (when $\cZ \ne \varnothing$) $\neg\mathrm{lift}(\psi)$ is not monotone in general (\texttt{not\_\allowbreak lift\_\allowbreak not\_\allowbreak monotone}).
+  \item \emph{Enduring lifted schemes and arbitrary-depth chains (\texttt{LiftChain}):} Let $V : \cK_A \times \cW \to 2$ be complete and image-sound for $\psi$ along $\kappa_A$.
+  \begin{enumerate}
+    \item Over any commitment map $\kappa_B : \cX_B \to \cK_B$ (not necessarily injective), the lifted verifier (\texttt{liftedVerifier})
+    \[
+      V'\bigl(h_B, (w_B, h, c)\bigr) \;\mathrel{:=}\; \kappa_B(w_B) = h_B \;\wedge\; \mathrm{embed}(h) \in w_B \;\wedge\; V(h, c)
+    \]
+    remains complete and image-sound for $\mathrm{lift}(\psi)$ along $\kappa_B$, and the same holds when conjoining a native $B$-predicate carrying an explicit checker (\texttt{liftedAndVerifier}). Iterating these two hops from any image-sound oracle base scheme defines finite-depth chains (\texttt{LiftChain}) whose explicit iterated scheme \texttt{LiftChain.verifierOf} is complete and image-sound at every depth (\texttt{LiftChain.verifierOf\_\allowbreak spec}).
+    \item Over any deployed commitment $(\kappa_B, \cP_B, E_B)$ to an erasure-free growth $\rightsquigarrow_B$ on $\cX_B$, wrapping the checker $\mathrm{embed}(h) \in w_B \wedge V(h, c)$ in the oracle anchor construction yields an enduringly sound scheme for $\mathrm{liftedClaim}(\psi)$ naming only $\mathrm{embed}$, $V$, and $(\kappa_B, E_B)$ (\texttt{liftingScheme}, \texttt{liftingScheme\_\allowbreak enduringSound}); the same holds for any finite \texttt{LiftChain} conjoined at its final log with a monotone checked claim (\texttt{LiftChain.andScheme\_\allowbreak enduringSound}).
+  \end{enumerate}
+  \item \emph{Snapshot lifting vs.\ enduring anchor criterion:} Assume $\cZ \ne \varnothing$.
+  \begin{enumerate}
+    \item Every determined claim $\varphi : \cX_A \times \cZ \to 2$ with an explicit checker verified by the oracle snapshot anchor construction over a binding $\kappa_A$ is complete and image-sound, hence lifts to an enduringly sound scheme over any monimograph $B$ (\texttt{verified\_\allowbreak lifts}).
+    \item For any reflexive growth $(\cX, \rightsquigarrow)$ and deployed commitment $(\kappa, \cP, E)$ to $(\cX, \rightsquigarrow)$, the oracle anchor verifier $\Vanc_{\chi, E}$ is image-sound for every monotone determined checked claim $\varphi : \cX \times \cZ \to 2$ if and only if $E$ is \emph{target image-sound} (\texttt{VCImageSound}, \texttt{enduringScheme\_\allowbreak imageSound\_\allowbreak iff}):
+    \[
+      \forall x_0 \in \cX,\; \forall h \in \cK,\; \forall \eta \in \cP,\quad E(\kappa(x_0), h, \eta) \;\implies\; \exists x \in \cX,\; \kappa(x) = h.
+    \]
+    \item Target image-soundness does \emph{not} follow from the deployed-commitment axioms: over every reflexive growth $(\cX, \rightsquigarrow)$ with a record $x_0 \in \cX$, some deployed commitment $(\kappa, \mathrm{Unit}, E)$ into $\cK = \mathrm{Option}\,\cX$ has an anchor verifier for $\top$ accepting $\mathrm{none} \notin \mathrm{im}(\kappa)$ (\texttt{enduringScheme\_\allowbreak not\_\allowbreak imageSound}).
+  \end{enumerate}
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+(1) Carrying depends only positively on entry membership $e \in w_B$, so any erasure-free growth step $w_B \rightsquigarrow_B w_B'$ preserves $\mathrm{Carries}(w_B, w_A)$, yielding monotonicity of both $\mathrm{lift}$ and $\mathrm{liftC}$. When $\mathrm{embed}$ and $\kappa_A$ are injective, evaluating on single-entry logs gives $(\mathrm{liftC}\,\varphi)([\mathrm{embed}(\kappa_A(w_A))], z) \iff \varphi(w_A, z)$ (\texttt{liftC\_\allowbreak single}), so $\mathrm{liftC}\,\varphi \in \Dcond \iff \varphi \in \Dcond$. For \texttt{lift\_\allowbreak and\_\allowbreak not\_\allowbreak of\_\allowbreak and}, take $\Sigma_A = \mathrm{Unit}$, $\kappa_A = \mathrm{embed} = \mathrm{id}$, $\psi(w) := (|w| = 1)$, $\chi(w) := (|w| = 2)$, and $w_B = [[()], [(), ()]]$; for \texttt{not\_\allowbreak lift\_\allowbreak not\_\allowbreak monotone}, $\neg\mathrm{lift}_{\mathrm{id},\mathrm{id}}(\top)$ holds on $[]$ and fails on $[[]]$.
+
+(2) Checking $\kappa_B(w_B) = h_B$ inside \texttt{liftedVerifier} immediately provides the preimage $w_B$ for \texttt{ImageSound} without requiring $\kappa_B$ to bind, while $\mathrm{embed}(h) \in w_B \wedge V(h, c)$ supplies the carried $A$-record via image-soundness of $V$; structural induction over \texttt{LiftChain} yields \texttt{verifierOf\_\allowbreak spec}. Part~(b) follows from Theorem~\ref{thm:reads-lift}(1) (giving the explicit checker $\mathrm{embed}(h) \in w_B \wedge V(h, c)$) together with part~(1)'s monotonicity.
+
+(3) In~(a), the snapshot anchor verifier checks $\chi(w_0, t) \wedge \kappa_A(w_0) = h$, which directly exhibits the preimage $w_0$ with $\kappa_A(w_0) = h$ and $\varphi(w_0, z)$. In~(b), if \texttt{VCImageSound} holds and $\chi(x_0, t) \wedge E(\kappa(x_0), h, \eta)$ accepts, target image-soundness supplies $x$ with $\kappa(x) = h$, soundness of $E$ yields $x_0 \rightsquigarrow x$, and monotonicity transfers $\varphi(x_0, z)$ to $\varphi(x, z)$; conversely, applying image-soundness to the constantly true claim $\top$ (with trivial checker) yields \texttt{VCImageSound}. In~(c), set $\kappa := \mathrm{some} : \cX \to \mathrm{Option}\,\cX$ and define $E(h_0, h, *) :\!\iff (h = \mathrm{none}) \vee \exists a, b,\; (h_0 = \mathrm{some}\,a \wedge h = \mathrm{some}\,b \wedge a \rightsquigarrow b)$; then $E$ is sound and complete on $\mathrm{im}(\kappa)$ (since $\mathrm{some}\,b \ne \mathrm{none}$), yet $\Vanc$ for $\top$ accepts $(x_0, *, *)$ at $h = \mathrm{none} \notin \mathrm{im}(\kappa)$.
+\end{proof}
+
+Notice the operational lesson of Proposition~\ref{prop:lift-chains}(1) and~(3c): carrying a snapshot commitment from Log~$A$ into an append-only Log~$B$ upgrades even a \emph{non-monotone} claim on $A$ into an enduring claim on $B$ (``some carried snapshot of $A$ satisfied $\psi$''), and chains compose cleanly to arbitrary depth---provided every hop's verifier is image-sound. Yet ordinary deployed-commitment soundness on $\mathrm{im}(\kappa)$ does \emph{not} guarantee image-soundness: off-image commitments can spoof an anchor verifier unless target image-soundness holds.
 
 \subsection{Computable certifiability invariance under lifting}\label{subsec:img-eff}
-% Module: Effective/Lifting.lean (Mathlib-scoped Primcodable; unbounded witnesses).
-% Declarations: certifiable_lift (preservation: computability only),
-% certifiable_of_lift & certifiable_lift_iff (reflection requires injective embed
-% and CA), lift_snapshot_scheme_iff, stuck_lift_not_certifiable.
-% Forward bridge: Sec. 7.4 proves bounded window schemes break ImageSound.
 
-\begin{thm}[Forced image-soundness and computable lift invariance]\label{thm:image}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Factoring.forced\_of\_readsLift},
-\texttt{\footnotesize Effective.Lifting.certifiable\_lift\_iff}.
+We now instantiate cross-log carrying at the computable stratum $\Delta^0_1$ (\texttt{Effective.Lifting}), where alphabets and commitment spaces carry primitive-recursive encodings (\texttt{Primcodable}) and certificates remain unbounded. A sharp hypothesis asymmetry emerges between preservation and reflection: preservation requires only computability of $\mathrm{embed}$ and $\kappa_A$, whereas reflection requires both maps to be injective as well.
+
+\begin{thm}[Computable lift invariance]\label{thm:image}
+Let $\Sigma_A, \Sigma_B, \cK_A$ be primitive-recursively encoded types, $\cZ$ an arbitrary context space, $\mathrm{embed} : \cK_A \to \Sigma_B$, $\kappa_A : \cX_A \to \cK_A$, and $\psi : \cX_A \to 2$ (viewed as a context-independent claim $(w, z) \mapsto \psi(w)$).
+\begin{enumerate}
+  \item \emph{Preservation (\texttt{certifiable\_lift}):} If $\mathrm{embed}$ and $\kappa_A$ are computable, then
+  \[
+    \psi \in \Ccond_{\cX_A} \;\implies\; \mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi) \in \Ccond_{\cX_B}.
+  \]
+  \item \emph{Reflection and biconditional (\texttt{certifiable\_\allowbreak of\_\allowbreak lift}, \texttt{certifiable\_\allowbreak lift\_\allowbreak iff}):} If $\mathrm{embed}$ and $\kappa_A$ are both computable and injective, then
+  \[
+    \mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi) \in \Ccond_{\cX_B} \;\iff\; \psi \in \Ccond_{\cX_A}.
+  \]
+  \item \emph{Scheme-level invariance (\texttt{lift\_\allowbreak snapshot\_\allowbreak scheme\_\allowbreak iff}):} Let $\cK_B$ be primitive-recursively encoded and let $(\kappa_B, \cP_B, E_B)$ be a deployed commitment to $(\mathrm{List}(\Sigma_B), \sqsubseteq)$ with $\kappa_B \in \Fn_{\Delta^0_1}(\cX_B, \cK_B)$. If $\mathrm{embed}$ and $\kappa_A$ are computable, then:
+  \begin{enumerate}
+    \item $\psi \in \Ccond_{\cX_A} \implies \Ver^{=}_{\Delta^0_1, \kappa_B}(\mathrm{liftedClaim}_{\mathrm{embed},\kappa_A}(\psi))$ (no injectivity needed);
+    \item if $\mathrm{embed}$ and $\kappa_A$ are also injective, then $\Ver^{=}_{\Delta^0_1, \kappa_B}(\mathrm{liftedClaim}_{\mathrm{embed},\kappa_A}(\psi)) \implies \psi \in \Ccond_{\cX_A}$.
+  \end{enumerate}
+  \item \emph{Persistence of non-certifiability:} Assume $\Sigma_A$ is countably infinite and primitive-recursively encoded (\texttt{Denumerable}) and $\cZ \ne \varnothing$, and let $\psi_{\mathrm{stuck}}(w_A) := (\exists e \in w_A,\; e \uparrow 0)$ be the non-$\Delta^0_1$-certifiable divergence claim. Under every computable injective $\mathrm{embed}$ and $\kappa_A$, we have $\mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi_{\mathrm{stuck}}) \notin \Ccond_{\cX_B}$ (\texttt{stuck\_\allowbreak lift\_\allowbreak not\_\allowbreak certifiable}); moreover, for $\Sigma_B = \Sigma_A$ and any deployed log commitment $(\kappa_B, \cP_B, E_B)$ with computable $\kappa_B$ into a primitive-recursively encoded $\cK_B$, $\neg\Ver^{=}_{\Delta^0_1, \kappa_B}(\mathrm{liftedClaim}_{\mathrm{embed},\kappa_A}(\psi_{\mathrm{stuck}}))$ (\texttt{stuck\_\allowbreak lift\_\allowbreak no\_\allowbreak snapshot\_\allowbreak scheme}). These hypotheses are jointly inhabited (\texttt{stuck\_\allowbreak lift\_\allowbreak hypotheses\_\allowbreak inhabited}).
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+(1) Given a $\Delta^0_1$ checker $\chi \in \Dec_{\Delta^0_1}(\cX_A \times \cW)$ for $\psi$, form the unbounded certificate type $\cX_A \times \cW$ and define $\chi'(w_B, (w_A, t)) := (\mathrm{embed}(\kappa_A(w_A)) \in w_B) \wedge \chi(w_A, t)$. Since list membership over a \texttt{Primcodable} alphabet is primitive recursive and $\mathrm{embed}, \kappa_A$ are computable, $\chi'$ lies in $\Dec_{\Delta^0_1}(\cX_B \times (\cX_A \times \cW))$ and checks $\mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi)$ without ever inverting $\mathrm{embed}$ or $\kappa_A$.
+
+(2) Given a $\Delta^0_1$ checker $\chi_B \in \Dec_{\Delta^0_1}(\cX_B \times \cW)$ for $\mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi)$, pull $\chi_B$ back along the computable map $(w_A, t) \mapsto ([\mathrm{embed}(\kappa_A(w_A))], t)$. Because $\mathrm{embed}$ and $\kappa_A$ are injective, $\mathrm{lift}_{\mathrm{embed},\kappa_A}(\psi)([\mathrm{embed}(\kappa_A(w_A))]) \iff \psi(w_A)$ (\texttt{lift\_\allowbreak single}), so this pullback certifies $\psi$ in $\Delta^0_1$. Combining with part~(1) gives the biconditional.
+
+(3) On an append-only log $(\mathrm{List}(\Sigma_B), \sqsubseteq)$, every deployed commitment binds (Proposition~\ref{prop:p1-interface}(3)), and equality on the primitive-recursively encoded space $\cK_B$ is primitive recursive, hence in $\Dec_{\Delta^0_1}(\cK_B \times \cK_B)$. Applying the snapshot leg of Proposition~\ref{prop:p1-interface}(1) equates $\Ver^{=}_{\Delta^0_1, \kappa_B}(\mathrm{liftedClaim}(\psi))$ with $\mathrm{liftedClaim}(\psi) \in \Ccond_{\cX_B}$, reducing parts~(a) and~(b) directly to parts~(1) and~(2).
+
+(4) Both negative claims follow immediately from parts~(2) and~(3b) because $\psi_{\mathrm{stuck}} \notin \Ccond_{\cX_A}$. For non-vacuity (\texttt{stuck\_\allowbreak lift\_\allowbreak hypotheses\_\allowbreak inhabited}), take $\kappa_A = \mathrm{id}$, the identity log commitment on $\Sigma_A$, and the computable injection $\mathrm{embed} := \mathrm{ofNat}_{\Sigma_A} \circ \mathrm{encode}$ (\texttt{exists\_\allowbreak computable\_\allowbreak injective\_\allowbreak embed}).
+\end{proof}
+
+Notice two structural boundaries in Theorem~\ref{thm:image}. First, both injectivity assumptions in part~(2) guard distinct failure modes: a non-injective $\kappa_A$ conflates distinct $A$-records under the same commitment, while a non-injective $\mathrm{embed}$ conflates distinct commitments under the same $B$-entry; preservation in part~(1) needs neither because it evaluates $\mathrm{embed} \circ \kappa_A$ only forward on a carried preimage $w_A$. Second, that forward checker relies critically on \emph{unbounded certificates}: the certificate $(w_A, t) \in \cX_A \times \cW$ embeds the entire $A$-record $w_A$ verbatim. That completes Part~I's unbounded compositional theory. In Part~II we turn to \emph{sublinear} log certificates---and in Section~\ref{subsec:cert-offimage} we return directly to Theorem~\ref{thm:reads-lift} to test whether bounded window schemes satisfy \texttt{ImageSound}, proving that they do not.
 
 % ============================================================================
 \section{Window Folds, Dyadic Covers, and the Recombination Boundary}\label{sec:boundary}
