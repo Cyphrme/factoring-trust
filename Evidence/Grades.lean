@@ -26,18 +26,17 @@ evaluation that each claim's grade is `classify`'s verdict on it.
   declaration part, numbered `n + i` among `n` claims so that it is distinct
   from every claim. The label a vouch names is that obligation id, so a vouch
   stands behind one claim.
-* **The well-formedness and closure tests** are the generator's own checks,
-  which pass for every claim it emits: it refuses to write any output while
-  a marker is malformed or a closed or vouched claim names no backing it can
-  resolve. Here both are therefore constant `true`.
-* **The evidence** (`Grade.evidence`): the authors' marker on a claim is their
-  vouch that the sentence says what its backing shows; a cited source vouches
-  for what it is cited for; a reasoned claim's corroboration is the argument
-  in the text, run by the reader. A mechanized claim has two parts: the build
-  that elaborates `Checks.lean` corroborates its declaration part, which
-  checks that the declaration exists and elaborates, and the reader's check
-  of the statement match corroborates the sentence, since the build does not
-  check that the sentence says what the declaration states.
+* **The well-formedness and closure tests** represent the audit's structural
+  checks, which pass for every recorded claim entry whose grade and backing
+  have been resolved. Here both are therefore constant `true`.
+* **The evidence** (`Grade.evidence`): the authors' grade entry on a claim is
+  their vouch that the text matches its declared backing; a cited source
+  vouches for what it is cited for; a reasoned claim's corroboration is the
+  argument in the text, run by the reader. A mechanized claim has two parts:
+  the build that elaborates `Checks.lean` corroborates its declaration part,
+  which checks that the declaration exists and elaborates, and the reader's
+  check of the statement match corroborates the sentence, since the build does
+  not check that the sentence says what the declaration states.
 * **The policies** admit the authors and cited sources as vouchers. The
   machine-only policy (`machineOnly`) admits the build alone as corroborator;
   the reader-admitting policy (`readerAdmitting`) admits the reader's own
@@ -60,18 +59,18 @@ mismatch fails the build.
 
 ## What the self-instance shows
 
-It shows that the guide's grades are the classifier's verdicts under this
-instantiation: the grading is consistent with the model. It does not show
-that any claim of the paper is true. The evidence it classifies is the
-authors' markers and the citations, taken as given; a wrong marker is
-graded as faithfully as a right one.
+It shows that the audited manuscript grades are the classifier's verdicts
+under this instantiation: the grading is consistent with the model. It does
+not show that any claim of the manuscripts is true. The evidence it classifies
+is the authors' grade assignments and citations, taken as given; a wrong
+assignment is graded as faithfully as a right one.
 -/
 
 namespace Evidence.Grades
 
 open Evidence
 
-/-- The guide's grades, with closure split by what corroborates it. -/
+/-- The manuscript grades, with closure split by what corroborates it. -/
 inductive Grade where
   | given | anonymous | vouched | mechanized | reasoned
   deriving DecidableEq, Repr
@@ -140,8 +139,8 @@ def paper (claims : List (String × Grade)) : Node String :=
 def evidence (claims : List (String × Grade)) : EvidenceRecord Signer String :=
   claims.zipIdx.flatMap fun ((obl, g), i) => g.evidence claims.length (i + 1) obl
 
-/-- `classify`'s verdict under the policy `P` on each of the paper's claims,
-    against all the evidence the paper carries, with the generator's
+/-- `classify`'s verdict under the policy `P` on each of the corpus's claims,
+    against all the evidence the corpus carries, with constant-true
     well-formedness and closure tests. The declaration parts are inputs, not
     claims. -/
 def verdicts (P : Policy Signer) (claims : List (String × Grade)) : List Bucket :=

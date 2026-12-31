@@ -10,14 +10,14 @@ in the unified Lean 4 workspace:
 * *Composing Trust: A Claim Calculus, Cross-Log Carrying, and Bounded Certificates* (`p2:*`, 39 entries)
 * *Grounding Trust: Provenance Closures and Defeasible Admission* (`p3:*`, 45 entries)
 
-Together, the 136 entries cover every numbered formal environment across the
-three manuscripts (107 environments in document order, splitting *Factoring
-Trust*'s Proposition 4.7 into its cited conditional-entropy subclaim and its
-mechanized computability/topology subclaims) alongside 28 major unnumbered
-claim blocks (declared grants, scope boundaries, kernel-checked traces,
-explicit prose analyses, falsifiable theses, and external literature claims).
-This self-audit module is checked directly by the Lean kernel outside circular
-self-inclusion.
+Together, the 136 entries comprise 108 entries covering all 107 numbered
+formal environments across the three manuscripts in document order (splitting
+*Factoring Trust*'s Proposition 4.7 into its cited conditional-entropy subclaim
+and its mechanized computability/topology subclaims) alongside 28 major
+unnumbered claim blocks (declared grants, scope boundaries, kernel-checked
+traces, explicit prose analyses, falsifiable theses, and external literature
+claims). The self-audit verdict itself has no dedicated entry in `claims`,
+avoiding circular self-inclusion.
 
 The first two theorems verify by kernel evaluation that every claim's grade
 matches `Evidence.classify`'s verdict under `Evidence.Grades`: once admitting
@@ -174,9 +174,9 @@ def claims : List (String × Grade) := [
   ("p3:exa:crypto-provenance", .reasoned),     -- Exa. 7.3 (Carter-Wegman vs computational primitives)
   ("p3:grants-method", .given),                -- Inherited grants, Sec. 4.1 mode & strata scope
   ("p3:scope-boundaries", .given),             -- Sec. 8.3 six institutional & technical boundaries
-  ("p3:trace-table", .mechanized),             -- Sec. 7.1 Table 2 & Fig. 3 (Evidence.Trace 11 steps)
+  ("p3:trace-table", .mechanized),             -- Sec. 7.1 Table 1 & Fig. 3 (Evidence.Trace 11 steps)
   ("p3:grades-encoding", .mechanized),         -- Sec. 7.4 Evidence.Grades encoding & vouched witness
-  ("p3:mech-gates", .mechanized),              -- 21 primary modules, 75 active pins & Checks gates
+  ("p3:mech-gates", .mechanized),              -- 20 object-level modules, 72 pins & Checks gates
   ("p3:prose-obs", .reasoned),                 -- Elementary prose observations across Secs. 2-7
   ("p3:arch-consensus-gossip", .reasoned),     -- Sec. 8.1 consensus-free G-Set & localized gossip
   ("p3:arch-sybil-triage", .reasoned),         -- Sec. 8.1 Douceur Sybil inversion & triage knife-edge
