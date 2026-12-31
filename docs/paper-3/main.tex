@@ -1,15 +1,24 @@
 \documentclass{lmcs}
 
 \usepackage{amssymb}
+\usepackage{stmaryrd}
 \usepackage{array}
 \usepackage{booktabs}
+\makeatletter
+\AtBeginDocument{%
+  \g@addto@macro{\UrlBreaks}{\UrlOrds\do0\do1\do2\do3\do4\do5\do6\do7\do8\do9\do-}%
+}
+\makeatother
 \usetikzlibrary{arrows.meta,patterns,positioning}
 
-% Core semantic notation macros (aligned with Papers 1 and 2).
+% Core semantic notation macros (aligned verbatim with Factoring Trust and Composing Trust).
 \newcommand{\cX}{\mathcal{X}}
+\newcommand{\cZ}{\mathcal{Z}}
 \newcommand{\cK}{\mathcal{K}}
 \newcommand{\cW}{\mathcal{W}}
 \newcommand{\cP}{\mathcal{P}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
 \newcommand{\Dcond}{\mathsf{D}}
 \newcommand{\Ccond}{\mathsf{C}}
 \newcommand{\Mcond}{\mathsf{M}}
@@ -17,6 +26,28 @@
 \newcommand{\Enc}{\mathrm{Enc}}
 \newcommand{\Dec}{\mathrm{Dec}}
 \newcommand{\Fn}{\mathrm{Fn}}
+\newcommand{\Once}{\blacklozenge}
+\newcommand{\Vanc}{V^{\mathrm{anc}}}
+
+% Paper 3 provenance-closure and defeasible-admission macros.
+\newcommand{\incleq}{\subseteq_{\mathrm{ent}}}
+\newcommand{\Lab}{\mathrm{Lab}}
+\newcommand{\lab}{\mathrm{lab}}
+\newcommand{\Grade}[1]{{\normalfont\textsc{#1}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\Stands}{\mathrm{Stands}}
+\newcommand{\Prov}{\mathrm{Prov}}
+\newcommand{\Surf}{\mathrm{Surf}}
+\newcommand{\Basis}{\mathrm{Basis}}
+\newcommand{\Bounded}{\mathrm{Bounded}}
+\newcommand{\Defeasible}{\mathrm{Defeasible}}
+\newcommand{\Struck}{\mathrm{Struck}}
+\newcommand{\Contradicted}{\mathrm{Contradicted}}
+\newcommand{\Sealed}{\mathrm{Sealed}}
+\newcommand{\RefSet}{\mathrm{Ref}}
+\newcommand{\Ident}{\mathrm{Ident}}
+\newcommand{\ent}{\mathrm{ent}}
+\newcommand{\refch}{\mathrm{ref}}
 
 \begin{document}
 
@@ -79,29 +110,207 @@ Artifacts in software supply chains, formal builds, and cryptographic deployment
 \section{Evidence Records, Grades, and Landmarks}\label{sec:records}
 % ============================================================================
 
-\subsection{Dependency closures, evidence records, and policies}\label{subsec:rec-model}
-% Modules: Evidence/Node.lean, Evidence/Items.lean, Evidence/Distinct.lean,
-% Effective/NormalForm.lean (incl_graph_certifiable, incl_cert_mono_eq_once).
-% Declarations: Node, depclosure, parts, Identified, Item (vouch/attestation,
-% corroboration), EvidenceRecord, Policy, incl_cert_mono_eq_once.
-% Terminology note: paper writes attestation/attested/attester where Lean uses
-% vouch/vouched/admittedVoucher. Builds on Paper 1~\cite{deherrera-collier-paper1}.
+This section instantiates the verification model of \emph{Factoring Trust}~\cite{deherrera-collier-paper1} on finite dependency graphs evaluated against append-only evidence records. Because evidence records accumulate items without erasure and every closure predicate is decidable once a part is fixed, certifiability and monotonicity hold automatically; the single condition that varies across provenance grades is \emph{determination} ($\Dcond$).
 
-\subsection{Four grades and the two landmarks}\label{subsec:rec-grades}
-% Modules: Evidence/Classify.lean, Evidence/Claim.lean, Evidence/Accounting.lean,
-% Evidence/Partition.lean.
-% Declarations: established, corroborated, classify, landmarks_injective,
-% grades_coarsest, closedClaim_monotone, closedClaim_not_determined,
-% openSurface, basis, ProvenanceThreshold, StandsOnSeeds,
-% provenanceThreshold_iff_reliedOn_determined, closed_carries_corroboration_in_basis,
-% closed_carries_vouch_in_basis, standsOnSeeds_enduring.
+We recall only the minimal interface from \emph{Factoring Trust}~\cite{deherrera-collier-paper1} needed here. A verification setting fixes a record space $\cX$ with a reflexive growth relation $\rightsquigarrow$ (whose reflexive--transitive closure is $\rightsquigarrow^*$), a hidden context space $\cZ$, a commitment map $\kappa : \cX \to \cK$, and a verifier stratum $\Gamma$ (either the oracle stratum $2^{(\cdot)}$, admitting all predicates and maps, or the computable stratum $\Delta^0_1$, admitting Turing-decidable predicates and computable maps on \texttt{Primcodable} types). A claim $\varphi : \cX \times \cZ \to 2$ is \emph{determined} ($\Dcond$) if $\varphi(x, z) \iff \varphi(x, z')$ for all $x, z, z'$, \emph{certifiable from the record} ($\Ccond_{\cX}$) if $\varphi(x, z) \iff \exists w,\, \chi(x, w)$ for a $\Gamma$-decidable checker $\chi$, and \emph{monotone} ($\Mcond$) if $\varphi(x, z)$ and $x \rightsquigarrow x'$ imply $\varphi(x', z)$. A claim verifies \emph{enduringly} ($\Ver^{\rightsquigarrow}_{\Gamma, \kappa}(\varphi)$) when some complete $\Gamma$-verifier over $\kappa$ is sound along $\rightsquigarrow$. By the characterization of \emph{Factoring Trust}, over any commitment map $\kappa$ cohesive along $\rightsquigarrow$ (identifying only $\rightsquigarrow^*$-joined records), enduring verifiability factors as $\Dcond \cap \Ccond \cap \Mcond$, represented by trust owed $\tau(\varphi) \subseteq \Lambda = \{\Dcond, \Ccond, \Mcond\}$; at the oracle stratum, $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \kappa}(\varphi) \iff \varphi \in \Dcond \cap \Mcond$. Finally, $(\Once\alpha)(x, z) := \exists x_0,\, (x_0 \rightsquigarrow^* x \wedge \alpha(x_0, z))$ is the least monotone claim above $\alpha$.
+
+\subsection{Dependency closures, evidence records, and policies}\label{subsec:rec-model}
+
+Artifacts in software builds, formal proofs, and supply chains are structured as finite trees of parts evaluated against an evolving store of signed evidence items.
+
+\begin{defi}[Nodes, closures, and identity]\label{def:nodes-items}
+Fix an abstract payload type $\mathrm{Payload}$. The type $A := \mathrm{Node}(\mathrm{Payload})$ of \emph{parts} is generated inductively by two constructors:
+\begin{itemize}
+  \item $\mathrm{ground}(i, s)$ with $i \in \mathbb{N}$ and $s \in \{\mathrm{true}, \mathrm{false}\}$---a leaf carrying no payload, called a \emph{declared seed} when $s = \mathrm{true}$ and an \emph{undeclared leaf} when $s = \mathrm{false}$;
+  \item $\mathrm{derived}(i, p, xs)$ with $i \in \mathbb{N}$, $p \in \mathrm{Payload}$, and a finite list of direct inputs $xs \in \mathrm{List}(A)$.
+\end{itemize}
+Write $\mathrm{id}(m) := i$ for a part's numeric identity tag, and $\mathrm{seed}(m) := s$ on $\mathrm{ground}(i, s)$ and $\mathrm{false}$ on every $\mathrm{derived}$ node; let $G := \{m \in A : \mathrm{seed}(m) = \mathrm{true}\}$ denote the declared seeds. By structural induction, $\mathrm{Node}(\mathrm{Payload})$ is acyclic: no part contains itself as a strict subterm.
+
+The \emph{dependency closure} $\downarrow m \in \mathrm{List}(A)$ is the preorder unfolding $\downarrow\mathrm{ground}(i, s) := [\mathrm{ground}(i, s)]$ and $\downarrow\mathrm{derived}(i, p, xs) := \mathrm{derived}(i, p, xs) :: \mathrm{flatMap}(\downarrow, xs)$. For a finite list of roots $R \in \mathrm{List}(A)$, \emph{everything $R$ stands on} is $\downarrow R := \mathrm{flatMap}(\downarrow, R)$ (with $\downarrow[a] = \downarrow a$ for a single artifact $a$, and $m \in \downarrow R \iff \exists r \in R,\, m \in \downarrow r$). Because $\downarrow R$ unfolds DAG sharing path by path, all part counts use distinct cardinality $|L|_{\mathrm{card}} := |\mathrm{nub}(L)|$ under decidable structural equality of nodes (requiring decidable equality on $\mathrm{Payload}$), never deduplication by $\mathrm{id}$. A root list $R$ is \emph{identified}, written $\Ident(R)$, if
+\[
+  \forall m, n \in \downarrow R,\quad \mathrm{id}(m) = \mathrm{id}(n) \implies m = n.
+\]
+\end{defi}
+
+None of the accounting, grounding, or admission theorems in Sections~\ref{sec:records}--\ref{sec:admission} assume $\Ident(R)$: every result is exact relative to identity by $(\mathrm{id}, \mathrm{label})$, and $\Ident(R)$ is the closure-wide invariant under which an $\mathrm{id}$-keyed account reads part by part. Crucially, $\Ident$ is not a per-root property: two individually identified roots may share an $\mathrm{id}$ across their union (Section~\ref{sec:faults} studies the resulting naming collisions).
+
+\begin{defi}[Evidence records, species, and admission policies]\label{def:evidence-policy}
+Fix types $\mathrm{Signer}$ of signers and $\Lab$ of labels. An \emph{evidence item} $e \in \mathrm{Item}(\mathrm{Signer}, \Lab)$ belongs to one of two species:
+\begin{itemize}
+  \item a \emph{corroboration} $\mathrm{corr}(s, t)$ ($s \in \mathrm{Signer}$, $t \in \mathbb{N}$), a re-runnable verification record targeting part tag $t$;
+  \item an \emph{attestation} $\mathrm{att}(s, t, \ell)$ ($s \in \mathrm{Signer}$, $t \in \mathbb{N}$, $\ell \in \Lab$), keyed testimony asserting that signer $s$ stands behind tag $t$ at label $\ell$.
+\end{itemize}
+An \emph{evidence record} is a finite list $\sigma \in \mathrm{List}(\mathrm{Item}(\mathrm{Signer}, \Lab))$ evolving under \emph{element-inclusion growth}:
+\[
+  \sigma \incleq \sigma' \quad:\Longleftrightarrow\quad \forall e,\; e \in \sigma \implies e \in \sigma'.
+\]
+A consumer \emph{admission policy} is a pair of Boolean predicates $\Pi = (\Pi_{\mathrm{corr}}, \Pi_{\mathrm{att}})$ on $\mathrm{Signer}$ selecting which signers count as admitted corroborators and admitted attesters; an item $e$ is \emph{$\Pi$-admitted}, written $\mathrm{adm}_\Pi(e)$, when $e = \mathrm{corr}(s, t)$ with $\Pi_{\mathrm{corr}}(s) = \mathrm{true}$ or $e = \mathrm{att}(s, t, \ell)$ with $\Pi_{\mathrm{att}}(s) = \mathrm{true}$.
+\end{defi}
+
+\begin{rem}[Terminology dictionary]\label{rem:terminology}
+Following the naming convention of \emph{Factoring Trust}~\cite{deherrera-collier-paper1} (which reserves \emph{voucher} for the party owed when certifiability $\Ccond$ fails), this paper writes \emph{attestation}, \emph{attested} ($\Grade{attested}$), and \emph{attester} where the Lean~4 mechanization retains \texttt{Item.vouch}, \texttt{Bucket.vouched}, and \texttt{Policy.admittedVoucher}. We also reserve $\cL$ for the stratum language of \emph{Composing Trust}~\cite{deherrera-collier-paper2}, using $\Lab$ and $\lab$ for evidence labels here; Appendix~\ref{app:lean} records the complete dictionary.
+\end{rem}
+
+Element-inclusion growth $\incleq$ (\texttt{Factoring.\allowbreak inclGrowth}) is reflexive, transitive, and erasure-free (it preserves every item ever recorded), yet \emph{non-antisymmetric} on raw lists: reordering or duplicating entries produces mutually reachable distinct lists whose mutual-reachability quotient is the finite unordered grow-only set. Before introducing provenance grades, we note that $\incleq$ satisfies the computable graph-certifiability premise of \emph{Factoring Trust}'s $\Once$-normal form, witnessed by a list of index positions in the larger record (\texttt{Effective.\allowbreak NormalForm.\allowbreak incl\us iff\us positions}, \texttt{incl\us graph\us certifiable}, \texttt{incl\us cert\us mono\us eq\us once}).
+
+\begin{prop}[Computable normal form under inclusion growth]\label{prop:incl-normal-form}
+Let $E$ be any \texttt{Primcodable} entry type and $\cZ$ an arbitrary context space.
+\begin{enumerate}
+  \item For all $u, w \in \mathrm{List}(E)$, $u \incleq w$ iff there exists a finite list of indices $\mathrm{idx} \in \mathrm{List}(\mathbb{N})$ such that $\mathrm{map}(i \mapsto w[i]?, \mathrm{idx}) = \mathrm{map}(\mathrm{some}, u)$. Consequently, the graph of $\incleq^*$ is $\Delta^0_1$-certifiable.
+  \item A claim $\varphi : \mathrm{List}(E) \times \cZ \to 2$ is $\Delta^0_1$-certifiable from the record and monotone along $\incleq$ if and only if $\varphi = \Once\alpha$ for some $\Delta^0_1$-certifiable-from-record claim $\alpha$ (a certifiable family of finite supporting item sets).
+\end{enumerate}
+\end{prop}
+
+\subsection{The four grades, landmark minimality, and admitted-set invariance}\label{subsec:rec-grades}
+
+To classify parts without hard-coding any domain's syntax, the framework takes three domain-supplied Boolean predicates on $\mathrm{Payload}$: a structural \emph{well-formedness} test $\mathrm{wf} : \mathrm{Payload} \to 2$, a \emph{label extractor} $\lab : \mathrm{Payload} \to \Lab$ (assuming decidable equality on $\Lab$), and a \emph{closing check} $\mathrm{ok} : \mathrm{Payload} \to 2$. Notice that corroboration items carry only a target tag $t$ (no label or payload), whereas attestations pin both tag $t$ and label $\ell$.
+
+\begin{defi}[Establishment, corroboration, and the four-grade partial order]\label{def:grades}
+Fix domain checks $(\mathrm{wf}, \lab, \mathrm{ok})$, a policy $\Pi$, and an evidence record $\sigma$.
+\begin{itemize}
+  \item A part $m \in A$ is \emph{corroborated} at $\sigma$, written $\mathrm{corr}_\Pi(\sigma, m)$, if some $\mathrm{corr}(s, \mathrm{id}(m)) \in \sigma$ has $\Pi_{\mathrm{corr}}(s) = \mathrm{true}$.
+  \item A derived pair $(i, p)$ is \emph{established} at $\sigma$, written $\mathrm{est}_\Pi(\sigma, i, p)$, if $\mathrm{wf}(p) = \mathrm{true}$ and some $\mathrm{att}(s, i, \lab(p)) \in \sigma$ has $\Pi_{\mathrm{att}}(s) = \mathrm{true}$. Extend establishment to all parts by setting $\mathrm{estOf}_\Pi(\sigma, \mathrm{ground}(i, s)) := \mathrm{false}$ and $\mathrm{estOf}_\Pi(\sigma, \mathrm{derived}(i, p, xs)) := \mathrm{est}_\Pi(\sigma, i, p)$.
+\end{itemize}
+The total recursive \emph{grade function} $g_\sigma : A \to \{\Grade{given}, \Grade{anonymous}, \Grade{attested}, \Grade{closed}\}$ (\texttt{Evidence.classify}) is defined structurally by
+\begin{align*}
+  g_\sigma(\mathrm{ground}(i, s)) &:= \begin{cases} \Grade{given} & \text{if } s = \mathrm{true}, \\ \Grade{anonymous} & \text{if } s = \mathrm{false}, \end{cases} \\
+  g_\sigma(\mathrm{derived}(i, p, xs)) &:= \begin{cases}
+    \Grade{anonymous} & \text{if } \neg\mathrm{est}_\Pi(\sigma, i, p), \\
+    \Grade{closed}    & \text{if } \mathrm{est}_\Pi(\sigma, i, p) \wedge \mathrm{ok}(p) \wedge \mathrm{corr}_\Pi(\sigma, m) \\
+                      & \quad \wedge \forall q \in xs,\; (\mathrm{seed}(q) \vee g_\sigma(q) = \Grade{closed}), \\
+    \Grade{attested}  & \text{otherwise},
+  \end{cases}
+\end{align*}
+where $m = \mathrm{derived}(i, p, xs)$. The four grades carry the partial order $\le$ (\texttt{Bucket.Le}) given by the three-element chain
+\[
+  \Grade{anonymous} < \Grade{attested} < \Grade{closed}
+\]
+together with $\Grade{given}$ isolated (comparable only to itself: $\Grade{given} \le b \iff b = \Grade{given}$, and $\Grade{anonymous} \le b \iff b \neq \Grade{given}$). Because $\Grade{given}$ has neither join nor meet with the other three grades, this order is a $\mathbf{3} + \mathbf{1}$ partial order, not a lattice.
+\end{defi}
+
+Three structural consequences follow immediately from the cascade (\texttt{given\us iff\us seed}, \texttt{ground\us never\us closed}, \texttt{vouched\us iff}, \texttt{declaration\us alone\us never\us closes}, \texttt{closed\us passes\us closureOk}):
+\begin{enumerate}
+  \item $g_\sigma(m) = \Grade{given} \iff \mathrm{seed}(m) = \mathrm{true}$, and no ground node ever grades $\Grade{closed}$; an undeclared leaf $\mathrm{ground}(i, \mathrm{false})$ stays permanently $\Grade{anonymous}$ because it carries no payload to gate or attest.
+  \item A derived part whose $\mathrm{wf}(p)$ fails classifies $\Grade{anonymous}$ even if an admitted attestation targets it: establishment requires \emph{both} mechanical well-formedness and admitted testimony.
+  \item $g_\sigma(m) = \Grade{attested} \iff \mathrm{estOf}_\Pi(\sigma, m) \wedge g_\sigma(m) \neq \Grade{closed}$, and every $\Grade{closed}$ derived part passes $\mathrm{ok}(p)$ and carries \emph{both} establishment and corroboration pinned to its own $(i, p)$---testimony alone never closes a part, nor does corroboration alone.
+\end{enumerate}
+
+Why exactly four grades, rather than three or five? A Boolean predicate $Q : \alpha \to 2$ factors through a grading $f : \alpha \to \gamma$ ($Q = h \circ f$ for some $h$) iff $f$ separates every pair split by $Q$ (\texttt{readable\us iff}). Reading the grades through the landmarks of Section~\ref{subsec:rec-landmarks} settles their cardinality uniquely (\texttt{baseLandmarks\us eq\us iff}, \texttt{base\us coarsest}, \texttt{landmarks\us injective}, \texttt{grades\us coarsest}, \texttt{corroboration\us not\us graded}).
+
+\begin{prop}[Landmark generation and minimality of the four grades]\label{prop:grades-coarsest}
+Define the two base grounding marks $\beta(b) := (b = \Grade{closed},\; b \in \{\Grade{closed}, \Grade{given}\})$ and the full three-mark tuple $\lambda(b) := (b = \Grade{closed},\; b \in \{\Grade{closed}, \Grade{given}\},\; b = \Grade{anonymous})$.
+\begin{enumerate}
+  \item $\beta(a) = \beta(b) \iff a = b \vee (a, b \in \{\Grade{attested}, \Grade{anonymous}\})$. Hence any grading through which $\beta$ factors separates $\Grade{given}$, $\Grade{closed}$, and the open pair $\{\Grade{attested}, \Grade{anonymous}\}$ (three grades).
+  \item $\lambda$ is injective, and for any $f : \mathrm{Bucket} \to \gamma$ and $h : \gamma \to 2^3$ with $\lambda = h \circ f$, $f$ is injective: no coarser grading defines all three marks, and no finer grading is needed.
+  \item Corroboration is not readable from the four grades: there exist two $\Grade{attested}$ derived parts (held open by $\mathrm{ok} = \mathrm{false}$) of which one is corroborated and the other is not.
+\end{enumerate}
+\end{prop}
+
+Thus Grounding forces three grades ($\Grade{given}$, open, $\Grade{closed}$), and the provenance threshold splits the open grade in two by establishment ($\Grade{attested}$ vs.\ $\Grade{anonymous}$). Any further landmark---such as a corroboration threshold---can only refine existing grades by splitting them.
+
+We now prove the foundational invariance theorem of evidence records. Even though $\sigma$ is represented as a list, every classification and landmark depends exclusively on the \emph{set} of $\Pi$-admitted items present in $\sigma$, making grades completely insensitive to arrival order, duplicate deliveries, and arbitrary floods of items signed by unadmitted keys (\texttt{any\us eq\us of\us admitted\us iff}, \texttt{classify\us eq\us of\us admitted\us iff}, \texttt{openSurface\us eq\us of\us admitted\us iff}, \texttt{standsOnSeeds\us iff\us of\us admitted\us iff}, \texttt{provenanceThreshold\us iff\us of\us admitted\us iff}; full index in Appendix~\ref{app:lean}).
+
+\begin{thm}[Admitted-set invariance]\label{thm:admitted-invariance}
+Let $\sigma_1, \sigma_2$ be evidence records sharing the same set of $\Pi$-admitted items:
+\[
+  \forall e \in \mathrm{Item}(\mathrm{Signer}, \Lab),\quad \mathrm{adm}_\Pi(e) = \mathrm{true} \implies (e \in \sigma_1 \iff e \in \sigma_2).
+\]
+Then for every part $m \in A$, derived pair $(i, p)$, signer $s$, and root list $R \in \mathrm{List}(A)$:
+\begin{enumerate}
+  \item $\mathrm{corr}_\Pi(\sigma_1, m) = \mathrm{corr}_\Pi(\sigma_2, m)$, $\mathrm{est}_\Pi(\sigma_1, i, p) = \mathrm{est}_\Pi(\sigma_2, i, p)$, and $g_{\sigma_1}(m) = g_{\sigma_2}(m)$;
+  \item for the surface and landmarks of Definition~\ref{def:surface-landmarks}, $\Surf_{\sigma_1}(R) = \Surf_{\sigma_2}(R)$ as lists, $\Prov_{\sigma_1}(R) \iff \Prov_{\sigma_2}(R)$, and $\Stands_{\sigma_1}(R) \iff \Stands_{\sigma_2}(R)$.
+\end{enumerate}
+In particular, the premise holds whenever (a) $\sigma_1$ and $\sigma_2$ have the same element set (any permutation or duplication of items), or (b) $\sigma_2 = \sigma_1 \mathbin{+\!\!+} \tau$ where $\mathrm{adm}_\Pi(e) = \mathrm{false}$ for every $e \in \tau$ (arbitrary floods from unadmitted signers).
+\end{thm}
+
+\begin{rem}[Why monotone closure needs no global ordering consensus]\label{rem:order-invariance}
+Theorem~\ref{thm:admitted-invariance} proves mechanically that provenance grades and landmarks are functions of an unordered set of policy-admitted items rather than a totally ordered log. Reordering network deliveries, replaying duplicates, or injecting arbitrarily many attestations and corroborations from unadmitted Sybil identities leaves every grade and landmark unchanged. Section~\ref{subsec:rel-triage} expands the architectural consequences for decentralized agreement and Sybil resistance.
+\end{rem}
+
+\subsection{Open surface, landmarks, and the accountability phase transition}\label{subsec:rec-landmarks}
+
+We now lift per-part grades to a finite list of roots $R \in \mathrm{List}(A)$, judging everything $R$ stands on ($\downarrow R$).
+
+\begin{defi}[Open surface, basis, and the two landmarks]\label{def:surface-landmarks}
+Fix domain checks $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, evidence record $\sigma$, and root list $R \in \mathrm{List}(A)$.
+\begin{itemize}
+  \item The \emph{open surface} $\Surf_\sigma(R)$ is the sublist of $\downarrow R$ retaining every part with $g_\sigma(m) \neq \Grade{closed}$. Filtering $\Surf_\sigma(R)$ by grade yields three slices: $\Surf^{\mathrm{giv}}_\sigma(R)$ ($g_\sigma = \Grade{given}$), $\Surf^{\mathrm{att}}_\sigma(R)$ ($g_\sigma = \Grade{attested}$), and $\Surf^{\mathrm{anon}}_\sigma(R)$ ($g_\sigma = \Grade{anonymous}$).
+  \item The \emph{assumption basis} $\Basis_\sigma(R)$ is the sublist of $\sigma$ retaining every $\Pi$-admitted corroboration targeting $\mathrm{id}(m)$ for some $\Grade{closed}$ part $m \in \downarrow R$ and every $\Pi$-admitted attestation matching $(\mathrm{id}(m), \lab(p))$ for some established derived part $m = \mathrm{derived}(i, p, xs) \in \downarrow R$. Declared seeds are nodes, not evidence items, and do not appear in $\Basis_\sigma(R)$.
+  \item $R$ \emph{stands on its seeds} at $\sigma$, written $\Stands_\sigma(R)$, if every member of $\Surf_\sigma(R)$ is a declared seed: $\forall m \in \Surf_\sigma(R),\, \mathrm{seed}(m) = \mathrm{true}$ (equivalently, every non-seed $m \in \downarrow R$ grades $\Grade{closed}$, \texttt{standsOnSeeds\us iff\us every\us nonseed\us closed}).
+  \item $R$ meets the \emph{provenance threshold} at $\sigma$, written $\Prov_\sigma(R)$, if every non-seed $m \in \downarrow R$ is an established derived part:
+  \[
+    \forall m \in \downarrow R,\quad \mathrm{seed}(m) = \mathrm{false} \implies \exists i, p, xs,\; m = \mathrm{derived}(i, p, xs) \wedge \mathrm{est}_\Pi(\sigma, i, p) = \mathrm{true}.
+  \]
+  Observe that $\Prov_\sigma(R)$ does not depend on the closing check $\mathrm{ok}$, and automatically excludes every undeclared leaf $\mathrm{ground}(i, \mathrm{false})$.
+  \item Under decidable equality on $\mathrm{Payload}$, the \emph{attested-open count} is $d^{\mathrm{att}}_\sigma(R) := |\Surf^{\mathrm{att}}_\sigma(R)|_{\mathrm{card}}$ (Lean's \texttt{Evidence.distance}, which equals the number of distinct established parts on $\Surf_\sigma(R)$ by \texttt{distance\us eq\us card\us established}). We contrast $d^{\mathrm{att}}_\sigma(R)$ below with the everywhere-antitone \emph{distance} $d_\sigma(R)$ (\texttt{Evidence.owedCount}) introduced in Section~\ref{sec:grounding}.
+\end{itemize}
+\end{defi}
+
+Notice that $\Basis_\sigma(R)$ grows monotonically both as roots expand (\texttt{basis\us mono\us closure}: if every $c \in R_1$ lies in $\downarrow R_2$, then $\Basis_\sigma(R_1) \subseteq \Basis_\sigma(R_2)$) and as evidence grows (\texttt{basis\us mono\us evidence}), though unlike $\Surf_\sigma(R)$ its list order tracks the order of $\sigma$ (membership, not list equality, is order-invariant).
+
+\begin{prop}[Surface partition and biconditional landmark equations]\label{prop:surface-partition}
+For every $(\mathrm{wf}, \lab, \mathrm{ok})$, $\Pi$, $\sigma$, and $R$:
+\begin{enumerate}
+  \item The slices $\Surf^{\mathrm{giv}}_\sigma(R)$, $\Surf^{\mathrm{att}}_\sigma(R)$, and $\Surf^{\mathrm{anon}}_\sigma(R)$ cover $\Surf_\sigma(R)$ and are pairwise disjoint. Under decidable equality on $\mathrm{Payload}$, their distinct counts add exactly:
+  \[
+    |\Surf_\sigma(R)|_{\mathrm{card}} = |\Surf^{\mathrm{giv}}_\sigma(R)|_{\mathrm{card}} + |\Surf^{\mathrm{att}}_\sigma(R)|_{\mathrm{card}} + |\Surf^{\mathrm{anon}}_\sigma(R)|_{\mathrm{card}}.
+  \]
+  \item $\Prov_\sigma(R) \iff \Surf^{\mathrm{anon}}_\sigma(R) = []$ (for any closing check $\mathrm{ok}$).
+  \item $\Stands_\sigma(R) \iff \Surf_\sigma(R) = \Surf^{\mathrm{giv}}_\sigma(R) \iff \Surf^{\mathrm{att}}_\sigma(R) = [] \wedge \Surf^{\mathrm{anon}}_\sigma(R) = []$.
+\end{enumerate}
+\end{prop}
+
+The split of $\mathrm{ground}(i, s)$ on $s$ in Definition~\ref{def:grades} is load-bearing for parts~(2)--(3): were an undeclared leaf $\mathrm{ground}(i, \mathrm{false})$ graded $\Grade{given}$ instead of $\Grade{anonymous}$, it would vanish from $\Surf^{\mathrm{anon}}_\sigma(R)$ while still defeating $\Prov_\sigma(R)$ and $\Stands_\sigma(R)$, collapsing both biconditionals to one-way implications (\texttt{Evidence.Partition}).
+
+The two landmarks bound a strict interval separated by the two-species requirement of closure (\texttt{Evidence.Accounting}: \texttt{standsOnSeeds\us carries\us both\us species}, \texttt{no\us vouchers\us no\us standsOnSeeds}, and the \texttt{distance} and threshold witnesses indexed in Appendix~\ref{app:lean}).
+
+\begin{prop}[Dual-species necessity and the strict threshold interval]\label{prop:two-species-interval}
+Fix $(\mathrm{wf}, \lab, \mathrm{ok})$, $\Pi$, $\sigma$, and $R$.
+\begin{enumerate}
+  \item \emph{Both species required:} If $\Stands_\sigma(R)$, then every non-seed part $m \in \downarrow R$ is derived, $m = \mathrm{derived}(i, p, xs)$, and carries \emph{both} an admitted corroboration $\mathrm{corr}(s_1, i) \in \Basis_\sigma(R)$ and an admitted attestation $\mathrm{att}(s_2, i, \lab(p)) \in \Basis_\sigma(R)$ pinned to its own tag and label. Conversely, if $\Pi_{\mathrm{att}}(s) = \mathrm{false}$ for all $s$ and $\downarrow R$ contains at least one non-seed part, then $\neg\Stands_\sigma(R)$.
+  \item \emph{Strict containment:} $\Stands_\sigma(R) \implies \Prov_\sigma(R)$, and the converse fails strictly---even on a two-node composed DAG where a child closes and the root passes both establishment and corroboration while failing $\mathrm{ok}$, leaving $\Surf_\sigma(R) = [\text{root}]$ and $d^{\mathrm{att}}_\sigma(R) = 1$.
+  \item \emph{Behavior of $d^{\mathrm{att}}_\sigma(R)$:} Under decidable equality on $\mathrm{Payload}$, $d^{\mathrm{att}}_\sigma(R)$ is \emph{not} antitone under $\incleq$ in general (it rises from $0$ to $1$ when an anonymous part receives its first attestation while staying unclosed). Whenever $\Prov_\sigma(R)$ holds, however, $d^{\mathrm{att}}_\sigma(R) = |\Surf_\sigma(R) \setminus G|_{\mathrm{card}}$, and for every $\sigma' \supseteq_{\mathrm{ent}} \sigma$, $d^{\mathrm{att}}_{\sigma'}(R) \le d^{\mathrm{att}}_\sigma(R)$, reaching $0$ whenever $\Stands_{\sigma'}(R)$ holds.
+\end{enumerate}
+\end{prop}
+
+Part~(1) explains the single-species failure of signature-only software supply-chain compliance: signing every artifact and bill of materials reaches $\Prov_\sigma(R)$ at best, never $\Stands_\sigma(R)$, without re-runnable corroboration and passing closing checks; symmetrically, running builds without an admitted attester fails $\Stands_\sigma(R)$ whenever any non-seed part exists (the non-seed hypothesis is load-bearing because an empty or all-seed root list stands on its seeds vacuously).
+
+We now read closure itself as a claim of the foundational model (\texttt{Evidence.Claim} and \texttt{Evidence.Accounting}: \texttt{closedClaim\us monotone}, \texttt{closedClaim\us not\us determined}, \texttt{closed\us fixed\us verifiable}, and \texttt{standsOnSeeds\us enduring}). Care is needed to keep three distinct hidden-context spaces separate: (i) the part $m$ itself when omitted from the record, (ii) the party $x \in \mathrm{Signer}$ relied on when the record names no attester, and (iii) the external provenance of a declared seed (Section~\ref{sec:grounding}, Section~\ref{subsec:dom-surety}).
+
+\begin{prop}[Closure and standing as claims over inclusion growth]\label{prop:closure-claim-enduring}
+Define the closure claim $\mathrm{closedClaim}(\sigma, m) :\iff g_\sigma(m) = \Grade{closed}$ with context $m \in A$.
+\begin{enumerate}
+  \item $\mathrm{closedClaim}$ is monotone along $\incleq$, yet \emph{not} determined while $m$ sits in the hidden context (a record closing tag $1$ leaves tag $2$ anonymous).
+  \item For any fixed part $m \in A$, arbitrary context type $\cZ$, and any commitment map $\kappa$ cohesive along $\incleq$, the claim $(\sigma, z) \mapsto g_\sigma(m) = \Grade{closed}$ is enduringly verifiable at the oracle stratum: $\Ver^{\incleq}_{2^{(\cdot)}, \kappa}(\sigma \mapsto g_\sigma(m) = \Grade{closed})$.
+  \item Both $\Prov_\sigma(R)$ and $\Stands_\sigma(R)$ are monotone in $\sigma$ along $\incleq$ (while $\Surf_\sigma(R)$ and $|\Surf_\sigma(R)|_{\mathrm{card}}$ are antitone). For any fixed root list $R$ and arbitrary $\cZ$, standing on the seeds endures at the oracle stratum over the identity commitment: $\Ver^{\incleq}_{2^{(\cdot)}, \mathrm{id}}(\sigma \mapsto \Stands_\sigma(R))$.
+\end{enumerate}
+\end{prop}
+
+Notice that parts~(2) and~(3) are direct one-line corollaries of the hidden-oracle growth line of \emph{Factoring Trust} (\texttt{Factoring.non\us crossing\us hidden\us oracle\us G}), once the part or root list is fixed so determination holds trivially.
+
+Finally, we characterize the provenance threshold in the foundational model's own terms: determination at the question \emph{who} (\texttt{Evidence.Claim} and \texttt{Evidence.Accounting}, headline \texttt{provenanceThreshold\us iff\us reliedOn\us determined}; see Appendix~\ref{app:lean}). For a part $m$ and signer $s$, write $\mathrm{Names}_\Pi(\sigma, m, s)$ if $m = \mathrm{derived}(i, p, xs)$, $\Pi_{\mathrm{att}}(s) = \mathrm{true}$, and $\mathrm{att}(s, i, \lab(p)) \in \sigma$ (and $\mathrm{false}$ on ground nodes; notice $\mathrm{Names}_\Pi$ does not check $\mathrm{wf}$). By Theorem~\ref{thm:admitted-invariance}'s base scan lemma, $\mathrm{Names}_\Pi$ is itself admitted-set invariant (\texttt{names\us iff\us of\us admitted\us iff}) and monotone along $\incleq$. Taking the world's unrecorded signer $x \in \mathrm{Signer}$ as hidden context, define for each queried party $p \in \mathrm{Signer}$ the \emph{party-relied-on claim}
+\[
+  \rho_m(p)(\sigma, x) \quad:\Longleftrightarrow\quad \mathrm{Names}_\Pi(\sigma, m, p) \;\vee\; \bigl((\forall s,\; \neg\mathrm{Names}_\Pi(\sigma, m, s)) \wedge x = p\bigr).
+\]
+Given a baseline record $\sigma_0$, let $\mathrm{cone}(\sigma_0) := \{\sigma : \sigma_0 \incleq \sigma\}$ equipped with $\incleq$, and write $\rho_m(p)\!\upharpoonright_{\sigma_0}$ for the restriction of $\rho_m(p)$ to $\mathrm{cone}(\sigma_0) \times \mathrm{Signer}$.
 
 \begin{thm}[Provenance threshold as determination of the party relied on]\label{thm:threshold}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:}
-\texttt{\footnotesize Evidence.provenanceThreshold\_iff\_reliedOn\_determined},\\
-\texttt{\footnotesize Evidence.standsOnSeeds\_enduring}.
+Fix $(\mathrm{wf}, \lab)$, policy $\Pi$, and root list $R \in \mathrm{List}(A)$.
+\begin{enumerate}
+  \item \emph{Pointwise characterization and instability below the threshold:} Assume there exist two distinct signers $s \neq s'$ in $\mathrm{Signer}$. For any fixed record $\sigma$ and part $m \in A$, $\rho_m(p)(\sigma, \cdot)$ is context-independent for every $p \in \mathrm{Signer}$ iff $\exists s,\, \mathrm{Names}_\Pi(\sigma, m, s)$. Moreover, for any derived part $m = \mathrm{derived}(i, p_0, xs)$ and signers $s \neq q$ with $\Pi_{\mathrm{att}}(s) = \mathrm{true}$, the global claim $\rho_m(q)$ is \emph{not} monotone along $\incleq$ (starting from $\sigma = []$, an attestation by $s$ overturns the unrecorded fallback $q$).
+  \item \emph{Exact threshold characterization:} Assume there exist two distinct signers $s \neq s'$ in $\mathrm{Signer}$. Then for every baseline record $\sigma_0$,
+  \[
+    \Prov_{\sigma_0}(R) \;\Longleftrightarrow\;
+    \begin{aligned}[t]
+      &\bigl(\forall m \in \downarrow R,\; m = \mathrm{derived}(i, p, xs) \implies \mathrm{wf}(p) = \mathrm{true}\bigr) \\
+      &\wedge\; \bigl(\forall m \in \downarrow R,\; \mathrm{seed}(m) = \mathrm{false} \implies \forall q \in \mathrm{Signer},\; \rho_m(q)\!\upharpoonright_{\sigma_0} \in \Dcond\bigr).
+    \end{aligned}
+  \]
+  \item \emph{Accountability phase transition:} Without any cardinality assumption on $\mathrm{Signer}$, if $\Prov_{\sigma_0}(R)$ holds, then for every non-seed $m \in \downarrow R$ and every $q \in \mathrm{Signer}$, the restricted claim $\rho_m(q)\!\upharpoonright_{\sigma_0}$ is \emph{monotone} along $\mathrm{cone}(\sigma_0)$.
+\end{enumerate}
 \end{thm}
+
+Both side conditions in Theorem~\ref{thm:threshold}(2) are load-bearing. Dropping $|\mathrm{Signer}| \ge 2$ makes $\Dcond$ on $\mathrm{Signer}$ vacuous (every claim over a singleton context is determined, even with $\sigma_0 = []$); dropping the explicit $\mathrm{wf}(p)$ conjunct breaks the reverse implication on an ill-formed derived part carrying an admitted attestation, since $\mathrm{Names}_\Pi$ checks only the attestation while $\mathrm{est}_\Pi$ also checks $\mathrm{wf}$. Because $\mathrm{Names}_\Pi$ is false on ground nodes, any undeclared leaf $\mathrm{ground}(i, \mathrm{false}) \in \downarrow R$ violates the second conjunct under $|\mathrm{Signer}| \ge 2$. Together, parts~(1)--(3) show that crossing $\Prov$ triggers a sharp accountability phase transition: below the threshold, attribution of who stands behind a part is neither determined nor monotone (a newly arriving attestation can silently displace the assumed party); at and above the threshold, attribution locks in as both determined and permanently monotone across all future records, even while corroboration and closing checks remain incomplete.
 
 % ============================================================================
 \section{Grounding: Seeds as the Least Open Surface}\label{sec:grounding}
