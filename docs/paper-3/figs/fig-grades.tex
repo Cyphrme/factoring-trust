@@ -19,30 +19,30 @@
      \normalfont\fontsize{7}{8.6}\selectfont\textcolor{black!70}{non-seeds climb under $\incleq$; \textsc{given} is isolated}};
 
   % Chain: anonymous < attested < closed
-  \node[gbox, draw=ftG, fill=ftG!10] (anon) at (1.15, 1.05) {\textsc{anonymous}};
-  \node[gbox, draw=ftD, fill=ftD!10] (att)  at (1.15, 2.55) {\textsc{attested}};
-  \node[gbox, draw=ftM, fill=ftM!10] (cls)  at (1.15, 4.05) {\textsc{closed}};
+  \node[gbox, draw=ftG, fill=ftG!10] (anon) at (0.95, 1.05) {\textsc{anonymous}};
+  \node[gbox, draw=ftD, fill=ftD!10] (att)  at (0.95, 2.55) {\textsc{attested}};
+  \node[gbox, draw=ftM, fill=ftM!10] (cls)  at (0.95, 4.05) {\textsc{closed}};
 
   \draw[->, line width=0.85pt, black!75] (anon.north) -- node[right, f7, xshift=1pt, align=left]
     {$\mathrm{wf} \wedge \mathrm{att}$\\[-1pt]\textcolor{black!65}{(established)}} (att.south);
   \draw[->, line width=0.85pt, black!75] (att.north) -- node[right, f7, xshift=1pt, align=left]
-    {$\mathrm{ok} \wedge \mathrm{corr}$\\[-1pt]\textcolor{black!65}{$\wedge$ inputs closed}} (cls.south);
+    {$\mathrm{ok} \wedge \mathrm{corr}\;\wedge$\\[-1pt]\textcolor{black!65}{inputs closed/seed}} (cls.south);
 
   % Permanent anonymous leaf note
-  \node[f7, text=ftG, align=center] at (1.15, 0.34)
+  \node[f7, text=ftG, align=center] at (0.95, 0.34)
     {$\mathrm{ground}(i, \mathrm{false})$ stays here};
 
   % Isolated given node
   \draw[dashed, line width=0.55pt, black!35, rounded corners=3pt]
-    (3.48, 1.75) rectangle (5.52, 3.45);
-  \node[gbox, draw=ftY, fill=ftY!14, minimum width=1.45cm] (giv) at (4.50, 2.76) {\textsc{given}};
-  \node[f7, align=center, text=black!75] at (4.50, 2.13)
+    (3.62, 1.75) rectangle (5.56, 3.45);
+  \node[gbox, draw=ftY, fill=ftY!14, minimum width=1.45cm] (giv) at (4.59, 2.76) {\textsc{given}};
+  \node[f7, align=center, text=black!75] at (4.59, 2.13)
     {declared seed\\[-1pt]$\mathrm{ground}(i, \mathrm{true})$};
-  \node[f7, align=center, text=black!60] at (4.50, 1.12)
+  \node[f7, align=center, text=black!60] at (4.59, 1.12)
     {incomparable\\[-1pt]with chain\\[-1pt](not a lattice)};
 
   % Center vertical divider
-  \draw[dashed, line width=0.55pt, black!30] (5.68, 0.08) -- (5.68, 5.30);
+  \draw[dashed, line width=0.55pt, black!30] (5.74, 0.08) -- (5.74, 5.30);
 
   % ================= Panel (b): Open-Surface Partition & Landmarks =================
   \node[f8b, align=center] at (9.65, 5.10)
@@ -85,7 +85,7 @@
         text width=3.26cm, inner sep=3.5pt, align=center, f7] at (7.76, 0.94)
     {\textbf{\color{ftD}Provenance $\Prov_\sigma(R)$}\\[-0.5pt]%
      $\Surf^{\mathrm{anon}}_\sigma(R) = []$\\[-0.5pt]%
-     $d^{\mathrm{att}}_\sigma = d_\sigma$; all established};
+     $d^{\mathrm{att}}_\sigma = d_\sigma$; non-seeds est.};
 
   \node[rounded corners=2pt, draw=ftM, fill=ftM!6, line width=0.75pt,
         text width=3.26cm, inner sep=3.5pt, align=center, f7] at (11.54, 0.94)
