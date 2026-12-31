@@ -822,86 +822,158 @@ Theorem~\ref{thm:boundary-iff} aligns our recombination boundary precisely with 
 \section{Compact Ranges, Consistency, Bounded Width, and Off-Image Failure}\label{sec:certificates}
 % ============================================================================
 
+Section~\ref{sec:boundary} built the general machinery of indexed window folds, dyadic covers, and the recombination boundary. We now instantiate that machinery on transparency-log compact ranges and consistency proofs, separate indexed folds from flat folds and eusynoptic folds from bounded-width point openings, and close Section~\ref{sec:image}'s loop by showing that bounded window schemes are not automatically image-sound.
+
 \subsection{The compact-range monoid and indexed-vs.-flat separation}\label{subsec:cert-compact}
-% Module: Log/CompactRange.lean.
-% Declarations: Sibling, sibling_not_both, Normal, ValidCompact, compactMonoid,
-% mergeStep_diamond_le (strong 1-step diamond property -> merge_assoc via
-% Newman's lemma~\cite{newman-1942}), ValidCompact.length_le (2 floor(log2(b-a))+1),
-% ValidCompact.prefix_length_le (floor(log2 n)+1 for n >= 1, with floor(log2 0):=0),
-% compact_count_not_prefix_form (at [1, 15)), and peak_count_not_flat (explicitly
-% over endpoint-blind finalizers f : M -> Nat).
+
+A transparency-log compact range---the peak list of a Merkle Mountain Range~\cite{todd-2012,transparency-dev-compact-ranges} or Certificate Transparency tree~\cite{rfc6962,rfc9162}---summarizes a window $[a, b)$ by the maximal aligned perfect dyadic subtrees tiling it. Formally (\texttt{Log.CompactRange}), fix an entry alphabet $\Sigma$, a digest type $D$, and an arbitrary binary combiner $\mathrm{comb} : D \to D \to D$ (with no algebraic laws assumed on $\mathrm{comb}$). Two blocks $\mathrm{blk}, \mathrm{blk}' \in \mathbb{N}^2$ are \emph{siblings} (\texttt{Sibling}) if $\mathrm{blk}.\mathrm{len} = \mathrm{blk}'.\mathrm{len}$, $\mathrm{blk}'.\mathrm{off} = \mathrm{blk}.\mathrm{off} + \mathrm{blk}.\mathrm{len}$, and $\mathrm{blk}.\mathrm{off} \equiv 0 \pmod{2 \cdot \mathrm{blk}.\mathrm{len}}$: the left and right halves of the next dyadic level. A positive-length block cannot simultaneously be the right half of one sibling pair and the left half of another (\texttt{sibling\_\allowbreak not\_\allowbreak both}), because both divisibilities would force $2s \mid s$ for $s > 0$.
+
+A peak list $l \in \mathrm{List}(\mathbb{N}^2 \times D)$ is \emph{normal} (\texttt{Normal}) if every block has positive length and no two adjacent blocks are siblings (\texttt{NoAdjacentSiblings}); write $\mathrm{Peaks}(D) := \{ l \mid \mathrm{Normal}(l) \}$. It is a \emph{valid compact range} of $[a, b)$ (\texttt{ValidCompact}) if $a \le b$, its blocks are consecutive from $a$ with lengths summing to $b - a$, every block has positive length and is \texttt{Aligned}, and no two adjacent blocks are siblings. To combine two peak lists, \texttt{insertMerge} pushes a peak onto a position-descending stack, repeatedly popping and carrying $((o, 2s), \mathrm{comb}(d, d'))$ whenever the stack top and incoming peak are siblings; \texttt{merge} reverses the left list, folds \texttt{insertMerge} across the right list, and reverses back. Because sibling merges can cascade across differently shaped intermediate lists, associativity is not a direct list identity; instead it follows from confluence of the sibling-merge rewrite system.
 
 \begin{thm}[Compact-range confluence and flat-fold separation]\label{thm:compact}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Log.CompactRange.merge\_assoc},
-\texttt{\footnotesize peak\_count\_not\_flat}.
+Fix an alphabet $\Sigma$, a digest type $D$, and an arbitrary combiner $\mathrm{comb} : D \to D \to D$ (\texttt{Log.CompactRange}).
+\begin{enumerate}
+  \item \emph{Associativity and monoid (\texttt{merge\_\allowbreak assoc}, \texttt{compactMonoid}):} \texttt{merge} preserves \texttt{Normal} and is associative on normal peak lists, so $\mathrm{compactMonoid}(\mathrm{comb})$ is a fold monoid over $\mathrm{Peaks}(D)$ with unit $[]$. For any leaf map $\mathrm{leafOf} : \Sigma \to D$ with indexed measure $\mathrm{compactMeasure}(e, i) := [((i, 1), \mathrm{leafOf}(e))]$, every valid window $[a, b)$ folds to a \texttt{ValidCompact} range of $[a, b)$ (\texttt{compactFold\_\allowbreak valid}).
+  \item \emph{Canonical blocks (\texttt{ValidCompact.\allowbreak blocks\_\allowbreak unique}):} Any two \texttt{ValidCompact} ranges of the same window $[a, b)$ share the exact same block list ($l_1.\mathrm{map}\,\mathrm{fst} = l_2.\mathrm{map}\,\mathrm{fst}$).
+  \item \emph{Peak-count bounds and prefix non-transfer:} Every \texttt{ValidCompact} range $l$ of $[a, b)$ satisfies (with $\lfloor \log_2 0 \rfloor := 0$)
+  \[
+    |l| \;\le\; 2\lfloor \log_2(b - a) \rfloor + 1
+    \quad (\texttt{ValidCompact.length\_le}),
+  \]
+  and for prefixes ($a = 0$) satisfies $|l| \le \lfloor \log_2 b \rfloor + 1$ (\texttt{ValidCompact.\allowbreak prefix\_\allowbreak length\_\allowbreak le}; tight for $b \ge 1$ and vacuous at $b = 0$). The prefix bound does not transfer to arbitrary windows: on $[1, 15)$, the compact range of lengths $[1, 2, 4, 4, 2, 1]$ has $6 > \lfloor \log_2 14 \rfloor + 1 = 4$ peaks (\texttt{compact\_\allowbreak count\_\allowbreak not\_\allowbreak prefix\_\allowbreak form}).
+  \item \emph{Separation of indexed from flat folds (\texttt{peak\_\allowbreak count\_\allowbreak not\_\allowbreak flat}):} Over $\Sigma = \mathrm{Bool}$, there exist no fold monoid $\cM = (M, \oplus, e)$, raw entry measure $\mu : \mathrm{Bool} \to M$, and endpoint-blind finalizer $f : M \to \mathbb{N}$ such that, for every log $w$ and valid window $a \le b \le |w|$,
+  \[
+    f\bigl(\mathrm{foldAll}_{\cM,\mu}(\mathrm{slice}(w, a, b))\bigr) \;=\; \bigl|\mathrm{fold}_{\mathrm{compactMonoid}(\oplus_{\mathrm{xor}}),\,\mathrm{compactMeasure}(\mathrm{id})}(w, a, b)\bigr|.
+  \]
+\end{enumerate}
 \end{thm}
 
+\begin{proof}
+(1) Define the one-step rewrite \texttt{MergeStep} replacing any adjacent positive-length sibling pair in a peak list by its single merged peak. Each step strictly decreases list length (\texttt{MergeStep.length\_\allowbreak lt}). Given two redexes in the same list, comparing their prefix lengths (\texttt{mergeStep\_\allowbreak diamond\_\allowbreak le}) leaves three cases: identical redexes (join in $0$ steps), overlapping redexes (impossible by \texttt{sibling\_\allowbreak not\_\allowbreak both}), or disjoint redexes (each step leaves the other untouched, joining in $1$ step each). This strong one-step diamond property feeds a self-contained proof of Newman's lemma~\cite{newman-1942} (\texttt{confluence}), establishing \texttt{mergeStep\_\allowbreak confluent}. Both association orders of \texttt{merge} reduce $x \mathbin{+\!\!+} y \mathbin{+\!\!+} z$ to irreducible normal lists (\texttt{merge\_\allowbreak reaches}, \texttt{mergeStep\_\allowbreak irreduc\-ible}), which confluence forces equal (\texttt{merge\_\allowbreak assoc}). Unit laws follow from \texttt{foldl\_\allowbreak insertMerge\_\allowbreak self}, and window validity follows by induction on $b - a$ via \texttt{ValidCompact.merge}.
+
+(2)--(3) Alignment and \texttt{NoAdjacentSiblings} force any compact range to form a unimodal mountain: block sizes strictly ascend, meet at most one non-sibling equal pair at the summit, and strictly descend thereafter (\texttt{next\_\allowbreak smaller\_\allowbreak of\_\allowbreak even}, \texttt{even\_\allowbreak of\_\allowbreak smaller}, \texttt{even\_\allowbreak of\_\allowbreak equal\_\allowbreak not\_\allowbreak sibling}). A strictly descending run of powers of two of length $k + 1$ satisfies $2^k \le x.\mathrm{len}$ (\texttt{desc\_\allowbreak two\_\allowbreak pow\_\allowbreak le}) and sums to strictly less than $2 \cdot x.\mathrm{len}$ (\texttt{sizesDesc\_\allowbreak sum\_\allowbreak lt}). For~(2), if one compact range of $[a, b)$ began with a strictly smaller block than another, alignment of the larger block would force the smaller head to be even-aligned and hence strictly descending, capping its total span below the larger head alone (\texttt{ValidCompact.head\_\allowbreak lt\_\allowbreak false}); strong induction on $b - a$ then identifies every block. For~(3), carrying the head exponent $i$ as credit gives $|l| + i \le 2\lfloor \log_2(b - a) \rfloor + 1$ (\texttt{compact\_\allowbreak count\_\allowbreak aux}), while offset~$0$ is even-aligned so the whole prefix range descends immediately; $[1, 15)$ is checked directly.
+
+(4) On $w = [\mathrm{false}, \mathrm{false}, \mathrm{false}]$, the windows $[0, 2)$ and $[1, 3)$ hold the identical slice $[\mathrm{false}, \mathrm{false}]$, forcing any endpoint-blind flat fold to assign them the same value, whereas $[0, 2)$ merges into $1$ aligned peak (\texttt{compact\_\allowbreak peaks\_\allowbreak 0\_\allowbreak 2}) and $[1, 3)$ splits into $2$ (\texttt{compact\_\allowbreak peaks\_\allowbreak 1\_\allowbreak 3}).
+\end{proof}
+
+Note that the $+1$ in \texttt{ValidCompact.length\_\allowbreak le} matches the greedy cover's credit invariant (for $b - a \ge 2$, the exact maximum is $2\lfloor \log_2(b - a)\rfloor$, attained at $[1, 2^k - 1)$). Part~(4) explains why Section~\ref{subsec:bnd-folds} lifted folds from raw entries to indexed pairs: translation invariance makes even the peak count unrepresentable by an endpoint-blind flat fold.
+
 \subsection{Transparency-log consistency and three logarithmic bounds}\label{subsec:cert-consistency}
-% Module: Log/Consistency.lean.
-% Declarations: compactPrefixClaim, compactRootClaim, compactRootClaim_iff_bag,
-% OpensRanges, PeakBinding, RootBinding, RootInjective,
-% compactRoot_not_nonOverRevealing (bagging breaks NonOverRevealing),
-% entriesComb_not_rootInjective, non-vacuity witnesses (entriesComb_peakBinding,
-% entriesComb_rootBinding, freeDigest_rootInjective), and the three distinct
-% floor(log2 n)+1 bounds (n >= 1): compactPrefixScheme_certLen,
-% compactPrefixScheme_summaryLen (needs OpensRanges), compactPrefixScheme_certCost
-% (counts summary peaks/digests excluding Merkle auth paths; needs OpeningSound).
-% Cite: rfc6962, rfc9162, todd-2012, transparency-dev-compact-ranges,
-% chase-meiklejohn-2016, barbosa-et-al-2024.
+
+Instantiating \texttt{windowScheme} (Section~\ref{subsec:bnd-window}) at \texttt{compactMonoid} over \texttt{binaryCover} with $a = 0$ exhibits Certificate Transparency's prefix consistency claim~\cite{rfc6962,rfc9162,chase-meiklejohn-2016,barbosa-et-al-2024} in \texttt{Log.\allowbreak Consistency} at two finalizers:
+\begin{itemize}
+  \item The \emph{peak-list claim} \texttt{compactPrefixClaim} sets $\mathrm{fin}(\_, \_, m) := m.1$ (\texttt{compactFinalize}), asserting that $n \le |w|$ and the $[0, n)$ compact fold has peak list $v$ (\texttt{compactPrefixClaim\_\allowbreak iff}); its bounded scheme is \texttt{compactPrefixScheme}.
+  \item The \emph{root-digest claim} \texttt{compactRootClaim} bags the peak list right-nested into a single digest via $\mathrm{bagPeaks}(\mathrm{comb}, \mathrm{emptyRoot})$---mapping $[] \mapsto \mathrm{emptyRoot}$, $[(\_, d)] \mapsto d$, and $(\_, d) :: p :: \mathrm{rest} \mapsto \mathrm{comb}(d, \mathrm{bagPeaks}(p :: \mathrm{rest}))$, matching RFC~6962 \S2.1's \texttt{MTH} power-of-two split and MMR peak-bagging~\cite{rfc6962,todd-2012}---with scheme \texttt{compactRootScheme}. The two claims are linked by \texttt{compactRootClaim\_\allowbreak iff\_\allowbreak bag}: the root claim holds iff some peak list satisfies \texttt{compactPrefixClaim} and bags to~$r$.
+\end{itemize}
+Under \texttt{OpeningCompleteOn}~\texttt{Aligned} and \texttt{OpeningSound}, both schemes are snapshot-sound (\texttt{compactPrefixScheme\_\allowbreak snapshotSound} and \texttt{compactRootScheme\_\allowbreak snapshotSound}), and the peak-list scheme is enduringly sound along $\sqsubseteq$ (\texttt{compactPrefixScheme\_\allowbreak enduringSound}).
+
+Crucially, the bound $\lfloor \log_2 n \rfloor + 1$ (with $\lfloor \log_2 0 \rfloor := 0$) reappears in \texttt{Log.\allowbreak Consistency} across \emph{three distinct theorems} bounding three distinct quantities from three distinct hypotheses:
+\begin{enumerate}
+  \item \emph{Block-opening count (\texttt{compactPrefixScheme\_\allowbreak certLen}):} Every accepted certificate satisfies $|c| \le \lfloor \log_2 n \rfloor + 1$. This is a structural property of \texttt{binaryCover} (\texttt{binaryCover\_\allowbreak prefix\_\allowbreak bound}), requiring neither \texttt{OpeningSound} nor any assumption on the monoid.
+  \item \emph{Summary peak count (\texttt{compactPrefixScheme\_\allowbreak summaryLen}):} Write \texttt{OpensRanges}~$\mathrm{Op}$ when every opened block $((o, s), m)$ satisfies \texttt{ValidCompact}~$m.1\;o\;(o + s)$ (met by \texttt{honestOpener} via \texttt{honestOpener\_\allowbreak opensRanges}). From \texttt{OpensRanges}~$\mathrm{Op}$ alone (without consulting \texttt{OpeningSound}), every accepted certificate recombines to a valid compact range of $[0, n)$ (\texttt{recombine\_\allowbreak valid}), so the finalized peak list obeys $|v| \le \lfloor \log_2 n \rfloor + 1$ by Theorem~\ref{thm:compact}(3).
+  \item \emph{Total opened peaks (\texttt{compactPrefixScheme\_\allowbreak certCost}):} Under \texttt{OpeningSound}, every certificate accepted at $\kappa(w)$ satisfies $\mathrm{certCost}(\lambda x.\,|x.1|, c) \le \lfloor \log_2 n \rfloor + 1$. Here \texttt{OpeningSound} identifies each opened summary with the true compact fold of an aligned block of \texttt{binaryCover}; by \texttt{ValidCompact.\allowbreak blocks\_\allowbreak unique}, every aligned block folds to at most \emph{one} peak (\texttt{compactFold\_\allowbreak aligned\_\allowbreak length\_\allowbreak le\_\allowbreak one}), sharpening the generic $O(\log^2 n)$ cost from Proposition~\ref{prop:window-scheme}(4a) (at \texttt{compact\_\allowbreak foldBounded}) to $\lfloor \log_2 n \rfloor + 1$ digests.
+\end{enumerate}
+Notice the unit and scope of bound~(3): \texttt{certCost} counts summary \emph{digests} (peaks), excluding cryptographic Merkle authentication paths inside \texttt{Op}. Translating $\lfloor \log_2 n \rfloor + 1$ digests into $(\lfloor \log_2 n \rfloor + 1)\lambda$ bits rests on the hardness assumption that fixed $\lambda$-bit strings bind prefixes, which an idealized injectivity model cannot prove on an infinite domain.
+
+To reduce prefix extension $w_0 \sqsubseteq w$ to an accepted certificate, \texttt{Log.\allowbreak Consistency} isolates three idealized binding properties of $(\mathrm{comb}, \mathrm{leafOf})$:
+\begin{itemize}
+  \item \texttt{PeakBinding}: equal $[0, n)$ compact peak lists force equal $n$-entry prefixes ($w_0.\mathrm{take}\,n = w_1.\mathrm{take}\,n$);
+  \item \texttt{RootBinding}: equal $[0, n)$ bagged roots force equal $n$-entry prefixes;
+  \item \texttt{RootInjective}: any two \texttt{ValidCompact} ranges of the same window $[a, b)$ with equal \texttt{bagPeaks} coincide.
+\end{itemize}
+Under $\cZ \ne \varnothing$, \texttt{OpeningCompleteOn}~\texttt{Aligned}, and \texttt{OpeningSound}, an accepted peak-list certificate (\texttt{compactPrefixScheme}) at $w_0$'s summary against $\kappa(w)$ implies $w_0 \sqsubseteq w$ under \texttt{PeakBinding} (\texttt{extends\_\allowbreak of\_\allowbreak accepted}), while a root certificate (\texttt{compactRootScheme}) implies $w_0 \sqsubseteq w$ under \texttt{RootBinding} (\texttt{extends\_\allowbreak of\_\allowbreak accepted\_\allowbreak root}). Moreover, \texttt{PeakBinding} and \texttt{RootInjective} together imply \texttt{RootBinding} (\texttt{rootBinding\_\allowbreak of\_\allowbreak peakBinding}). Retaining the current log's own root for the next round corresponds to a second $[0, |w|)$ prefix claim; RFC~6962/9162's single shared consistency path~\cite{rfc6962,rfc9162} is a certificate-level optimization sharing openings between both claims.
+
+Bagging peaks into a single root exacts a clean structural price under Theorem~\ref{thm:boundary-iff}. At the peak list, \texttt{compactFinalize} is injective (\texttt{Subtype.val}), so \texttt{NonOverRevealing} holds unconditionally (\texttt{compact\_\allowbreak nonOverRevealing}) and the scheme sits directly under \texttt{Log.Boundary.representation} (\texttt{compactWindow\_\allowbreak representation}). At the bagged root, however, \texttt{NonOverRevealing} \emph{fails} without a hash assumption---even over the identity commitment and \texttt{honestOpener} (\texttt{compactRoot\_\allowbreak not\_\allowbreak nonOverRevealing}: over $\mathrm{Bool}$ with constant $\mathrm{comb}(\_, \_) := \mathrm{true}$, the honest $[0, 3)$ folds of $[\mathrm{true}, \mathrm{true}, \mathrm{true}]$ and $[\mathrm{true}, \mathrm{true}, \mathrm{false}]$ are both \texttt{Realized} and differ in their $(2, 1)$ peak, yet both bag to $\mathrm{true}$). Under \texttt{OpensRanges}~$\mathrm{Op}$ and \texttt{RootInjective}, \texttt{NonOverRevealing} is restored (\texttt{compactRoot\_\allowbreak nonOverRevealing\_\allowbreak of\_\allowbreak injective}), yielding \texttt{compactRootWindow\_\allowbreak representation}.
+
+Finally, to prove that none of these binding hypotheses is vacuous, \texttt{Log.\allowbreak Consistency} exhibits explicit (incompressible) witness carriers:
+\begin{itemize}
+  \item Setting $D := \mathrm{List}(\Sigma)$, $\mathrm{leafOf}(e) := [e]$, $\mathrm{comb} := (\mathbin{+\!\!+})$, and $\mathrm{emptyRoot} := []$ reconstructs $\mathrm{slice}(w, a, b)$ by concatenating peaks (\texttt{compactPrefix\_\allowbreak peakEntries\_\allowbreak eq\_\allowbreak slice}), discharging both \texttt{PeakBinding} (\texttt{entriesComb\_\allowbreak peakBinding}) and \texttt{RootBinding} (\texttt{entriesComb\_\allowbreak rootBinding}). Yet this same carrier \emph{refutes} \texttt{RootInjective} via \texttt{entriesComb\_\allowbreak not\_\allowbreak rootInjective}: on $[0, 3)$ over $\mathrm{List}(\mathrm{Unit})$, splitting three units across $(0, 2)$ and $(2, 1)$ as $[()], [(), ()]$ versus $[(), ()], [()]$ yields two distinct \texttt{ValidCompact} ranges bagging to $[(), (), ()]$. Thus \texttt{rootBinding\_\allowbreak of\_\allowbreak peakBinding} is sufficient but not necessary: \texttt{RootBinding} quantifies only over honest folds, whereas \texttt{RootInjective} quantifies over all \texttt{ValidCompact} ranges.
+  \item Setting $D := \mathrm{FreeDigest}(\Sigma)$ (a free binary tree with constructors \texttt{leaf}, \texttt{node}, \texttt{empty}) discharges \texttt{RootInjective} (\texttt{freeDigest\_\allowbreak rootInjective}): Theorem~\ref{thm:compact}(2) forces two compact ranges of $[a, b)$ to share the same block list, allowing constructor injectivity of \texttt{node} to peel every peak digest uniquely (\texttt{bagPeaks\_\allowbreak freeDigest\_\allowbreak inj}).
+\end{itemize}
+Both witnesses are incompressible satisfiability checks rather than deployable hashes; real transparency logs trade idealized injectivity for computational collision resistance.
 
 \begin{rem}[Associative algebraic hashes versus dyadic Merkle trees]\label{rem:hash-monoid}
-\emph{Scaffold note.} Incremental collision-resistant hashing~\cite{bellare-goldreich-goldwasser-1994} yields associative flat fold monoids whose induced queries satisfy \texttt{AnswersCompose} across arbitrary window splits (by contrast, secret-key polynomial universal hashing~\cite{carter-wegman-1979,wegman-carter-1981} is associative as a fold monoid over $\mathbb{F}_q \times \mathbb{F}_q$ but leaks its key in public summaries and cannot provide publicly verifiable binding). Standard Merkle trees are built from binary compression functions that form a non-associative free magma; lifting to indexed dyadic peak lists (\texttt{compactMonoid}) restores associativity and aligns with canonical binary covers, while domain separation enforces leaf-versus-internal binding (\texttt{PeakBinding}/\texttt{RootInjective}).
+Why do Merkle-based transparency logs need an indexed peak-list monoid at all? Incremental collision-resistant hashing~\cite{bellare-goldreich-goldwasser-1994} constructs associative flat fold monoids directly, so their induced queries satisfy \texttt{AnswersCompose} across arbitrary window splits without carrying positions. (By contrast, secret-key polynomial universal hashing~\cite{carter-wegman-1979,wegman-carter-1981} forms an associative flat fold monoid over $\mathbb{F}_q \times \mathbb{F}_q$ via affine composition, yet leaks its secret key in public length-$1$ summaries and therefore cannot supply publicly verifiable binding.) Standard Merkle trees instead iterate a binary hash compression function $H : \{0, 1\}^{2\lambda} \to \{0, 1\}^\lambda$, which forms a non-associative free magma. Lifting from raw digests to indexed dyadic peak lists (\texttt{compactMonoid}) is the minimal algebraic repair that restores associativity and aligns folds with canonical binary covers, while cryptographic domain separation between leaf and internal hash calls enforces binding (\texttt{PeakBinding}/\texttt{RootInjective}) in deployment~\cite{rfc6962,rfc9162}.
 \end{rem}
 
 \subsection{Bounded-width point openings and separation boundaries}\label{subsec:cert-width}
-% Module: Log/Width.lean.
-% Declarations: Atoms, Sat, HasOpenings, WidthDNF, width_iff, widthDNF_monotone,
-% pointScheme_enduringSound, pointScheme_count, pointScheme_cost, twoPointEq_width.
-% Honest two-genus comparison (planned Fig. 3 + Table~\ref{tab:separations}):
-% - twoPointEq_width (width 2, mechanized) requires 2^n fold states / Omega(n)-bit
-%   summaries on width 2n whenever |Entry| >= 2n (cited: arora-barak-2009 ch. 13).
-% - refutationAbsenceClaim (count = 0 for non-constant predicate) is a flat
-%   eusynoptic fold with unbounded opening width k >= b (3-line elementary proof;
-%   explicitly marked elementary, not mechanized).
 
-\begin{thm}[Width normal form and point-opening soundness]\label{thm:width}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Log.Width.width\_iff},
-\texttt{\footnotesize pointScheme\_enduringSound}.
+Recombining window folds are not the only route to compact enduring certificates on a log. A second, orthogonal construction (\texttt{Log.Width}) certifies a claim by opening a bounded number of individual positions and checking their entries.
+
+Define an \emph{atom list} $A \in \mathrm{Atoms}(\Sigma) := \mathrm{List}(\mathbb{N} \times \Sigma)$ and satisfaction $\mathrm{Sat}(A, w) := \forall (i, e) \in A,\; w[i]? = \mathrm{some}\,e$. Because existing positions are immutable under prefix extension, \texttt{Sat} is monotone along $\sqsubseteq$ (\texttt{sat\_\allowbreak monotone}). A predicate $\varphi : \mathrm{Record}(\Sigma) \to \mathrm{Prop}$ has \emph{$k$-opening certificates} (\texttt{HasOpenings}) if every $w$ satisfying $\varphi$ satisfies some $A$ with $|A| \le k$ that forces $\varphi$ on every record satisfying $A$ ($1$-certificate complexity~\cite{buhrman-dewolf-2002}). It has \emph{width-$k$ DNF form} (\texttt{WidthDNF}) if there exists a family $F : \mathrm{Atoms}(\Sigma) \to \mathrm{Prop}$ of atom lists of length $\le k$ such that $\varphi(w) \iff \exists A,\; F(A) \wedge \mathrm{Sat}(A, w)$---a union of cylinders each pinned at most $k$ positions.
+
+Given a deployed commitment $(\kappa, \cP, E)$ over $\cK$, a \emph{point opener} (\texttt{PointOpener}) is a relation $\mathrm{openAt} \subseteq \cK \times \mathbb{N} \times \Sigma$, called \emph{sound} (\texttt{PointSound}) if $\mathrm{openAt}(\kappa(w), i, e) \implies w[i]? = \mathrm{some}\,e$ and \emph{complete} (\texttt{PointComplete}) for the converse (both met by \texttt{honestPointOpener} via binding, \texttt{honestPointOpener\_\allowbreak sound}, \texttt{honestPointOpener\_\allowbreak complete}). Given a width-$k$ normal form $F$ for a determined claim $\varphi(w, z) \iff \exists A,\; F(A) \wedge \mathrm{Sat}(A, w)$, the \emph{point-opening scheme} \texttt{pointScheme} (at the oracle stratum) accepts certificate $A \in \mathrm{Atoms}(\Sigma)$ at $h \in \cK$ when $F(A)$ holds and every $(i, e) \in A$ satisfies $\mathrm{openAt}(h, i, e)$.
+
+\begin{thm}[Width normal form, point-opening soundness, and two-point equality (\texttt{Log.Width})]\label{thm:width}
+Fix an alphabet $\Sigma$, context type $\cZ$, and deployed log commitment $(\kappa, \cP, E)$ over $\cK$.
+\begin{enumerate}
+  \item \emph{Normal form and monotonicity (\texttt{width\_\allowbreak iff}, \texttt{widthDNF\_\allowbreak monotone}):} For every $k \in \mathbb{N}$ and $\varphi : \mathrm{Record}(\Sigma) \to \mathrm{Prop}$, $\mathrm{HasOpenings}(k, \varphi) \iff \mathrm{WidthDNF}(k, \varphi)$. Every predicate satisfying $\mathrm{WidthDNF}(k, \varphi)$ is monotone along $\sqsubseteq$.
+  \item \emph{Enduring soundness and constant bounds (\texttt{pointScheme\_\allowbreak enduringSound}, \texttt{pointScheme\_\allowbreak count}, \texttt{pointScheme\_\allowbreak cost}):} Under \texttt{PointComplete} and \texttt{PointSound}, \texttt{pointScheme} is enduringly sound along $\sqsubseteq$. Every accepted certificate $A$ opens at most $k$ positions ($|A| \le k$), and whenever entry sizes satisfy $\forall e,\; \mathrm{size}(e) \le B$, the total opened entry payload satisfies $\sum_{(i, e) \in A} \mathrm{size}(e) \le k \cdot B$, independent of window width (excluding per-opening authentication paths inside \texttt{PointOpener}).
+  \item \emph{Width-$2$ witness (\texttt{twoPointEq\_\allowbreak width}):} For every $b \in \mathbb{N}$, the duplicate-entry predicate $\mathrm{twoPointEq}(b, w) := \exists i < j < b,\;\exists e,\; w[i]? = \mathrm{some}\,e \wedge w[j]? = \mathrm{some}\,e$ satisfies $\mathrm{WidthDNF}(2, \mathrm{twoPointEq}(b))$.
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+(1) Forward, take $F(A) := |A| \le k \wedge \forall w',\; \mathrm{Sat}(A, w') \implies \varphi(w')$; backward, any cylinder $A$ with $F(A) \wedge \mathrm{Sat}(A, w)$ forces $\varphi$ on every record satisfying $A$. Monotonicity follows directly from \texttt{sat\_\allowbreak monotone}.
+
+(2) Given $h = \kappa(w)$ and accepted $A$, \texttt{PointSound} gives $\mathrm{Sat}(A, w)$, hence $\mathrm{Sat}(A, w')$ for every $w \sqsubseteq w'$ by \texttt{sat\_\allowbreak monotone}, so $\varphi(w', z)$ holds. Count and payload bounds follow immediately from $F(A) \implies |A| \le k$ and $\mathrm{size}(e) \le B$.
+
+(3) Take $F(A) := \exists i < j < b,\;\exists e,\; A = [(i, e), (j, e)]$; every cylinder in $F$ has length~$2$ and holds of $w$ iff positions $i$ and $j$ both store $e$.
+\end{proof}
+
+\begin{figure}[tbp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figs/fig-genera.tex}}
+  \caption{The two-genus landscape of compact enduring log certificates: eusynoptic window folds (\texttt{Log.WindowScheme}) versus bounded-width point openings (\texttt{Log.Width}). Neither genus contains the other; status tags distinguish mechanized Lean theorems from cited communication-complexity lower bounds~\cite{arora-barak-2009} and elementary width bounds.}
+  \label{fig:genera}
+\end{figure}
+
+Eusynoptic window folds and bounded-width point openings form two overlapping, mutually incomparable genera of compact enduring certificates (Figure~\ref{fig:genera} and Table~\ref{tab:separations}). We state the mechanization status of each separation explicitly:
+\begin{itemize}
+  \item \emph{Bounded width, non-eusynoptic fold (positive mechanized; negative cited~\cite{arora-barak-2009}):} By Theorem~\ref{thm:width}(3), \texttt{twoPointEq} has mechanized width~$2$ ($2$ point openings, constant in window size). Yet on $[0, 2n)$ over an alphabet with $|\Sigma| \ge 2n$, every recombining fold deciding $\mathrm{twoPointEq}(2n)$ (even without \texttt{NonOverRevealing}) requires at least $2^n$ distinct summaries on $[0, n)$---at least $n$ bits, hence non-eusynoptic---by the fooling-set / communication-complexity bound for set disjointness~\cite[Ch.~13]{arora-barak-2009}. Indeed, pick $2n$ distinct symbols $a_1, \dots, a_n, b_1, \dots, b_n \in \Sigma$; for each subset $S \subseteq \{1, \dots, n\}$, let $L(S)$ place $a_i$ at index $i - 1$ if $i \in S$ and $b_i$ otherwise, and let $R(S)$ place $b_i$ if $i \in S$ and $a_i$ otherwise. Then $L(S) \mathbin{+\!\!+} R(S)$ contains all $2n$ distinct symbols (no duplicate), whereas for $S \ne T$ any $i$ where $S$ and $T$ differ repeats either $a_i$ or $b_i$ in $L(S) \mathbin{+\!\!+} R(T)$. Colliding summaries on $[0, n)$ for $L(S)$ and $L(T)$ would force identical finalized answers on $L(S) \mathbin{+\!\!+} R(T)$ and $L(T) \mathbin{+\!\!+} R(T)$, a contradiction.
+  \item \emph{Eusynoptic fold, unbounded opening width (positive mechanized; negative elementary):} Conversely, \texttt{refutationAbsenceClaim} ($\mathrm{count}_p = 0$ on $[0, b)$) has a mechanized flat eusynoptic fold with $O(\log^2 b)$-bit summary cost (Proposition~\ref{prop:window-scheme}(4b)). Yet for any non-constant predicate $p : \Sigma \to \mathrm{Bool}$ (with $p(e_0) = \mathrm{false}$, $p(e_1) = \mathrm{true}$), its opening width is at least $b$ (an elementary $3$-line argument, not mechanized): on the satisfying log $w = \mathrm{replicate}(b, e_0)$, any atom list $A$ with $|A| < b$ satisfied by $w$ omits some position $j < b$; overwriting $w[j]$ with $e_1$ preserves $\mathrm{Sat}(A, \cdot)$ while raising the count to $1 \ne 0$, refuting \texttt{HasOpenings}.
+  \item \emph{Overlap and exterior:} Simple existential checks (e.g., entry presence $\exists i \in [a, b),\, p(w[i])$ or fixed-point equality $w[i] = e$) lie in both genera (width~$1$ and $1$-bit fold). Negating \texttt{twoPointEq}---asserting that all $2n$ entries of $[0, 2n)$ are pairwise distinct for $|\Sigma| \ge 2n$---lies outside both (the same fooling set forces $\ge n$-bit fold summaries, and for $2n \ge 2$ omitting any index $j$ permits duplicating another entry, forcing width $\ge 2n$), falling back on \texttt{free\_\allowbreak scheme} unless one moves to succinct arguments~\cite{kilian-1992,micali-2000}.
+\end{itemize}
 
 \begin{table}[tbp]
   \centering
   \footnotesize
-  \caption{Key separation boundaries across certificate constructions (scaffold summary).}
+  \caption{Separation boundaries across certificate constructions, with explicit mechanization status.}
   \label{tab:separations}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}l@{}}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.4cm}l@{}}
     \toprule
     Boundary & Positive Construction & Obstruction / Mirror & Status \\
     \midrule
-    Flat vs.\ indexed & Endpoint-blind \texttt{Log.Fold} & Dyadic peak count (\texttt{peak\_count\_not\_flat}) & Mechanized \\
-    Fold vs.\ coupled & Compact consistency (\texttt{Log.Consistency}) & \texttt{twoPointEq} ($|\mathrm{Entry}| \ge 2n$: $\Omega(n)$-bit fold~\cite{arora-barak-2009}) & Pos.\ mech. / Neg.\ cited \\
-    Width vs.\ count & Width-$2$ \texttt{twoPointEq\_width} & \texttt{refutationAbsenceClaim} (width $\ge b$) & Pos.\ mech. / Neg.\ elem. \\
-    On- vs.\ off-image & Lifting verifier (\texttt{readsLift\_of}) & Bounded window scheme (\texttt{Log.OffImage}) & Mechanized \\
+    Flat vs.\ indexed & Endpoint-blind \texttt{Log.Fold} & Dyadic peak count (\texttt{peak\_\allowbreak count\_\allowbreak not\_\allowbreak flat}) & Mechanized \\
+    Fold vs.\ coupled & Compact consistency (\texttt{Log.Consistency}) & \texttt{twoPointEq} ($|\Sigma| \ge 2n$: $\ge n$-bit fold~\cite{arora-barak-2009}) & Pos.\ mech.\ / Neg.\ cited \\
+    Width vs.\ count & Width-$2$ \texttt{twoPointEq\_\allowbreak width} & \texttt{refutationAbsenceClaim} (width $\ge b$) & Pos.\ mech.\ / Neg.\ elem. \\
+    On- vs.\ off-image & Lifting verifier (\texttt{readsLift\_\allowbreak of}) & Bounded window scheme (\texttt{Log.OffImage}) & Mechanized \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{Off-image non-soundness of bounded window schemes}\label{subsec:cert-offimage}
-% Module: Log/OffImage.lean.
-% Declarations: offImageOpener_sound, offImageOpener_complete,
-% windowScheme_not_imageSound.
-% Closes the Sec. 5 loop: OpeningSound + OpeningCompleteOn constrain an opener only
-% on Γ.C's image, so neither windowScheme nor compactPrefixScheme is automatically
-% ImageSound; composing bounded schemes across logs therefore requires computational
-% knowledge soundness / extractability (Proof-Carrying Data~\cite{chiesa-tromer-2010,
-% bitansky-canetti-chiesa-tromer-2013}).
 
-\begin{thm}[Bounded window schemes are not image-sound]\label{thm:offimage}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Log.OffImage.windowScheme\_not\_imageSound}.
+We close the paper's technical arc by returning to Section~\ref{sec:image}. Theorem~\ref{thm:reads-lift} proved that a verifier $V$ over log~$A$'s commitments reads a claim carried into log~$B$ through an injective embedding \texttt{embed} if and only if $V$ is complete and \texttt{ImageSound}---every acceptance at \emph{any} value $h \in \cK$ exhibits an actual record $w$ with $\kappa(w) = h$ satisfying $\psi$. Do the bounded window schemes of Sections~\ref{sec:boundary}--\ref{subsec:cert-consistency} satisfy \texttt{ImageSound} under the hypotheses that make them enduringly sound?
+
+The answer is no (\texttt{Log.OffImage}). Both \texttt{OpeningSound} and \texttt{OpeningCompleteOn} quantify solely over produced commitments $\kappa(w)$, imposing no constraint on values $h \in \cK$ outside the image of $\kappa$.
+
+\begin{thm}[Bounded window schemes are not automatically image-sound]\label{thm:offimage}
+Assume $\Sigma$ is inhabited (\texttt{Log.OffImage}). Fix a fold monoid $\cM = (A, \oplus, e)$, a deployed log commitment $(\kappa, \cP, E)$ over $\cK$, a decomposition $D$ with blocks satisfying $P$, a context type $\cZ$, an indexed measure $\mu : \Sigma \times \mathbb{N} \to A$, a finalizer $\mathrm{fin} : \mathbb{N} \times \mathbb{N} \times A \to \mathrm{Val}$, and a window $a \le b$. Whenever there exists an off-image commitment value $h \in \cK$ (satisfying $\forall w,\; \kappa(w) \ne h$), there exist a block opener $\mathrm{Op}$ satisfying both \texttt{OpeningSound} and \texttt{OpeningCompleteOn}~$P$ and a realizable answer $v \in \mathrm{Val}$ such that, for $S := \mathrm{windowScheme}(\cM, \kappa, \mathrm{Op}, D, \cZ, \mu, \mathrm{fin}, a, b, v, P)$:
+\begin{enumerate}
+  \item $S$ accepts some certificate $c$ at the off-image value $h$ ($\exists c,\; S.V(h, c)$);
+  \item for every claim $\psi : \mathrm{Record}(\Sigma) \to \mathrm{Prop}$, $\neg \mathrm{ImageSound}(\kappa, \psi, S.V)$;
+  \item for every injective $\mathrm{embed} : \cK \to \Sigma_B$ and claim $\psi$, $\neg \mathrm{ReadsLift}(\mathrm{embed}, \kappa, \psi, S.V)$.
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+Define \texttt{offImageOpener} by accepting $(\kappa(w), \mathrm{blk}, m)$ honestly when $h = \kappa(w)$ for some record $w$, and accepting \emph{every} $(\mathrm{blk}, m)$ whenever $\forall w,\; \kappa(w) \ne h$. On produced commitments the off-image disjunct is false, so binding yields \texttt{OpeningSound} (\texttt{offImageOpener\_\allowbreak sound}), and the honest disjunct gives \texttt{OpeningCompleteOn}~$P$ for every $P$ (\texttt{offImageOpener\_\allowbreak complete}). Using the inhabited entry $d \in \Sigma$, set $w_0 := \mathrm{replicate}(b, d)$ and $v := \mathrm{fin}(a, b, \mathrm{fold}_{\cM,\mu}(w_0, a, b))$. Completeness at $w_0$ produces a certificate $c$ whose block list matches $D.\mathrm{cover}(a, b)$ and whose summaries recombine to $v$. Because \texttt{offImageOpener} accepts every opening at $h$, the exact same certificate $c$ is accepted by $S.V(h, c)$, giving~(1). Any $\mathrm{ImageSound}(\kappa, \psi, S.V)$ would extract a record $w$ with $\kappa(w) = h$, contradicting $\forall w,\; \kappa(w) \ne h$, giving~(2); combining~(2) with Theorem~\ref{thm:reads-lift}(2) (\texttt{forced\_\allowbreak of\_\allowbreak readsLift}) yields~(3) (\texttt{windowScheme\_\allowbreak not\_\allowbreak imageSound}).
+\end{proof}
+
+The off-image hypothesis is non-vacuous even for image-sound commitments: \texttt{Log.\allowbreak OffImage.\allowbreak someCommitment} ($\cK := \mathrm{Option}(\mathrm{Record}(\Sigma))$, $\kappa := \mathrm{some}$) satisfies \texttt{VCImageSound}, leaves \texttt{none} outside its image (\texttt{someCommitment\_\allowbreak none\_\allowbreak off\_\allowbreak image}), and instantiates Theorem~\ref{thm:offimage} directly at \texttt{binaryCover} and \texttt{Aligned}---covering \texttt{compactPrefixScheme} as an instance.
+
+Read carefully, Theorem~\ref{thm:offimage} is existential in the opener and realizable answer: it does not assert that every concrete Merkle opener accepts forged off-image roots, only that the abstract soundness and completeness interface of Section~\ref{sec:boundary} does not suffice for cross-log carrying. In cryptographic deployments, lifting bounded window certificates from one log into another therefore requires a stronger guarantee beyond binding and opening soundness---specifically \emph{knowledge soundness} (extractability of an underlying record from any accepting prover), the exact requirement that motivates Proof-Carrying Data~\cite{chiesa-tromer-2010,bitansky-canetti-chiesa-tromer-2013}.
 
 % ============================================================================
 \section{Related Work, Scope Boundaries, and Conclusion}\label{sec:related}
