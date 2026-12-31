@@ -13,6 +13,7 @@ $(MAIN).pdf: $(MAIN).tex references.bib lmcs.cls alphaurl.bst figs/fig-window.te
 	$(BIB) $(MAIN)
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
 	$(TEX) $(TEXFLAGS) $(MAIN).tex
+	$(TEX) $(TEXFLAGS) $(MAIN).tex
 
 arxiv-bundle: $(MAIN).pdf
 	tar -czf $(BUNDLE) $(MAIN).tex $(MAIN).bbl lmcs.cls alphaurl.bst references.bib figs/fig-window.tex figs/fig-recomb.tex figs/fig-genera.tex
