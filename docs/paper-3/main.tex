@@ -817,60 +817,132 @@ Every hypothesis in Theorem~\ref{thm:coupling}(1) carries a distinct role. First
 \section{Domain Realizations and Worked Examples}\label{sec:domains}
 % ============================================================================
 
+We instantiate the abstract provenance theory of Sections~\ref{sec:records}--\ref{sec:coupling} across four concrete settings: an admission-by-admission closure trace (\texttt{Evidence.Trace}), software build surety and computable release admission (\texttt{Evidence.SuretyLite} and \texttt{Effective.Release}), a worked cryptographic contrast between bounded information-theoretic authentication and defeasible computational primitives, and a self-grading encoding for mechanized manuscripts (\texttt{Evidence.Grades}).
+
 \subsection{An admission-by-admission closure trace}\label{subsec:dom-trace}
-% Module: Evidence/Trace.lean.
-% 8-part, 3-seed, 10-step trace (v4 c4 v5 v7 c5 c6 v6 v8 c7 c8) verified by
-% decide +kernel; source of the paper's closure figure.
+
+To exhibit the interplay between the four grades, the surface partition, the provenance threshold, and the divergence between $d_\sigma(R)$ and $d^{\mathrm{att}}_\sigma(R)$ on concrete data, \texttt{Evidence.Trace} fixes $\mathrm{Payload} = \Lab = \mathrm{Signer} = \mathrm{Unit}$, $\mathrm{wf} = \mathrm{ok} = \mathrm{const}\,\mathrm{true}$, $\lab = \mathrm{const}\,()$, and $\Pi = (\mathrm{const}\,\mathrm{true}, \mathrm{const}\,\mathrm{true})$ over an eight-part tree rooted at tag~$8$:
+\begin{itemize}
+  \item three declared seeds: $s_1 := \mathrm{ground}(1, \mathrm{true})$, $s_2 := \mathrm{ground}(2, \mathrm{true})$, $s_3 := \mathrm{ground}(3, \mathrm{true})$;
+  \item five derived parts: $d_4 := \mathrm{derived}(4, (), [s_1])$, $d_5 := \mathrm{derived}(5, (), [s_2, s_3])$, a zero-input derived part $d_6 := \mathrm{derived}(6, (), [])$, $d_7 := \mathrm{derived}(7, (), [d_4, d_5])$, and the root $d_8 := \mathrm{derived}(8, (), [d_7, d_6])$.
+\end{itemize}
+Evidence arrives along a fixed ten-item sequence ($\mathrm{a}_i$ abbreviating $\mathrm{att}((), i, ())$ and $\mathrm{c}_i$ abbreviating $\mathrm{corr}((), i)$):
+\[
+  [\mathrm{a}_4,\; \mathrm{c}_4,\; \mathrm{a}_5,\; \mathrm{a}_7,\; \mathrm{c}_5,\; \mathrm{c}_6,\; \mathrm{a}_6,\; \mathrm{a}_8,\; \mathrm{c}_7,\; \mathrm{c}_8],
+\]
+with snapshot $\sigma_k$ taking the first $k$ admissions ($0 \le k \le 10$, so $\sigma_k \incleq \sigma_{k+1}$). Using the executable Boolean emptiness checks justified by Proposition~\ref{prop:surface-partition} (\texttt{thresholdB\us iff} and \texttt{standsOnSeedsB\us iff}), Lean's kernel evaluates all eleven snapshots directly (\texttt{table\us eq}, \texttt{parts\us eq}, \texttt{closeStep\us eq}), yielding Table~\ref{tab:trace}.
+
+\begin{table}[tbp]
+  \centering
+  \footnotesize
+  \caption{Kernel-evaluated closure trace over the eight-part tree of \texttt{Evidence.Trace}. Column $d_\sigma$ reports the everywhere-antitone distance ($|\Surf^{\mathrm{att}}| + |\Surf^{\mathrm{anon}}|$), while $d^{\mathrm{att}}_\sigma$ reports the attested-open count (\texttt{Evidence.distance}, which rises at $k \in \{1, 3, 4, 8\}$ before agreeing with $d_\sigma$ from $\Prov$ at $k = 8$ onward). Declared seeds $\{1, 2, 3\}$ remain on $\Surf_{\sigma_k}([d_8])$ throughout.}
+  \label{tab:trace}
+  \begin{tabular}{@{}rclllcccc@{}}
+    \toprule
+    $k$ & Step & $\Grade{closed}$ & $\Surf^{\mathrm{att}}$ & $\Surf^{\mathrm{anon}}$ & $|\Surf|$ & $d_\sigma$ & $d^{\mathrm{att}}_\sigma$ & Marks \\
+    \midrule
+    $0$  & ---            & $\varnothing$       & $\varnothing$ & $\{8,7,4,5,6\}$ & $8$ & $5$ & $0$ & --- \\
+    $1$  & $\mathrm{a}_4$ & $\varnothing$       & $\{4\}$       & $\{8,7,5,6\}$   & $8$ & $5$ & $1$ & --- \\
+    $2$  & $\mathrm{c}_4$ & $\{4\}$             & $\varnothing$ & $\{8,7,5,6\}$   & $7$ & $4$ & $0$ & --- \\
+    $3$  & $\mathrm{a}_5$ & $\{4\}$             & $\{5\}$       & $\{8,7,6\}$     & $7$ & $4$ & $1$ & --- \\
+    $4$  & $\mathrm{a}_7$ & $\{4\}$             & $\{7,5\}$     & $\{8,6\}$       & $7$ & $4$ & $2$ & --- \\
+    $5$  & $\mathrm{c}_5$ & $\{4,5\}$           & $\{7\}$       & $\{8,6\}$       & $6$ & $3$ & $1$ & --- \\
+    $6$  & $\mathrm{c}_6$ & $\{4,5\}$           & $\{7\}$       & $\{8,6\}$       & $6$ & $3$ & $1$ & --- \\
+    $7$  & $\mathrm{a}_6$ & $\{4,5,6\}$         & $\{7\}$       & $\{8\}$         & $5$ & $2$ & $1$ & --- \\
+    $8$  & $\mathrm{a}_8$ & $\{4,5,6\}$         & $\{8,7\}$     & $\varnothing$   & $5$ & $2$ & $2$ & $\Prov$ \\
+    $9$  & $\mathrm{c}_7$ & $\{7,4,5,6\}$       & $\{8\}$       & $\varnothing$   & $4$ & $1$ & $1$ & $\Prov$ \\
+    $10$ & $\mathrm{c}_8$ & $\{8,7,4,5,6\}$     & $\varnothing$ & $\varnothing$   & $3$ & $0$ & $0$ & $\Prov, \Stands$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Four features of Table~\ref{tab:trace} concretize the abstract theorems of Sections~\ref{sec:records}--\ref{sec:grounding}:
+\begin{enumerate}
+  \item \emph{No closure by corroboration alone ($k = 6$):} Corroborating part~$6$ before any attestation arrives leaves every grade, slice, and count unchanged (\texttt{declaration\us alone\us never\us closes}).
+  \item \emph{Direct jump from $\Grade{anonymous}$ to $\Grade{closed}$ ($k = 7$):} Once $\mathrm{a}_6$ arrives atop the stored $\mathrm{c}_6$, part~$6$ (having no inputs) closes immediately without ever entering $\Surf^{\mathrm{att}}$, dropping $d_\sigma$ from $3$ to $2$ while $d^{\mathrm{att}}_\sigma$ remains $1$.
+  \item \emph{Threshold crossing and convergence of counts ($k = 8$):} Attesting root~$8$ empties $\Surf^{\mathrm{anon}}$ and establishes $\Prov_{\sigma_8}([d_8])$. Here $d^{\mathrm{att}}_\sigma$ climbs $1 \to 2$ (witnessing non-antitonicity below $\Prov$, Proposition~\ref{prop:two-species-interval}(3)) and meets the antitone distance $d_\sigma = 2$; thereafter both counts coincide and drop monotonically $2 \to 1 \to 0$.
+  \item \emph{Standing on seeds ($k = 10$):} Corroborating root~$8$ closes the last open derived part (parts $4, 5, 6, 7, 8$ close at steps $2, 5, 7, 9, 10$ respectively, \texttt{closeStep\us eq}), reaching $\Stands_{\sigma_{10}}([d_8])$ with only the three declared seeds $\{1, 2, 3\}$ remaining on $\Surf$ (Theorem~\ref{thm:grounding}(2)).
+\end{enumerate}
 
 \subsection{Software build surety and release admission}\label{subsec:dom-surety}
-% Modules: Evidence/SuretyLite.lean (surety_ceiling, w1--w4),
-% Effective/Release.lean (lemmaL_verifies, release_never_stands, inhabited).
-% Framing: highlight how mechanical closing checks shift human review effort from
-% derivation steps onto the declared specification seed (`spec`) and release policy,
-% and point forward to Section~\ref{subsec:rel-triage} for pre-verification triage
-% under finite verifier bandwidth.
-% Cite: slsa, sigstore, thompson-1984.
+
+We next present two software-engineering realizations: a deliberately light build-surety witness isolating the trust ceiling at the toolchain genesis seed (\texttt{Evidence.SuretyLite}), and a computable four-part release graph instantiating Theorem~\ref{thm:coupling} at $\Delta^0_1$ (\texttt{Effective.Release}).
+
+For build surety, \texttt{Evidence.SuretyLite} defines an abstract payload $\mathrm{LitePayload}(C)$ over a label type $C$ (with decidable equality) carrying a declared class label and two uninterpreted Boolean flags $\mathrm{wf}$ and $\mathrm{ok}$, together with a toolchain seed $\mathsf{genesis} := \mathrm{ground}(0, \mathrm{true})$ and a provenance-binding predicate $\mathrm{Genuine} : \mathrm{List}(\Sigma) \times \cZ \to 2$ associating committed source bytes $w$ with an unrecorded authorship context $\xi \in \cZ$ (\texttt{bindingClaim}). Full format parsing, build-reproducibility checks, and empirical scale evaluation belong to companion engineering work and are kept outside this minimal formalization.
+
+\begin{prop}[The surety ceiling]\label{prop:surety-ceiling}
+Let $\mathrm{Genuine} : \mathrm{List}(\Sigma) \times \cZ \to 2$ satisfy the explicit modeling hypothesis $\mathrm{Genuine} \notin \Dcond$ (\texttt{hfiber}: authorship provenance is not fixed by source bytes alone). Then for every commitment map $\kappa : \mathrm{List}(\Sigma) \to \cK$, every artifact $a \in \mathrm{Node}(\mathrm{LitePayload}(C))$, every policy $\Pi$, and every evidence record $\sigma$ (\texttt{SuretyLite.\allowbreak surety\us ceiling}):
+\begin{enumerate}
+  \item no oracle snapshot scheme verifies $\mathrm{Genuine}$ over $\kappa$: $\neg\Ver^{=}_{2^{(\cdot)}, \kappa}(\mathrm{Genuine})$;
+  \item every declared seed $m \in \downarrow a \cap G$ remains on $\Surf_\sigma([a])$;
+  \item if $\Stands_\sigma([a])$, then every non-seed $m \in \downarrow a$ is derived and carries both an admitted corroboration and an admitted attestation in $\Basis_\sigma([a])$ pinned to its own tag and declared class.
+\end{enumerate}
+Moreover, the instance is non-vacuous over $C = \mathrm{Signer} = \mathrm{Unit}$: four concrete witnesses (\texttt{w1}--\texttt{w4}) exhibit a closed artifact, a base-bounded artifact standing on $\mathsf{genesis}$, a defeated standing claim at $\sigma = []$, and an empty-attester policy defeating standing on a non-seed artifact.
+\end{prop}
+
+\begin{proof}
+Part~(1) applies the determination leg of \emph{Factoring Trust} (\texttt{Verifiable.determined} at reach $=$) directly to the hypothesis $\mathrm{Genuine} \notin \Dcond$. Part~(2) specializes \texttt{seed\us mem\us openSurface} (Theorem~\ref{thm:grounding}(2)) to $[a]$, and part~(3) specializes Proposition~\ref{prop:two-species-interval}(1) (\texttt{standsOnSeeds\us carries\us both\us species}). The four witnesses \texttt{w1}--\texttt{w4} evaluate Definition~\ref{def:grades} directly on $p_0 = ((), \mathrm{true}, \mathrm{true})$ and $\sigma = [\mathrm{att}((), 1, ()), \mathrm{corr}((), 1)]$ (or $[]$).
+\end{proof}
+
+Proposition~\ref{prop:surety-ceiling} gives the formal counterpart of Thompson's trusting-trust observation~\cite{thompson-1984}: even when every build step closes onto $\mathsf{genesis}$ with both attestations and corroborations in $\Basis_\sigma([a])$, the irreducible trust owed at the declared seeds---the \emph{surety ceiling}---remains on $\Surf_\sigma([a])$.
+
+To instantiate the calculated-type coupling of Section~\ref{sec:coupling} at the computable stratum $\Delta^0_1$, \texttt{Effective.Release} fixes any \texttt{Primcodable} entry type $\Sigma$ with hidden context $\mathrm{Bool}$ and sets $\mathrm{Payload} := \mathrm{Tm}(\Sigma) := \mathrm{Term}(\cH_{\texttt{codeLang}})$ (the complete computable fold-calculus host of \emph{Composing Trust}~\cite{deherrera-collier-paper2}), with $\mathrm{wf} = \mathrm{const}\,\mathrm{true}$, $\lab = \mathrm{const}\,()$, $\Pi = (\mathrm{const}\,\mathrm{true}, \mathrm{const}\,\mathrm{true})$, and the uniquely forced closing check $\mathrm{ok} := \mathrm{owesNothing}_T$. Define four artifacts modeling a software release combining a formal lemma with an environment-dependent test run:
+\begin{align*}
+  \mathsf{spec} &:= \mathrm{ground}(0, \mathrm{true}), &
+  \mathsf{lemmaL}(t_L) &:= \mathrm{derived}(1, t_L, [\mathsf{spec}]), \\
+  \mathsf{testRun}(t_T) &:= \mathrm{derived}(2, t_T, [\mathsf{spec}]),
+\end{align*}
+and $\mathsf{release}(t_L, t_T, t_R) := \mathrm{derived}(3, t_R, [\mathsf{lemmaL}(t_L),\, \mathsf{testRun}(t_T)])$.
+
+\begin{prop}[Computable release admission and test poisoning]\label{prop:release}
+For any \texttt{Primcodable} entry type $\Sigma$ (\texttt{Effective.Release}):
+\begin{enumerate}
+  \item \emph{A zero-owed lemma closes and endures (\texttt{lemmaL\us verifies}):} For every $t_L \in \mathrm{Tm}(\Sigma)$ with $T(t_L) = \varnothing$ and every $z \in \mathrm{Bool}$, there exists an evidence record $\sigma$ such that $\Stands_\sigma([\mathsf{lemmaL}(t_L)])$ holds and the flattened claim endures at $\Delta^0_1$ over $\kappa = \mathrm{id}$ along $\sqsubseteq$:
+  \[
+    \Ver^{\sqsubseteq}_{\Delta^0_1, \mathrm{id}}\Bigl(x \mapsto \forall r \in [\mathsf{lemmaL}(t_L)],\; \mathrm{claim}_{(u, y) \mapsto \llbracket u \rrbracket(y, z)}(r, x)\Bigr).
+  \]
+  \item \emph{Test poisoning (\texttt{release\us never\us stands}):} For arbitrary $t_L, t_T, t_R \in \mathrm{Tm}(\Sigma)$ with $\llbracket t_T \rrbracket \notin \Dcond$, and for \emph{every} evidence record $\sigma$, $\neg\Stands_\sigma([\mathsf{release}(t_L, t_T, t_R)])$.
+  \item \emph{Non-vacuity (\texttt{inhabited}):} For every $e \in \Sigma$, there exist $t_L \in \mathrm{Tm}(\Sigma)$ with $T(t_L) = \varnothing$ denoting entry presence $(x, \xi) \mapsto (e \in x)$, and $t_T \in \mathrm{Tm}(\Sigma)$ denoting $(x, \xi) \mapsto (\xi = \mathrm{true})$ with $\llbracket t_T \rrbracket \notin \Dcond$.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+For~(1), $\downarrow[\mathsf{lemmaL}(t_L)] = [\mathsf{lemmaL}(t_L), \mathsf{spec}]$ has no undeclared leaves, satisfies $\mathrm{wf} = \mathrm{owesNothing}_T = \mathrm{true}$ on its sole derived part (since $T(t_L) = \varnothing$), and $\Pi$ admits both species; Theorem~\ref{thm:grounding}(1) yields $\sigma$ with $\Stands_\sigma([\mathsf{lemmaL}(t_L)])$. Because $\Delta^0_1$ is closed, satisfies \texttt{S.DecOr}, computes $\mathrm{id}$ with decidable equality, and certifies $\sqsubseteq^*$ (\texttt{prefix\us graph\us certifiable}), Theorem~\ref{thm:coupling}(1) yields enduring verifiability.
+
+For~(2), suppose $\Stands_\sigma([\mathsf{release}(t_L, t_T, t_R)])$ held at some $\sigma$. Since $\mathsf{testRun}(t_T) \in \downarrow[\mathsf{release}(t_L, t_T, t_R)]$, Theorem~\ref{thm:grounding}(1)(c) forces $\mathrm{owesNothing}_T(t_T) = \mathrm{true}$, i.e., $T(t_T) = \varnothing$. By \texttt{Log.Calculus.full\us endures} at $\Delta^0_1$, $\llbracket t_T \rrbracket$ is record-certifiable and hence determined, contradicting $\llbracket t_T \rrbracket \notin \Dcond$.
+
+For~(3), entry presence $(e \in x)$ is $\Delta^0_1$-certifiable from the record and $\sqsubseteq$-monotone, so the class equation of \emph{Composing Trust} supplies $t_L$ with $T(t_L) = \varnothing$ and $\llbracket t_L \rrbracket = (e \in \cdot)$; conversely, exact presentation for \texttt{codeLang} supplies $t_T$ denoting $(x, \xi) \mapsto (\xi = \mathrm{true})$, which disagrees at $\xi = \mathrm{true}$ versus $\xi = \mathrm{false}$ on $x = []$ and hence fails $\Dcond$.
+\end{proof}
+
+Proposition~\ref{prop:release} sharpens two practical realities of modern verification engineering. First, \emph{test poisoning}: mixing formally verified proofs ($\mathsf{lemmaL}$) with even a single ambient-environment integration test ($\mathsf{testRun}$) prevents the release from ever closing under the forced closing check $\mathrm{owesNothing}_T$, no matter how many signatures or CI re-runs accumulate~\cite{slsa,sigstore}. There are exactly three structural exits: (i)~record the ambient test environment into the log so $\llbracket t_T \rrbracket \in \Dcond$ (determination exit of \emph{Factoring Trust}); (ii)~declare the test environment explicitly as a $\Grade{given}$ seed; or (iii)~relax the forced enduring check $\mathrm{owesNothing}_T$ (or stop at $\Prov$) while admitting $\mathsf{testRun}$ as $\Defeasible$ so future refutations cleanly strike it. Crucially, merely marking $\mathsf{testRun}$ as $\Defeasible$ \emph{without} relaxing $\mathrm{owesNothing}_T$ leaves Proposition~\ref{prop:release}(2) untouched, because admission mode is orthogonal to grading (Proposition~\ref{prop:bounded-defeasible-split}(3)). Second, \emph{the specification-audit bottleneck}: as automated code and proof generators produce derived closures far larger than human reviewers can audit step by step, deterministic closing checks scale derivation verification mechanically while concentrating the entire residual human trust surface onto the declared seeds ($\mathsf{spec}$) and the consumer's policy $\Pi$ (Section~\ref{subsec:rel-triage} addresses finite verifier bandwidth via pre-verification triage).
 
 \subsection{Worked example: cryptographic provenance}\label{subsec:dom-crypto}
-% Domain reading illustrating Bounded vs. Defeasible admission (Premises, Faults,
-% BoundedSound) across information-theoretic and computational cryptography.
-% TODO(bib): add Carter-Wegman 1979, Wegman-Carter 1981, BLAKE3 spec,
-% grounding-necessity companion.
 
-\begin{exa}[Bounded information-theoretic authentication vs.\ defeasible computational primitives]\label{exa:crypto-provenance}
-We contrast two cryptographic artifact closures past the provenance threshold:
+The following self-contained prose domain reading illustrates how the mechanized bounded/defeasible split of Sections~\ref{sec:grounding}--\ref{sec:faults} separates unconditional information-theoretic authentication from computational cryptography and explains structurally why cryptographic agility requires defeasible admission (no separate Lean module is introduced for this reading).
+
+\begin{exa}[Bounded information-theoretic authentication versus defeasible computational primitives]\label{exa:crypto-provenance}
+Contrast two cryptographic artifact closures past the provenance threshold $\Prov_\sigma(R)$:
 \begin{enumerate}
-  \item \emph{Bounded closure (Carter--Wegman / one-time-pad authentication).}
-        The declared seeds (\texttt{ground \_ true}) are operational: a physical entropy
-        source, uniform key selection $(a, b) \in \mathbb{F}_q^2$, and single-use key
-        discipline. Each derived step (\texttt{defeasibleStep = false}) is an entailed
-        algebraic deduction establishing forgery probability $\le L/q$ and tag secrecy
-        $I(M; T) = 0$. The closure is \emph{bounded}; by Theorem~\ref{thm:grounding},
-        its irreducible open surface consists strictly of operational key-handling
-        seeds, and under a sound proof check (\texttt{bounded\_sound\_valid}) no
-        mathematical discovery can strike any derived step.
+  \item \emph{Bounded closure (Carter--Wegman / one-time-pad authentication~\cite{carter-wegman-1979,wegman-carter-1981}).}
+        The declared seeds ($\mathrm{ground}(\cdot, \mathrm{true})$) are purely operational: a physical entropy source, uniform key selection $(a, b) \in \mathbb{F}_q^2$, and single-use key discipline. Each derived step is admitted as entailed ($\mathrm{pres} = \mathrm{false}$), carrying as its semantic content $\nu$ the \emph{conditional} algebraic theorem---restricting the ambient space $\cX$ to executions obeying the operational seeds (or placing them in the antecedent of $\nu$)---establishing forgery probability $\le L/q$ and tag secrecy $I(M; T) = 0$. The closure is $\Bounded(R)$: by Theorem~\ref{thm:grounding}(2) (\texttt{seeds\us least}), its irreducible open surface consists strictly of the operational key-handling seeds; by Theorem~\ref{thm:sort}(2) (\texttt{bounded\us never\us struck}, \texttt{bounded\us admission\us kept}), no external discovery ever strikes any derived step; and under a sound proof checker, Theorem~\ref{thm:bounded-sound}(2) (\texttt{bounded\us sound\us valid}) guarantees that the conditional security claim holds across all executions in $\cX$.
   \item \emph{Defeasible closure (concrete unkeyed hash or public-key primitive).}
-        Consider an artifact standing on a concrete unkeyed hash (such as a domain-separated
-        Merkle-tree construction like BLAKE3) or a public-key primitive (such as ECDSA or
-        ML-KEM). The outer mode reduction (tree indifferentiability relative to an ideal
-        compression function, or Paper~1's collision-extraction reduction) and
-        content-addressing immunity (\texttt{identified\_no\_naming\_fault}, conditional on
-        collision freedom) are entailed deductions, whereas the concrete hardness
-        conjecture---for instance, that a fixed-round compression function resists
-        collisions up to $2^{128}$ work, or that ECDLP is hard---is admitted as a
-        \emph{presumption} (\texttt{defeasibleStep = true}). Past the provenance
-        threshold, the closure is exclusively \emph{defeasible}
-        (\texttt{\footnotesize bounded\_or\_defeasible\_of\_provenanceThreshold}). When a cryptanalytic
-        break is admitted into the evidence record, Theorem~\ref{thm:sort}
-        (\texttt{\footnotesize strikes\_or\_contradicts}) cleanly \emph{strikes} the presumption and
-        every dependent artifact, identifying the migration blast radius; misclassifying
-        the hardness conjecture as bounded instead yields an unresolvable contradiction
-        (\texttt{\footnotesize Contradicted}) or fails step verification (\texttt{\footnotesize unentailedPart}).
+        Consider an artifact standing on a concrete unkeyed hash (such as the domain-separated Merkle-tree construction BLAKE3~\cite{oconnor-blake3-2020}) or a public-key primitive (such as ECDSA or ML-KEM~\cite{nist-fips-203}). Here the primitive specification and implementation artifact sit as declared seeds ($\mathrm{ground}(\cdot, \mathrm{true})$); the outer mode reduction (tree indifferentiability relative to an ideal compression function, or the collision-extraction reduction of \emph{Factoring Trust}~\cite{deherrera-collier-paper1}) and content-addressing immunity (Theorem~\ref{thm:naming-faults}(1), conditional on collision freedom) are admitted as entailed deductions ($\mathrm{pres} = \mathrm{false}$); while the concrete hardness conjecture---for instance, that a fixed-round compression function resists collisions up to $2^{128}$ work, or that Module-LWE / ECDLP is hard---is admitted honestly as a \emph{presumption} ($\mathrm{pres} = \mathrm{true}$). Past $\Prov_\sigma(R)$, the closure is exclusively $\Defeasible(R)$ (Proposition~\ref{prop:bounded-defeasible-split}(2)). When a cryptanalytic break enters $\sigma$ as an admitted refutation, Theorem~\ref{thm:sort}(3) together with $\Defeasible$ cleanly \emph{strikes} the hardness presumption and---by transposition across every entailed downstream step---every dependent artifact, pinpointing the exact migration blast radius. Conversely, misclassifying the hardness conjecture as bounded ($\mathrm{pres} = \mathrm{false}$) either fails the unentailed fault check immediately under a sound proof checker (Definition~\ref{def:six-faults}) or, if step checking is bypassed, turns a future cryptanalytic break into an unresolvable $\Contradicted_\sigma(R)$ record (Theorem~\ref{thm:sort}(2)--(3)) rather than clean strikeable revocation.
 \end{enumerate}
 \end{exa}
 
-\subsection{Self-grading the manuscript}\label{subsec:dom-self}
-% Modules: Evidence/Grades.lean, Evidence/SelfInstance.lean.
+\subsection{Self-grading a manuscript}\label{subsec:dom-self}
+
+As a final domain reading, \texttt{Evidence.Grades} encodes the claim graph of a formal-methods manuscript directly as an instance of Definition~\ref{def:grades}, separating what a machine build checks from what only a human reader checks.
+
+Each claim in a document receives one of five manuscript grades---\texttt{given}, \texttt{anonymous}, \texttt{vouched}, \texttt{mechanized}, or \texttt{reasoned}---and is evaluated against four signers: \texttt{authors}, \texttt{source} (a cited work), \texttt{build} (the Lean typechecker), and \texttt{reader}. Given $n$ claims indexed $1 \le i \le n$ with obligation identifiers $\mathrm{obl}_i$, the instantiation maps each claim to a part and supporting evidence items (with $\mathrm{wf} = \mathrm{ok} = \mathrm{const}\,\mathrm{true}$ and $\lab = \mathrm{id}$):
+\begin{itemize}
+  \item \texttt{given} maps to $\mathrm{ground}(i, \mathrm{true})$ and \texttt{anonymous} to $\mathrm{ground}(i, \mathrm{false})$, each carrying empty evidence $[]$;
+  \item \texttt{vouched} maps to $\mathrm{derived}(i, \mathrm{obl}_i, [])$ with attestations from \texttt{authors} and \texttt{source} (no corroboration);
+  \item \texttt{reasoned} maps to $\mathrm{derived}(i, \mathrm{obl}_i, [])$ with an attestation from \texttt{authors} and a corroboration from \texttt{reader};
+  \item \texttt{mechanized} maps to a \emph{two-node chain} $\mathrm{derived}(i, \mathrm{obl}_i, [\mathrm{derived}(n + i, \mathrm{obl}_i\text{``\#decl''}, [])])$, separating the prose sentence (tag~$i$) from its Lean declaration (tag~$n + i$). The \texttt{authors} attest both tags, \texttt{build} corroborates \emph{only} tag~$n + i$, and \texttt{reader} corroborates tag~$i$ (verifying that the prose sentence accurately states the Lean theorem).
+\end{itemize}
+
+Comparing two consumer policies exposes the residual human trust boundary in mechanized mathematics. Both policies admit \texttt{authors} and \texttt{source} as attesters, but \texttt{machineOnly} admits only \texttt{build} as a corroborator whereas \texttt{readerAdmitting} admits both \texttt{build} and \texttt{reader}. Under \texttt{machineOnly}, \texttt{build} closes the declaration input $n + i$ of every \texttt{mechanized} claim yet leaves the prose sentence $i$ at $\Grade{attested}$; both \texttt{mechanized} and \texttt{reasoned} claims close only under \texttt{readerAdmitting}, whereas a \texttt{vouched} claim stays $\Grade{attested}$ under both policies (verified directly by a concrete kernel-checked example in \texttt{Evidence.Grades}; note that \texttt{Evidence.Grades} provides the encoding and this concrete witness rather than universal theorems over arbitrary claim lists). Crucially, the model grades consistency of the claim graph with its declared evidence---it never proves that an author's marker is truthful, keeping the boundary between accounting and semantic truth sharp.
 
 % ============================================================================
 \section{Discussion, Scope Boundaries, and Conclusion}\label{sec:related}
