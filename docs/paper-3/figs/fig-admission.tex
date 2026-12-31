@@ -1,0 +1,89 @@
+% fig-admission: Admission classification past the provenance gate and
+% refutation sorting into Contradicted, Struck, and Sealed (Section 4).
+% Total width ~13.4 cm (<= LMCS textwidth), height ~5.8 cm; Okabe-Ito palette, integer CM fonts.
+\begin{tikzpicture}[x=1cm, y=1cm, >=Latex, line cap=round, line join=round]
+  \definecolor{ftD}{HTML}{0072B2}% blue (Bounded / Prov gate)
+  \definecolor{ftG}{HTML}{D55E00}% vermilion (Defeasible / Struck)
+  \definecolor{ftM}{HTML}{009E73}% green (kept / enduring)
+  \definecolor{ftY}{HTML}{E69F00}% amber (Contradicted)
+  \tikzset{
+    f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
+    f7/.style={font=\fontsize{7}{8.6}\selectfont},
+    box/.style={rounded corners=2pt, line width=0.8pt, inner sep=3.8pt, align=center, f7},
+  }
+
+  % Column headers
+  \node[f8b, align=center] at (1.42, 5.55) {1.\ Provenance Gate};
+  \node[f8b, align=center] at (5.38, 5.55) {2.\ Exclusive Classes};
+  \node[f8b, align=center] at (11.02, 5.55) {3.\ Refutation Sorting ($m \in \RefSet_\sigma$)};
+
+  % Vertical gate line separating before/after Prov
+  \draw[dashed, line width=0.7pt, ftD!65] (3.30, 0.25) -- (3.30, 5.25);
+  \node[f7, text=ftD, fill=white, inner sep=2pt, align=center] at (3.30, 5.00) {$\Prov_{\sigma_0}(R)$};
+
+  % Column 1: Closure R + concealed leaf gap below (x in [0.05 .. 2.80])
+  \node[box, draw=black!65, fill=black!5, text width=2.48cm] (root) at (1.42, 3.60)
+    {\textbf{Closure $\downarrow R$}\\[-0.5pt]%
+     step mode $\mathrm{pres}$\\[-0.5pt]%
+     channel $\refch$};
+
+  \node[box, draw=black!45, dashed, fill=black!3, text width=2.55cm] (gap) at (1.42, 1.05)
+    {\textbf{Concealed-leaf gap}\\[-0.5pt]%
+     $\neg\Bounded \wedge \neg\Defeasible$\\[-0.5pt]%
+     holds $\mathrm{ground}(i, \mathrm{false})$\\[-0.5pt]%
+     \textcolor{black!65}{(hidden dogma; never closes)}};
+
+  \draw[->, line width=0.75pt, black!60] (root.south) --
+    node[fill=white, inner sep=1.5pt, f7, align=center] {$\neg\Prov$, no pres.} (gap.north);
+
+  % Column 2: Exclusive classes past Prov (x in [3.86 .. 6.90])
+  \node[box, draw=ftD, fill=ftD!8, text width=2.76cm] (bnd) at (5.38, 4.28)
+    {\textbf{\color{ftD}$\Bounded(R)$}\\[-0.5pt]%
+     seeds \& entailed steps\\[-0.5pt]%
+     \textcolor{ftM}{$\neg\Struck$ endures ($\forall\sigma$)}};
+
+  \node[box, draw=ftG, fill=ftG!8, text width=2.76cm] (def) at (5.38, 2.22)
+    {\textbf{\color{ftG}$\Defeasible(R)$}\\[-0.5pt]%
+     $\ge 1$ presumed ($A_{\mathrm{pr}}$)\\[-0.5pt]%
+     kept until struck};
+
+  % Exclusive double-bar indicator between Bounded and Defeasible
+  \node[f7, text=black!60] at (5.38, 3.25) {$\neg(\Bounded \wedge \Defeasible)$};
+
+  % Arrows from root across gate into Bounded / Defeasible
+  \draw[->, line width=0.8pt, ftD] (root.east) -- (3.30, 3.60) |- (bnd.west);
+  \draw[->, line width=0.8pt, ftG] (root.east) -- (3.30, 3.60) |- (def.west);
+
+  % Column 3: Sorting outcomes under m in Ref_sigma (x in [8.70 .. 13.34], gap = 1.80 cm!)
+  \node[box, draw=ftY, fill=ftY!12, text width=4.36cm] (ct) at (11.02, 4.28)
+    {\textbf{\color{ftY!85!black}$\Contradicted_\sigma(R)$} ($\Bounded([m])$)\\[-0.5pt]%
+     seed, mode, or refuter wrong\\[-0.5pt]%
+     \textcolor{black!65}{(no single presentation fault)}};
+
+  \node[box, draw=ftG, fill=ftG!10, text width=4.36cm] (st) at (11.02, 2.22)
+    {\textbf{\color{ftG}$\Struck_\sigma(R)$} ($\Defeasible([m])$)\\[-0.5pt]%
+     indicts presumptions beneath $m$\\[-0.5pt]%
+     \textcolor{black!65}{(incl.\ transposition; allows $\Stands$)}};
+
+  \node[box, draw=black!55, dashed, fill=black!4, text width=4.36cm] (sl) at (11.02, 0.72)
+    {\textbf{$\Sealed(R)$} (closed channel)\\[-0.5pt]%
+     $\forall\ell,\,\neg\refch(\ell, \lab(p))$: never refuted\\[-0.5pt]%
+     \textcolor{black!65}{(policy $\Pi$ cannot seal past $\Prov$)}};
+
+  % Main horizontal sorting arrows (cleanly centered in 1.80 cm gap)
+  \draw[->, line width=0.85pt, ftY!90!black] (bnd.east) --
+    node[above, f7, text=black!80] {$m \in \RefSet_\sigma$} (ct.west);
+  \draw[->, line width=0.85pt, ftG] (def.east) --
+    node[below, f7, text=black!80, yshift=-1pt] {$m \in \RefSet_\sigma$} (st.west);
+
+  % Crucial precision arrow: Defeasible R can be Contradicted on a bounded sub-part [m]
+  \draw[->, line width=0.75pt, densely dotted, ftY!85!black]
+    ([yshift=6pt]def.east) --
+    node[fill=white, inner sep=1.5pt, f7, text=black!75, align=center]
+      {bounded\\[-1.5pt]sub-part $[m]$}
+    ([yshift=-6pt]ct.west);
+
+  % Sealed branch from Defeasible
+  \draw[->, line width=0.7pt, dashed, black!60]
+    (def.south) |- node[pos=0.74, above, f7, text=black!70] {closed $\refch$} (sl.west);
+\end{tikzpicture}

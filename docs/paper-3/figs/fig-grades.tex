@@ -1,0 +1,95 @@
+% fig-grades: (a) The 3+1 grade partial order (Evidence.Classify) and
+% (b) Open-surface partition, distance counts, and landmarks (Evidence.Partition).
+% Total width ~13.3 cm (<= LMCS textwidth), height ~5.4 cm; Okabe-Ito palette, integer CM fonts.
+\begin{tikzpicture}[x=1cm, y=1cm, >=Latex, line cap=round, line join=round]
+  \definecolor{ftD}{HTML}{0072B2}% blue (attested / Prov)
+  \definecolor{ftG}{HTML}{D55E00}% vermilion (anonymous)
+  \definecolor{ftM}{HTML}{009E73}% green (closed / Stands)
+  \definecolor{ftY}{HTML}{E69F00}% amber (given / seeds)
+  \tikzset{
+    f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
+    f7/.style={font=\fontsize{7}{8.6}\selectfont},
+    gbox/.style={rounded corners=2pt, line width=0.8pt, minimum width=1.80cm,
+                 minimum height=0.54cm, align=center, f7},
+  }
+
+  % ================= Panel (a): 3 + 1 Grade Partial Order =================
+  \node[f8b, align=center] at (2.75, 5.10)
+    {(a) The $\mathbf{3}+\mathbf{1}$ Grade Partial Order\\[-1pt]%
+     \normalfont\fontsize{7}{8.6}\selectfont\textcolor{black!70}{non-seeds climb under $\incleq$; \textsc{given} is isolated}};
+
+  % Chain: anonymous < attested < closed
+  \node[gbox, draw=ftG, fill=ftG!10] (anon) at (1.15, 1.05) {\textsc{anonymous}};
+  \node[gbox, draw=ftD, fill=ftD!10] (att)  at (1.15, 2.55) {\textsc{attested}};
+  \node[gbox, draw=ftM, fill=ftM!10] (cls)  at (1.15, 4.05) {\textsc{closed}};
+
+  \draw[->, line width=0.85pt, black!75] (anon.north) -- node[right, f7, xshift=1pt, align=left]
+    {$\mathrm{wf} \wedge \mathrm{att}$\\[-1pt]\textcolor{black!65}{(established)}} (att.south);
+  \draw[->, line width=0.85pt, black!75] (att.north) -- node[right, f7, xshift=1pt, align=left]
+    {$\mathrm{ok} \wedge \mathrm{corr}$\\[-1pt]\textcolor{black!65}{$\wedge$ inputs closed}} (cls.south);
+
+  % Permanent anonymous leaf note
+  \node[f7, text=ftG, align=center] at (1.15, 0.34)
+    {$\mathrm{ground}(i, \mathrm{false})$ stays here};
+
+  % Isolated given node
+  \draw[dashed, line width=0.55pt, black!35, rounded corners=3pt]
+    (3.48, 1.75) rectangle (5.52, 3.45);
+  \node[gbox, draw=ftY, fill=ftY!14, minimum width=1.45cm] (giv) at (4.50, 2.76) {\textsc{given}};
+  \node[f7, align=center, text=black!75] at (4.50, 2.13)
+    {declared seed\\[-1pt]$\mathrm{ground}(i, \mathrm{true})$};
+  \node[f7, align=center, text=black!60] at (4.50, 1.12)
+    {incomparable\\[-1pt]with chain\\[-1pt](not a lattice)};
+
+  % Center vertical divider
+  \draw[dashed, line width=0.55pt, black!30] (5.68, 0.08) -- (5.68, 5.30);
+
+  % ================= Panel (b): Open-Surface Partition & Landmarks =================
+  \node[f8b, align=center] at (9.65, 5.10)
+    {(b) Open-Surface Partition and Landmarks\\[-1pt]%
+     \normalfont\fontsize{7}{8.6}\selectfont\textcolor{black!70}{$\downarrow R$ split by $g_\sigma$ (Proposition~\ref{prop:surface-partition})}};
+
+  % Horizontal bar of parts(R): [6.00 .. 13.30] = 7.30 cm
+  % Closed: 6.00..7.65 (1.65); Seeds: 7.65..9.40 (1.75); Attested: 9.40..11.35 (1.95); Anonymous: 11.35..13.30 (1.95)
+  \draw[line width=0.75pt, draw=ftM, fill=ftM!14] (6.00, 3.12) rectangle (7.65, 3.82);
+  \draw[line width=0.75pt, draw=ftY, fill=ftY!18] (7.65, 3.12) rectangle (9.40, 3.82);
+  \draw[line width=0.75pt, draw=ftD, fill=ftD!14] (9.40, 3.12) rectangle (11.35, 3.82);
+  \draw[line width=0.75pt, draw=ftG, fill=ftG!14] (11.35, 3.12) rectangle (13.30, 3.82);
+
+  \node[f7, align=center] at (6.825, 3.47) {\textsc{closed}};
+  \node[f7, align=center] at (8.525, 3.47) {$\Surf^{\mathrm{giv}}_\sigma$\\[-1pt]\textcolor{black!65}{(seeds)}};
+  \node[f7, align=center] at (10.375, 3.47) {$\Surf^{\mathrm{att}}_\sigma$\\[-1pt]\textcolor{black!65}{($d^{\mathrm{att}}_\sigma$)}};
+  \node[f7, align=center] at (12.325, 3.47) {$\Surf^{\mathrm{anon}}_\sigma$\\[-1pt]\textcolor{black!65}{(unest.)}};
+
+  % Top bracket: open surface Surf_sigma(R)
+  \draw[line width=0.7pt, black!75]
+    (7.70, 3.94) -- ++(0, 0.14) -- (13.25, 4.08) -- ++(0, -0.14);
+  \node[f7, anchor=south] at (10.475, 4.12)
+    {open surface $\Surf_\sigma(R)$ (all $m$ with $g_\sigma(m) \neq \textsc{closed}$)};
+
+  % Seeds floor annotation (strictly under [7.65..9.40], zero overlap with distance bracket)
+  \node[f7, text=ftY!80!black, anchor=north, align=center] at (8.525, 3.00)
+    {always in\\[-1pt]$\Surf_\sigma(R)$};
+
+  % Bottom bracket under attested + anonymous: antitone distance d_sigma(R)
+  \draw[line width=0.75pt, ftM]
+    (9.45, 3.00) -- ++(0, -0.14) -- (13.25, 2.86) -- ++(0, 0.14);
+  \node[f7, text=ftM, anchor=north, align=center] at (11.35, 2.82)
+    {antitone distance $d_\sigma(R)$\\[-1pt]$= |\Surf^{\mathrm{att}}_\sigma|_{\mathrm{card}} + |\Surf^{\mathrm{anon}}_\sigma|_{\mathrm{card}}$};
+
+  % Hairline separating landmark boxes
+  \draw[black!18, line width=0.45pt] (5.98, 1.88) -- (13.32, 1.88);
+
+  % Two landmark boxes: [6.00..9.52] and [9.78..13.30] -> 0.26 cm clean gap
+  \node[rounded corners=2pt, draw=ftD, fill=ftD!6, line width=0.75pt,
+        text width=3.26cm, inner sep=3.5pt, align=center, f7] at (7.76, 0.94)
+    {\textbf{\color{ftD}Provenance $\Prov_\sigma(R)$}\\[-0.5pt]%
+     $\Surf^{\mathrm{anon}}_\sigma(R) = []$\\[-0.5pt]%
+     $d^{\mathrm{att}}_\sigma = d_\sigma$; all established};
+
+  \node[rounded corners=2pt, draw=ftM, fill=ftM!6, line width=0.75pt,
+        text width=3.26cm, inner sep=3.5pt, align=center, f7] at (11.54, 0.94)
+    {\textbf{\color{ftM}On seeds $\Stands_\sigma(R)$}\\[-0.5pt]%
+     $\Surf_\sigma(R) = \Surf^{\mathrm{giv}}_\sigma(R)$\\[-0.5pt]%
+     $d_\sigma = 0$; least open surface};
+\end{tikzpicture}
