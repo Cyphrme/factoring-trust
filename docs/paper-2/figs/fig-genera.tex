@@ -52,26 +52,26 @@
      $\bullet$ width $\ge b$ ($p$ non-const.) \hfill [Elem.]};
 
   \node[draw=ftD!60, fill=white, rounded corners=2.5pt, inner sep=4.5pt,
-        f7, align=left, text width=4.95cm] at (3.27, 2.42)
+        f7, align=left, text width=5.00cm] at (3.27, 2.42)
     {\textbf{\texttt{compactPrefixClaim}} (\texttt{Log.Consistency})\\[1pt]
-     $\bullet$ $\lfloor\log_2 n\rfloor + 1$ digests, indexed \hfill [Mech.]\\
-     $\bullet$ not endpoint-blind flat \hfill [Mech.]};
+     $\bullet$ $\lfloor\log_2 n\rfloor + 1$ digests \hfill [Mech.]\\
+     $\bullet$ width $\ge n$ (binding, $|\Sigma|\ge 2$) \hfill [Elem.]};
 
   % Overlap content (x in [6.35, 9.45], center 7.90)
-  \node[f7b, text=black!85] at (7.90, 5.48) {Both genera};
-  \node[draw=black!35, fill=white, rounded corners=2.5pt, inner sep=4.5pt,
-        f7, align=center, text width=2.85cm] at (7.90, 3.45)
-    {\textbf{Entry presence}\\($\exists\,i \in [a,b),\,p(w[i])$)\\[2pt]
-     width $1$ \emph{and}\\$1$-bit $\vee$-fold\\[8pt]
-     \textbf{Fixed-point check}\\($w[i] = e$)\\[2pt]
+  \node[f7b, text=black!85] at (7.90, 5.56) {Both genera};
+  \node[draw=black!35, fill=white, rounded corners=2.5pt, inner sep=4pt,
+        f7, align=center, text width=2.85cm] at (7.90, 3.52)
+    {\textbf{Entry presence}\\($b \le |w| \wedge \exists\,i \in [a,b),\,p(w[i])$)\\[1pt]
+     width $\le 2$ ($1$ unguarded)\\\emph{and} $1$-bit $\vee$-fold\\[4pt]
+     \textbf{Unit-window check}\\($w[i]? = \mathrm{some}\,e$ on $[i, i+1)$)\\[1pt]
      width $1$ \emph{and}\\$1$-bit indexed fold};
 
   % Right-only content (x in [9.90, 15.15], center 12.53)
   \node[draw=ftM!65, fill=white, rounded corners=2.5pt, inner sep=4.5pt,
-        f7, align=left, text width=4.95cm] at (12.53, 3.55)
+        f7, align=left, text width=5.00cm] at (12.53, 3.55)
     {\textbf{\texttt{twoPointEq}} on $[0, 2n)$ ($|\Sigma| \ge 2n$)\\[2pt]
      $\bullet$ width $2$ (\texttt{twoPointEq\_width}) \hfill [Mech.]\\[1pt]
-     $\bullet$ $\le 2$ openings, const.\ in $n$ \hfill [Mech.]\\[1pt]
+     $\bullet$ $\le 2$ openings (const.\ in $n$) \hfill [Mech.]\\[1pt]
      $\bullet$ $\ge 2^n$ fold states ($\ge n$ bits) \hfill [Cited]};
 
   % Exterior strip (y in [0.22, 1.22]): neither genus
@@ -79,5 +79,5 @@
     (0.40, 0.22) rectangle (15.40, 1.22);
   \node[f7, align=left, anchor=west, text width=14.6cm] at (0.60, 0.72)
     {\textbf{\color{ftG}Outside both genera (holistic fallback):}
-     e.g., all entries in $[0, 2n)$ pairwise distinct ($|\Sigma| \ge 2n$: width $\ge 2n$ [Elem.] and $\ge n$-bit fold summary [Cited]), falling back on \texttt{free\_scheme} (\texttt{listMonoid}, $\Theta(w)$) unless leaving deterministic openings for succinct arguments~\cite{kilian-1992,micali-2000}.};
+     e.g., length-guarded $2n \le |w| \wedge \neg\mathrm{twoPointEq}(2n, w)$ ($|\Sigma| \ge 2n$: width $\ge 2n$ [Elem.] and $\ge n$-bit fold summary [Cited]), falling back on \texttt{free\_scheme} (\texttt{listMonoid}, $\Theta(w)$) unless leaving deterministic openings for succinct arguments~\cite{kilian-1992,micali-2000}.};
 \end{tikzpicture}
