@@ -1,127 +1,169 @@
 % fig-trace: Kernel-evaluated 8-part, 3-seed, 10-step closure trace from Evidence/Trace.lean.
-% Panel (a): dependency tree drawn at exact closeStep heights (closeStep_eq).
-% Panel (b): step-by-step trajectory of antitone distance d_sigma vs. attested-open count d^att_sigma.
-% Total width ~13.4 cm (<= LMCS textwidth), height ~6.4 cm; Okabe-Ito palette, integer CM fonts.
+% Panel (a): dependency tree drawn at uniform ordinal closeStep tiers with Prov (k=8) horizon.
+% Panel (b): charcoal d_sigma vs. dashed ftD d^att_sigma with pinching ftG vermilion wedge |Surf^anon|,
+% soft ftD post-Prov band [8, 10], concentric locked markers, and in-plot ftM Stands endpoint.
+% Logical canvas 15.8 cm x 6.2 cm (scaled to \textwidth via \resizebox, matching Paper 1's cube);
+% integer CM font sizes only (7pt/8pt/9pt), unified Okabe-Ito semantics.
 \begin{tikzpicture}[x=1cm, y=1cm, >=Latex, line cap=round, line join=round]
-  \definecolor{ftD}{HTML}{0072B2}% blue (d^att / Prov)
-  \definecolor{ftG}{HTML}{D55E00}% vermilion (no-op / highlight)
-  \definecolor{ftM}{HTML}{009E73}% green (d_sigma / closed / Stands)
-  \definecolor{ftY}{HTML}{E69F00}% amber (seeds)
+  \definecolor{ftD}{HTML}{0072B2}% determination: d^att_sigma, Prov horizon & post-Prov band
+  \definecolor{ftG}{HTML}{D55E00}% unestablished: |Surf^anon_sigma| pinching wedge
+  \definecolor{ftM}{HTML}{009E73}% closure & endurance: closed nodes, Stands endpoint
+  \definecolor{ftY}{HTML}{E69F00}% declared seeds ONLY: GIVEN (nodes 1, 2, 3)
   \tikzset{
-    f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
-    f7/.style={font=\fontsize{7}{8.6}\selectfont},
-    nd/.style={circle, draw=ftM, fill=ftM!10, line width=0.8pt, minimum size=0.44cm, inner sep=0pt, f7},
-    sd/.style={rounded corners=2pt, draw=ftY, fill=ftY!18, line width=0.8pt, minimum width=0.46cm, minimum height=0.38cm, inner sep=1pt, f7},
+    ttl/.style={font=\fontsize{9}{10.8}\selectfont\bfseries, anchor=west},
+    sub/.style={font=\fontsize{8}{9.6}\selectfont, text=black!62, anchor=west},
+    f8/.style={font=\fontsize{8}{9.6}\selectfont},
+    f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    nd/.style={circle, draw=ftM, fill=ftM!10, line width=0.9pt, minimum size=0.46cm, inner sep=0pt, f7},
+    sd/.style={rounded corners=1.5pt, draw=ftY!90!black, fill=ftY!20, line width=0.9pt, minimum width=0.46cm, minimum height=0.38cm, inner sep=1pt, f7},
+  }
+  \path[use as bounding box] (0, 0) rectangle (15.80, 6.25);
+
+  % ================= Panel (a): Closure Tree at Uniform Ordinal Close Tiers =================
+  \node[ttl] at (0.00, 6.02) {(a) Closure tree by close step};
+  \node[sub] at (0.00, 5.60) {\texttt{closeStep\_eq}: uniform ordinal tiers + $\Prov$ horizon};
+
+  % Strictly uniform ordinal y-tiers: dy = 0.84 cm (seeds=0.90, k=2:1.74, k=5:2.58, k=7:3.42, k=9:4.26, k=10:5.10)
+  \foreach \y/\klbl in {5.10/{$k=10$}, 4.26/{$k=9$}, 3.42/{$k=7$}, 2.58/{$k=5$}, 1.74/{$k=2$}, 0.90/seeds} {
+    \draw[black!13, line width=0.45pt, densely dashed] (0.98, \y) -- (6.94, \y);
+    \node[f7, text=black!65, anchor=east] at (0.90, \y) {\klbl};
   }
 
-  % ================= Panel (a): Tree at Close-Step Heights =================
-  \node[f8b, align=center] at (3.10, 6.20)
-    {(a) Closure Tree by Close Step\\[-1pt]%
-     \normalfont\fontsize{7}{8.6}\selectfont\textcolor{black!70}{\texttt{closeStep\_eq}: height = first close snapshot $k$}};
+  % Horizontal Prov (k=8) horizon synced visually with Panel (b) (strictly between k=7 and k=9)
+  \draw[ftD, line width=0.85pt, densely dashed] (0.98, 3.84) -- (6.94, 3.84);
+  \node[f7, text=ftD, anchor=east] at (0.90, 3.84) {$\Prov$};
+  \node[f7, text=ftD, anchor=south east, fill=white, inner sep=1pt] at (6.92, 3.87) {$k=8$};
 
-  % Horizontal step guides
-  \foreach \y/\klbl in {5.22/{$k=10$}, 4.38/{$k=9$}, 3.52/{$k=7$}, 2.48/{$k=5$}, 1.62/{$k=2$}, 0.72/seeds} {
-    \draw[black!15, line width=0.45pt, densely dashed] (0.88, \y) -- (6.05, \y);
-    \node[f7, text=black!65, anchor=east] at (0.83, \y) {\klbl};
-  }
+  % Symmetrically centered nodes shifted cleanly to guarantee zero label/edge contact
+  \node[sd] (s1) at (1.46, 0.90) {$1$};
+  \node[sd] (s2) at (3.22, 0.90) {$2$};
+  \node[sd] (s3) at (4.62, 0.90) {$3$};
 
-  % Nodes (carefully spaced so all step labels sit in open white space)
-  \node[sd] (s1) at (1.35, 0.72) {$1$};
-  \node[sd] (s2) at (2.85, 0.72) {$2$};
-  \node[sd] (s3) at (4.05, 0.72) {$3$};
-
-  \node[nd] (d4) at (1.35, 1.62) {$4$};
-  \node[nd] (d5) at (3.30, 2.48) {$5$};
-  \node[nd] (d6) at (5.20, 3.52) {$6$};
-  \node[nd] (d7) at (2.35, 4.38) {$7$};
-  \node[nd, line width=1.05pt, fill=ftM!18] (d8) at (3.80, 5.22) {$8$};
+  \node[nd] (d4) at (1.46, 1.74) {$4$};
+  \node[nd] (d5) at (3.92, 2.58) {$5$};
+  % Node 6: direct anonymous -> closed jump (double subtle ring)
+  \node[nd, draw=ftM, fill=ftM!10] (d6) at (5.20, 3.42) {$6$};
+  \draw[ftG!80, densely dotted, line width=0.75pt] (d6) circle (0.30cm);
+  \node[nd] (d7) at (2.69, 4.26) {$7$};
+  \node[nd, line width=1.1pt, fill=ftM!18] (d8) at (4.18, 5.10) {$8$};
 
   % Dependency edges
-  \draw[line width=0.7pt, black!70] (d4) -- (s1);
-  \draw[line width=0.7pt, black!70] (d5) -- (s2);
-  \draw[line width=0.7pt, black!70] (d5) -- (s3);
-  \draw[line width=0.7pt, black!70] (d7) -- (d4);
-  \draw[line width=0.7pt, black!70] (d7) -- (d5);
-  \draw[line width=0.7pt, black!70] (d8) -- (d7);
-  \draw[line width=0.7pt, black!70] (d8) -- (d6);
+  \draw[line width=0.8pt, black!72] (d4) -- (s1);
+  \draw[line width=0.8pt, black!72] (d5) -- (s2);
+  \draw[line width=0.8pt, black!72] (d5) -- (s3);
+  \draw[line width=0.8pt, black!72] (d7) -- (d4);
+  \draw[line width=0.8pt, black!72] (d7) -- (d5);
+  \draw[line width=0.8pt, black!72] (d8) -- (d7);
+  \draw[line width=0.8pt, black!72] (d8) -- (d6);
 
-  % Step annotations beside derived nodes (zero collisions with edges or guides)
-  \node[f7, anchor=west, text=black!80, align=left, fill=white, inner sep=1pt] at (1.62, 1.62) {$\mathrm{a}_4@1$\\[-1.5pt]$\mathrm{c}_4@2$};
-  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (3.58, 2.40) {$\mathrm{a}_5@3,\,\mathrm{c}_5@5$};
-  \node[f7, anchor=north, text=ftG, align=center] at (4.92, 3.26)
-    {$\mathrm{c}_6@6$ (no-op)\\[-1pt]$\mathrm{a}_6@7$ (0 inputs)};
-  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (2.63, 4.38) {$\mathrm{a}_7@4,\,\mathrm{c}_7@9$};
-  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (4.08, 5.22) {$\mathrm{a}_8@8,\,\mathrm{c}_8@10$};
+  % Uniform step annotations sitting cleanly on tier y (zero edge contact!)
+  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (1.76, 1.74) {$\mathrm{a}_4@1,\,\mathrm{c}_4@2$};
+  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (4.24, 2.58) {$\mathrm{a}_5@3,\,\mathrm{c}_5@5$};
+  \node[f7, anchor=west, text=ftG!90!black, fill=white, inner sep=1pt, align=left] at (5.56, 3.30)
+    {$\mathrm{c}_6@6$ (no-op)\\[-1pt]$\mathrm{a}_6@7$ (direct)};
+  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (2.97, 4.26) {$\mathrm{a}_7@4,\,\mathrm{c}_7@9$};
+  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (4.50, 5.10) {$\mathrm{a}_8@8,\,\mathrm{c}_8@10$};
 
   % Seeds floor caption
-  \node[f7, text=ftY!80!black, anchor=north] at (2.75, 0.44) {declared seeds (never close)};
+  \node[f7, text=ftY!80!black, anchor=north] at (3.04, 0.58) {declared seeds (never close)};
 
-  % Center divider
-  \draw[dashed, line width=0.55pt, black!30] (6.32, 0.12) -- (6.32, 6.38);
+  % Subtle hairline vertical divider
+  \draw[black!18, line width=0.55pt] (7.36, 0.25) -- (7.36, 6.12);
 
-  % ================= Panel (b): Distance vs. Attested-Open Trajectory =================
-  \node[f8b, align=center] at (10.00, 6.20)
-    {(b) Distance $d_\sigma$ vs.\ Attested-Open $d^{\mathrm{att}}_\sigma$\\[-1pt]%
-     \normalfont\fontsize{7}{8.6}\selectfont\textcolor{black!70}{exact counts from \texttt{table\_eq} ($k = 0 \dots 10$)}};
+  % ================= Panel (b): Trajectory + Pinching |Surf^anon| Wedge =================
+  \node[ttl] at (7.58, 6.02) {(b) Distance $d_\sigma$, attested-open $d^{\mathrm{att}}_\sigma$, and $|\Surf^{\mathrm{anon}}_\sigma|$};
+  \node[sub] at (7.58, 5.60) {exact counts from \texttt{table\_eq}: $d_\sigma - d^{\mathrm{att}}_\sigma = |\Surf^{\mathrm{anon}}_\sigma|_{\mathrm{card}}$};
 
-  % Clean horizontal legend strip above plot (zero curve/grid overlap)
-  \begin{scope}[shift={(7.18, 5.62)}]
-    \draw[black!22, fill=white, rounded corners=2pt, line width=0.45pt] (-0.12, -0.21) rectangle (5.92, 0.21);
-    \draw[ftM, line width=1.1pt] (0.04, 0) -- (0.48, 0);
-    \fill[ftM] (0.26, 0) circle (1.6pt);
-    \node[f7, anchor=west] at (0.54, 0) {$d_\sigma$ (distance)};
-    \draw[ftD, line width=0.95pt, densely dashed] (2.65, 0) -- (3.09, 0);
-    \draw[ftD, fill=white, line width=0.75pt] (2.815, -0.055) rectangle ++(0.11, 0.11);
-    \node[f7, anchor=west] at (3.15, 0) {$d^{\mathrm{att}}_\sigma$ (attested-open)};
-  \end{scope}
+  % Generously spaced unboxed inline legend strip (y = 5.16)
+  \draw[black!82, line width=1.2pt] (7.74, 5.16) -- (8.24, 5.16);
+  \fill[black!82] (7.99, 5.16) circle (1.7pt);
+  \node[f7, anchor=west, text=black!85] at (8.30, 5.16) {$d_\sigma$ (distance)};
 
-  % Plot origin at (7.10, 1.15); dx = 0.59 cm per step (0..10 -> 7.10..13.00); dy = 0.72 cm per unit (0..5 -> 1.15..4.75)
-  \def\ox{7.10}\def\oy{1.15}\def\dx{0.59}\def\dy{0.72}
+  \draw[ftD, line width=1.0pt, densely dashed] (10.42, 5.16) -- (10.92, 5.16);
+  \draw[ftD, fill=white, line width=0.8pt] (10.61, 5.10) rectangle ++(0.12, 0.12);
+  \node[f7, anchor=west, text=ftD] at (10.98, 5.16) {$d^{\mathrm{att}}_\sigma$ (attested-open)};
 
-  % Post-Prov shaded region k in [8, 10]
-  \fill[ftM!8] (\ox+8*\dx, \oy) rectangle (\ox+10*\dx, \oy+5*\dy);
+  \fill[ftG!18, draw=ftG!45, line width=0.45pt] (13.78, 5.07) rectangle (14.14, 5.25);
+  \node[f7, anchor=west, text=ftG!90!black] at (14.22, 5.16) {$|\Surf^{\mathrm{anon}}_\sigma|_{\mathrm{card}}$};
+
+  % Plot coordinates: origin (8.35, 1.00); dx = 0.70 cm (0..10 -> 8.35..15.35); dy = 0.65 cm (0..5 -> 1.00..4.25)
+  \def\ox{8.35}\def\oy{1.00}\def\dx{0.70}\def\dy{0.65}
+
+  % 1. Pinching vermilion wedge |Surf^anon_sigma| on k in [0, 8]
+  \fill[ftG!13]
+    (\ox+0*\dx, \oy+5*\dy) -- (\ox+1*\dx, \oy+5*\dy) -- (\ox+2*\dx, \oy+4*\dy) --
+    (\ox+3*\dx, \oy+4*\dy) -- (\ox+4*\dx, \oy+4*\dy) -- (\ox+5*\dx, \oy+3*\dy) --
+    (\ox+6*\dx, \oy+3*\dy) -- (\ox+7*\dx, \oy+2*\dy) -- (\ox+8*\dx, \oy+2*\dy) --
+    (\ox+7*\dx, \oy+1*\dy) -- (\ox+6*\dx, \oy+1*\dy) -- (\ox+5*\dx, \oy+1*\dy) --
+    (\ox+4*\dx, \oy+2*\dy) -- (\ox+3*\dx, \oy+1*\dy) -- (\ox+2*\dx, \oy+0*\dy) --
+    (\ox+1*\dx, \oy+1*\dy) -- (\ox+0*\dx, \oy+0*\dy) -- cycle;
+  \node[f7, text=ftG!90!black] at (\ox+2.05*\dx, \oy+2.30*\dy) {$|\Surf^{\mathrm{anon}}_\sigma|_{\mathrm{card}}$};
+
+  % 2. Post-Prov shaded band [8, 10] in soft ftD blue (NOT green!)
+  \fill[ftD!7] (\ox+8*\dx, \oy) rectangle (\ox+10*\dx, \oy+5*\dy);
 
   % Horizontal grid lines
   \foreach \v in {0,1,2,3,4,5} {
-    \draw[black!12, line width=0.4pt] (\ox, \oy+\v*\dy) -- (\ox+10*\dx, \oy+\v*\dy);
-    \node[f7, anchor=east] at (\ox-0.09, \oy+\v*\dy) {\v};
+    \draw[black!12, line width=0.45pt] (\ox, \oy+\v*\dy) -- (\ox+10*\dx, \oy+\v*\dy);
+    \node[f7, anchor=east] at (\ox-0.10, \oy+\v*\dy) {\v};
   }
   % Axes
-  \draw[->, line width=0.7pt, black!80] (\ox, \oy) -- (\ox+10.50*\dx, \oy);
-  \draw[->, line width=0.7pt, black!80] (\ox, \oy) -- (\ox, \oy+5.25*\dy);
-  \node[f7, anchor=south] at (\ox, \oy+5.27*\dy) {parts};
+  \draw[->, line width=0.75pt, black!80] (\ox, \oy) -- (\ox+10.42*\dx, \oy);
+  \draw[->, line width=0.75pt, black!80] (\ox, \oy) -- (\ox, \oy+5.30*\dy);
+  \node[f7, anchor=east, text=black!65] at (\ox-0.14, \oy+5.30*\dy) {parts};
 
-  % Vertical landmark markers
-  \draw[dotted, line width=0.65pt, ftG] (\ox+6*\dx, \oy) -- (\ox+6*\dx, \oy+4.18*\dy);
-  \node[f7, text=ftG, anchor=south] at (\ox+6*\dx, \oy+4.20*\dy) {$\mathrm{c}_6$: no-op};
+  % Vertical Prov (k=8) landmark line, centered cleanly at k=8
+  \draw[dashed, line width=0.85pt, ftD] (\ox+8*\dx, \oy) -- (\ox+8*\dx, \oy+5.08*\dy);
+  \node[f7, text=ftD, anchor=south] at (\ox+8*\dx, \oy+5.12*\dy) {\textbf{$\Prov$} ($k=8$)};
 
-  \draw[dashed, line width=0.75pt, ftD] (\ox+8*\dx, \oy) -- (\ox+8*\dx, \oy+5.02*\dy);
-  \node[f7, text=ftD, anchor=south] at (\ox+8.35*\dx, \oy+5.04*\dy) {$\Prov$ ($k=8$)};
+  % Two surgical micro-annotations (c_6 no-op plateau & a_6 direct close drop)
+  \draw[line width=0.6pt, black!55] (\ox+5.08*\dx, \oy+3.18*\dy) -- ++(0, 0.08) -- (\ox+5.92*\dx, \oy+3.18*\dy+0.08) -- ++(0, -0.08);
+  \node[f7, text=black!70, anchor=south] at (\ox+5.50*\dx, \oy+3.32*\dy) {$\mathrm{c}_6$: no-op};
 
-  % X-axis ticks: k and admission label
+  \draw[->, line width=0.6pt, ftG!85] (\ox+6.92*\dx, \oy+3.92*\dy) -- (\ox+6.62*\dx, \oy+2.56*\dy);
+  \node[f7, text=ftG!90!black, anchor=south] at (\ox+6.92*\dx, \oy+3.95*\dy) {$\mathrm{a}_6$: direct};
+
+  % X-axis ticks + muted left row labels (k / step)
+  \node[f7, text=black!50, anchor=east] at (\ox-0.16, \oy-0.25) {$k$};
+  \node[f7, text=black!50, anchor=east] at (\ox-0.16, \oy-0.60) {step};
   \foreach \k/\st in {0/{--}, 1/{$\mathrm{a}_4$}, 2/{$\mathrm{c}_4$}, 3/{$\mathrm{a}_5$}, 4/{$\mathrm{a}_7$},
                       5/{$\mathrm{c}_5$}, 6/{$\mathrm{c}_6$}, 7/{$\mathrm{a}_6$}, 8/{$\mathrm{a}_8$}, 9/{$\mathrm{c}_7$}, 10/{$\mathrm{c}_8$}} {
-    \draw[line width=0.5pt, black!70] (\ox+\k*\dx, \oy) -- (\ox+\k*\dx, \oy-0.08);
+    \draw[line width=0.55pt, black!70] (\ox+\k*\dx, \oy) -- (\ox+\k*\dx, \oy-0.08);
     \node[f7, anchor=north] at (\ox+\k*\dx, \oy-0.10) {\k};
     \node[f7, text=black!65, anchor=north] at (\ox+\k*\dx, \oy-0.46) {\st};
   }
-  \node[f7, text=ftM, anchor=north east] at (\ox+10.50*\dx, \oy-0.84) {$\Stands$ ($k=10$)};
 
-  % Curve 1: Antitone distance d_sigma: (0,5)(1,5)(2,4)(3,4)(4,4)(5,3)(6,3)(7,2)(8,2)(9,1)(10,0)
-  \draw[ftM, line width=1.1pt]
+  % Curve 1: Charcoal d_sigma on [0, 10]
+  \draw[black!82, line width=1.2pt]
     (\ox+0*\dx, \oy+5*\dy) -- (\ox+1*\dx, \oy+5*\dy) -- (\ox+2*\dx, \oy+4*\dy) --
     (\ox+3*\dx, \oy+4*\dy) -- (\ox+4*\dx, \oy+4*\dy) -- (\ox+5*\dx, \oy+3*\dy) --
     (\ox+6*\dx, \oy+3*\dy) -- (\ox+7*\dx, \oy+2*\dy) -- (\ox+8*\dx, \oy+2*\dy) --
     (\ox+9*\dx, \oy+1*\dy) -- (\ox+10*\dx, \oy+0*\dy);
-  \foreach \k/\v in {0/5, 1/5, 2/4, 3/4, 4/4, 5/3, 6/3, 7/2, 8/2, 9/1, 10/0}
-    \fill[ftM] (\ox+\k*\dx, \oy+\v*\dy) circle (1.7pt);
 
-  % Curve 2: Attested-open count d^att_sigma: (0,0)(1,1)(2,0)(3,1)(4,2)(5,1)(6,1)(7,1)(8,2)(9,1)(10,0)
-  \draw[ftD, line width=0.95pt, densely dashed]
+  % Curve 2: Dashed ftD blue d^att_sigma on [0, 8], then parallel offset dash on locked [8, 10]
+  \draw[ftD, line width=1.0pt, densely dashed]
     (\ox+0*\dx, \oy+0*\dy) -- (\ox+1*\dx, \oy+1*\dy) -- (\ox+2*\dx, \oy+0*\dy) --
     (\ox+3*\dx, \oy+1*\dy) -- (\ox+4*\dx, \oy+2*\dy) -- (\ox+5*\dx, \oy+1*\dy) --
-    (\ox+6*\dx, \oy+1*\dy) -- (\ox+7*\dx, \oy+1*\dy) -- (\ox+8*\dx, \oy+2*\dy) --
-    (\ox+9*\dx, \oy+1*\dy) -- (\ox+10*\dx, \oy+0*\dy);
-  \foreach \k/\v in {0/0, 1/1, 2/0, 3/1, 4/2, 5/1, 6/1, 7/1, 8/2, 9/1, 10/0}
-    \draw[ftD, fill=white, line width=0.75pt] (\ox+\k*\dx-0.055, \oy+\v*\dy-0.055) rectangle ++(0.11, 0.11);
+    (\ox+6*\dx, \oy+1*\dy) -- (\ox+7*\dx, \oy+1*\dy) -- (\ox+8*\dx, \oy+2*\dy);
+  \draw[ftD, line width=0.9pt, densely dashed]
+    (\ox+8*\dx, \oy+2*\dy+0.045) -- (\ox+9*\dx, \oy+1*\dy+0.045) -- (\ox+10*\dx, \oy+0*\dy+0.045);
+
+  % Uncoincident markers on k = 0..7
+  \foreach \k/\v in {0/5, 1/5, 2/4, 3/4, 4/4, 5/3, 6/3, 7/2}
+    \fill[black!82] (\ox+\k*\dx, \oy+\v*\dy) circle (1.9pt);
+  \foreach \k/\v in {0/0, 1/1, 2/0, 3/1, 4/2, 5/1, 6/1, 7/1}
+    \draw[ftD, fill=white, line width=0.8pt] (\ox+\k*\dx-0.06, \oy+\v*\dy-0.06) rectangle ++(0.12, 0.12);
+
+  % Concentric locked markers at k = 8, 9 (white-backed ftD square WITH inner charcoal dot)
+  \foreach \k/\v in {8/2, 9/1} {
+    \draw[ftD, fill=white, line width=0.9pt] (\ox+\k*\dx-0.08, \oy+\v*\dy-0.08) rectangle ++(0.16, 0.16);
+    \fill[black!82] (\ox+\k*\dx, \oy+\v*\dy) circle (1.6pt);
+  }
+
+  % Stands (k = 10) endpoint: crisp ftM green ringed dot + in-plot callout
+  \draw[ftM, fill=white, line width=1.1pt] (\ox+10*\dx, \oy) circle (3.5pt);
+  \fill[ftM] (\ox+10*\dx, \oy) circle (1.6pt);
+  \draw[->, line width=0.7pt, ftM!90!black] (\ox+9.35*\dx, \oy+2.85*\dy) -- (\ox+9.94*\dx, \oy+0.24*\dy);
+  \node[f7, text=ftM!90!black, align=center, anchor=south] at (\ox+9.15*\dx, \oy+2.88*\dy)
+    {\textbf{$\Stands$}\\[-0.5pt]($k=10$,\\[-0.5pt]$d_\sigma = 0$)};
 \end{tikzpicture}

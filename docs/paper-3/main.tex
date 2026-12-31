@@ -9,7 +9,7 @@
   \g@addto@macro{\UrlBreaks}{\UrlOrds\do-\do_}%
 }
 \makeatother
-\usetikzlibrary{arrows.meta,patterns,positioning}
+\usetikzlibrary{arrows.meta,patterns,positioning,shapes.geometric}
 
 % Core semantic notation macros (aligned verbatim with Factoring Trust and Composing Trust).
 \newcommand{\cX}{\mathcal{X}}
@@ -227,8 +227,8 @@ As an immediate elementary consequence of part~(1) and $g_\sigma(m) = \Grade{giv
 
 \begin{figure}[tbp]
   \centering
-  \input{figs/fig-grades}
-  \caption{The $\mathbf{3}+\mathbf{1}$ grade partial order (a) and the open-surface partition with its two landmarks and distinct counts (b). Declared seeds ($\Grade{given}$) are incomparable with the climbing chain $\Grade{anonymous} < \Grade{attested} < \Grade{closed}$ and never leave $\Surf_\sigma(R)$.}
+  \resizebox{\textwidth}{!}{\input{figs/fig-grades}}
+  \caption{The $\mathbf{3}+\mathbf{1}$ grade partial order with Proposition~\ref{prop:grades-coarsest}'s injective landmark code $\lambda : \GradeSet \hookrightarrow 2^3$ (a) and the monotonic contraction of the open surface $\Surf_\sigma(R)$ onto the declared seed bedrock $\Surf^{\mathrm{giv}}_\sigma(R)$ across $\Prov_\sigma(R)$ and $\Stands_\sigma(R)$ (b). Declared seeds ($\Grade{given}$) are incomparable with the climbing chain $\Grade{anonymous} < \Grade{attested} < \Grade{closed}$ and never leave $\Surf_\sigma(R)$.}
   \label{fig:grades}
 \end{figure}
 
@@ -596,8 +596,8 @@ Two sharp boundaries emerge from Theorem~\ref{thm:sort} (summarized in Figure~\r
 
 \begin{figure}[tbp]
   \centering
-  \input{figs/fig-admission}
-  \caption{Admission classification past the provenance gate $\Prov_{\sigma_0}(R)$ and refutation sorting (Proposition~\ref{prop:bounded-defeasible-split}, Theorem~\ref{thm:sort}). Because $\Struck_\sigma(R)$ and $\Contradicted_\sigma(R)$ inspect the refuted part $m$'s own sub-closure $[m]$, a $\Defeasible(R)$ closure becomes $\Contradicted$ when a bounded sub-part $[m]$ is refuted.}
+  \resizebox{\textwidth}{!}{\input{figs/fig-admission}}
+  \caption{Structural admission classes across the $\Prov_{\sigma_0}(R)$ horizon (a; Proposition~\ref{prop:bounded-defeasible-split}) and sub-closure refutation sorting on Example~\ref{exa:worked-spine}'s four-part spine (b; Theorem~\ref{thm:sort}(3)). Because $\Struck_\sigma(R)$ and $\Contradicted_\sigma(R)$ inspect the refuted part $m$'s own sub-cone $\downarrow m$, refuting the bounded sub-part $\mathsf{proof}$ yields $\Contradicted$ inside a $\Defeasible$ root closure, while refuting the entailed root $\mathsf{concl}$ strikes $\mathsf{obs}$ by transposition; channel sealing (Theorem~\ref{thm:sort}(4)) is orthogonal to $m \in \RefSet_\sigma$.}
   \label{fig:admission}
 \end{figure}
 
@@ -844,8 +844,8 @@ with snapshot $\sigma_k$ taking the first $k$ admissions ($0 \le k \le 10$, so $
 
 \begin{figure}[tbp]
   \centering
-  \input{figs/fig-trace}
-  \caption{Admission-by-admission closure trace of \texttt{Evidence.Trace}: (a)~the eight-part tree drawn at each part's exact closing snapshot (\texttt{closeStep\us eq}); (b)~the everywhere-antitone distance $d_\sigma$ versus the attested-open count $d^{\mathrm{att}}_\sigma$ (\texttt{Evidence.distance}), which rises below $\Prov$ and locks to $d_\sigma$ from $k = 8$ onward.}
+  \resizebox{\textwidth}{!}{\input{figs/fig-trace}}
+  \caption{Admission-by-admission closure trace of \texttt{Evidence.Trace}: (a)~the eight-part tree drawn on uniform ordinal closing tiers (\texttt{closeStep\us eq}) with the $\Prov$ ($k = 8$) horizon; (b)~the everywhere-antitone distance $d_\sigma$ versus the attested-open count $d^{\mathrm{att}}_\sigma$ (\texttt{Evidence.distance}), with the shaded gap tracking $|\Surf^{\mathrm{anon}}_\sigma|_{\mathrm{card}}$ as it pinches to zero at $\Prov$ ($k = 8$) before both curves lock down to $\Stands$ ($k = 10$).}
   \label{fig:trace}
 \end{figure}
 
