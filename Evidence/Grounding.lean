@@ -522,4 +522,12 @@ theorem owedCount_eq_zero_iff [DecidableEq Payload] (σ : EvidenceRecord Signer 
   rw [owedCount, card_eq_zero_iff, List.filter_eq_nil_iff]
   exact ⟨fun h m hm => by simpa using h m hm, fun h m hm => by simp [h m hm]⟩
 
+/-- The count of parts still owed depends only on the set of policy-admitted
+    items in `σ`. -/
+theorem owedCount_eq_of_admitted_iff [DecidableEq Payload] {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (as : List (Node Payload)) :
+    owedCount wellFormed labelOf closureOk P σ₁ as =
+      owedCount wellFormed labelOf closureOk P σ₂ as := by
+  rw [owedCount, owedCount, openSurface_eq_of_admitted_iff wellFormed labelOf closureOk P h]
+
 end Evidence

@@ -209,6 +209,18 @@ theorem names_mono {labelOf : Payload → Label} {P : Policy Signer}
   | derived i payload xs => exact fun ⟨ha, hv⟩ => ⟨ha, h _ hv⟩
 
 omit [DecidableEq Label] in
+/-- `Names` depends only on the set of policy-admitted items in `σ`. -/
+theorem names_iff_of_admitted_iff {labelOf : Payload → Label} {P : Policy Signer}
+    {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (m : Node Payload) (s : Signer) :
+    Names labelOf P σ₁ m s ↔ Names labelOf P σ₂ m s := by
+  cases m with
+  | ground => exact Iff.rfl
+  | derived i payload xs =>
+      exact ⟨fun ⟨ha, hv⟩ => ⟨ha, (h (.vouch s i (labelOf payload)) ha).mp hv⟩,
+        fun ⟨ha, hv⟩ => ⟨ha, (h (.vouch s i (labelOf payload)) ha).mpr hv⟩⟩
+
+omit [DecidableEq Label] in
 /-- **At one record, the party relied on is fixed exactly when the record
     names one.** Given two distinct parties, the claim reads the same at
     every context for every `p` exactly when the record names someone behind

@@ -253,6 +253,34 @@ theorem contradicted_mono {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ �
     Contradicted defeasibleStep labelOf P refutes σ' as :=
   let ⟨m, hm, hr, hb⟩ := h; ⟨m, hm, refuted_mono labelOf P refutes hg hr, hb⟩
 
+/-- `refuted` depends only on the set of policy-admitted items in `σ`. -/
+theorem refuted_eq_of_admitted_iff {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (m : Node Payload) :
+    refuted labelOf P refutes σ₁ m = refuted labelOf P refutes σ₂ m := by
+  cases m with
+  | ground => rfl
+  | derived i p xs =>
+      exact any_eq_of_admitted_iff h fun e he => by
+        cases e with
+        | vouch s t l =>
+            simp only [Bool.and_eq_true] at he
+            exact he.1.1
+        | corroboration => simp at he
+
+/-- `Struck` depends only on the set of policy-admitted items in `σ`. -/
+theorem struck_iff_of_admitted_iff {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (as : List (Node Payload)) :
+    Struck defeasibleStep labelOf P refutes σ₁ as ↔
+      Struck defeasibleStep labelOf P refutes σ₂ as := by
+  simp only [Struck, SomePart, refuted_eq_of_admitted_iff labelOf P refutes h]
+
+/-- `Contradicted` depends only on the set of policy-admitted items in `σ`. -/
+theorem contradicted_iff_of_admitted_iff {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (as : List (Node Payload)) :
+    Contradicted defeasibleStep labelOf P refutes σ₁ as ↔
+      Contradicted defeasibleStep labelOf P refutes σ₂ as := by
+  simp only [Contradicted, SomePart, refuted_eq_of_admitted_iff labelOf P refutes h]
+
 /-- **Nothing outside undoes a bounded part**: a bounded closure is never
     struck — `not_bounded_and_defeasible` forbids both at once. -/
 theorem bounded_never_struck {as : List (Node Payload)} (hb : Bounded defeasibleStep as)

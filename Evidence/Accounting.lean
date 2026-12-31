@@ -1113,6 +1113,42 @@ theorem standsOnSeeds_pins_to_its_member :
 
 end Strictness
 
+-- ===========================================================================
+-- Admitted-set invariance of open surface and landmarks
+-- ===========================================================================
+
+/-- The open surface depends only on the set of policy-admitted items in `σ`. -/
+theorem openSurface_eq_of_admitted_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (as : List (Node Payload)) :
+    openSurface wellFormed labelOf closureOk P σ₁ as =
+      openSurface wellFormed labelOf closureOk P σ₂ as := by
+  unfold openSurface
+  congr 1
+  funext m
+  rw [classify_eq_of_admitted_iff wellFormed labelOf closureOk P h m]
+
+/-- Standing on seeds depends only on the set of policy-admitted items in `σ`. -/
+theorem standsOnSeeds_iff_of_admitted_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (as : List (Node Payload)) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ₁ as ↔
+      StandsOnSeeds wellFormed labelOf closureOk P σ₂ as := by
+  rw [StandsOnSeeds, StandsOnSeeds, openSurface_eq_of_admitted_iff wellFormed labelOf closureOk P h]
+
+/-- The provenance threshold depends only on the set of policy-admitted items in `σ`. -/
+theorem provenanceThreshold_iff_of_admitted_iff (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (P : Policy Signer) {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (as : List (Node Payload)) :
+    ProvenanceThreshold wellFormed labelOf P σ₁ as ↔
+      ProvenanceThreshold wellFormed labelOf P σ₂ as := by
+  unfold ProvenanceThreshold
+  constructor <;> intro hp m hm hs
+  · obtain ⟨i, p, xs, heq, hest⟩ := hp m hm hs
+    exact ⟨i, p, xs, heq, by rwa [← established_eq_of_admitted_iff wellFormed labelOf P h i p]⟩
+  · obtain ⟨i, p, xs, heq, hest⟩ := hp m hm hs
+    exact ⟨i, p, xs, heq, by rwa [established_eq_of_admitted_iff wellFormed labelOf P h i p]⟩
+
 end Evidence
 
 /-! ## The witness closure is identified -/

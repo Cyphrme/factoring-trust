@@ -49,4 +49,43 @@ structure Policy (Signer : Type) where
   admittedCorroborator : Signer → Bool
   admittedVoucher      : Signer → Bool
 
+/-- Whether an evidence item is admitted under `P`: a corroboration by an
+    admitted corroborator, or a vouch by an admitted voucher. -/
+def Item.admitted {Signer Label : Type} (P : Policy Signer) : Item Signer Label → Bool
+  | .corroboration s _ => P.admittedCorroborator s
+  | .vouch s _ _ => P.admittedVoucher s
+
+/-- **Admitted-set scan invariance**: two evidence records containing the
+    same set of policy-admitted items agree on every existential scan that
+    filters by admission — independent of arrival order, multiplicity, and
+    any items from unadmitted signers. -/
+theorem any_eq_of_admitted_iff {Signer Label : Type} {P : Policy Signer}
+    {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂))
+    {f : Item Signer Label → Bool}
+    (hf : ∀ e, f e = true → e.admitted P = true) :
+    σ₁.any f = σ₂.any f := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [List.any_eq_true]
+  exact ⟨fun ⟨e, he, hfe⟩ => ⟨e, (h e (hf e hfe)).mp he, hfe⟩,
+    fun ⟨e, he, hfe⟩ => ⟨e, (h e (hf e hfe)).mpr he, hfe⟩⟩
+
+/-- Appending arbitrarily many unadmitted items leaves the set of admitted
+    items unchanged. -/
+theorem admitted_iff_append_unadmitted {Signer Label : Type} (P : Policy Signer)
+    (σ τ : EvidenceRecord Signer Label)
+    (hτ : ∀ e ∈ τ, e.admitted P = false) :
+    ∀ e, e.admitted P = true → (e ∈ σ ↔ e ∈ σ ++ τ) := by
+  intro e hadm
+  simp only [List.mem_append]
+  exact ⟨Or.inl, fun h => h.elim id fun hmem =>
+    absurd (hτ e hmem) (by rw [hadm]; decide)⟩
+
+/-- Any two evidence records with the same element set (any permutation or
+    duplication) share the same admitted items under every policy. -/
+theorem admitted_iff_of_mem_iff {Signer Label : Type} (P : Policy Signer)
+    {σ₁ σ₂ : EvidenceRecord Signer Label} (h : ∀ e, e ∈ σ₁ ↔ e ∈ σ₂) :
+    ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂) :=
+  fun e _ => h e
+
 end Evidence

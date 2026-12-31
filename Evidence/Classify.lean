@@ -409,4 +409,71 @@ theorem corroboration_not_graded :
         (Node.derived 1 () []) = true := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [classify, established, corroborated, Node.id]
 
+/-! ## Admitted-set invariance (order, multiplicity, and unadmitted signers) -/
+
+omit [DecidableEq Label] in
+/-- `corroborated` depends only on the set of policy-admitted items in `σ`. -/
+theorem corroborated_eq_of_admitted_iff (P : Policy Signer)
+    {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (m : Node Payload) :
+    corroborated P σ₁ m = corroborated P σ₂ m :=
+  any_eq_of_admitted_iff h fun e he => by
+    cases e with
+    | corroboration s t =>
+        simp only [Bool.and_eq_true] at he
+        exact he.1
+    | vouch => simp at he
+
+/-- `established` depends only on the set of policy-admitted items in `σ`. -/
+theorem established_eq_of_admitted_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (P : Policy Signer) {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (id : Nat) (payload : Payload) :
+    established wellFormed labelOf P σ₁ id payload =
+      established wellFormed labelOf P σ₂ id payload := by
+  unfold established
+  congr 1
+  exact any_eq_of_admitted_iff h fun e he => by
+    cases e with
+    | vouch s t l =>
+        simp only [Bool.and_eq_true] at he
+        exact he.1.1
+    | corroboration => simp at he
+
+/-- **Grades are invariant under order, multiplicity, and unadmitted items**:
+    two evidence records carrying the same set of policy-admitted items assign
+    every part the exact same grade. -/
+theorem classify_eq_of_admitted_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) :
+    ∀ m : Node Payload,
+      classify wellFormed labelOf closureOk P σ₁ m =
+        classify wellFormed labelOf closureOk P σ₂ m
+  | .ground _ _ => by simp [classify]
+  | .derived i payload inputs => by
+      have hrec :
+          (inputs.attach.all fun p =>
+              p.1.seed? || decide (classify wellFormed labelOf closureOk P σ₁ p.1 = .closed)) =
+          (inputs.attach.all fun p =>
+              p.1.seed? || decide (classify wellFormed labelOf closureOk P σ₂ p.1 = .closed)) := by
+        apply Bool.eq_iff_iff.mpr
+        simp only [List.all_eq_true]
+        constructor
+        · intro hall p hp
+          have ih := classify_eq_of_admitted_iff wellFormed labelOf closureOk P h p.1
+          rw [← ih]
+          exact hall p hp
+        · intro hall p hp
+          have ih := classify_eq_of_admitted_iff wellFormed labelOf closureOk P h p.1
+          rw [ih]
+          exact hall p hp
+      rw [classify, classify,
+        established_eq_of_admitted_iff wellFormed labelOf P h i payload,
+        corroborated_eq_of_admitted_iff P h (.derived i payload inputs), hrec]
+termination_by m => sizeOf m
+decreasing_by
+  all_goals
+    simp_wf
+    have := List.sizeOf_lt_of_mem p.2
+    omega
+
 end Evidence

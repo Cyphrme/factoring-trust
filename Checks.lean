@@ -3516,6 +3516,19 @@ info: 'Evidence.corroboration_not_graded' depends on axioms: [propext,
 #flagship Evidence.corroboration_not_graded
 
 /--
+info: @Evidence.classify_eq_of_admitted_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  {σ₁ σ₂ : Evidence.EvidenceRecord Signer Label},
+  (∀ (e : Evidence.Item Signer Label), Evidence.Item.admitted P e = true → (e ∈ σ₁ ↔ e ∈ σ₂)) →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.classify wellFormed labelOf closureOk P σ₁ m = Evidence.classify wellFormed labelOf closureOk P σ₂ m
+---
+info: 'Evidence.classify_eq_of_admitted_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.classify_eq_of_admitted_iff
+
+/--
 info: @Evidence.closedClaim_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer),
   Factoring.Monotone (Factoring.inclGrowth (Evidence.Item Signer Label))
@@ -4003,6 +4016,17 @@ info: 'Evidence.sealedPart_never_refuted' depends on axioms: [propext, Quot.soun
 #flagship Evidence.sealedPart_never_refuted
 
 /--
+info: @Evidence.refuted_eq_of_admitted_iff : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label)
+  (P : Evidence.Policy Signer) (refutes : Label → Label → Bool) {σ₁ σ₂ : Evidence.EvidenceRecord Signer Label},
+  (∀ (e : Evidence.Item Signer Label), Evidence.Item.admitted P e = true → (e ∈ σ₁ ↔ e ∈ σ₂)) →
+    ∀ (m : Evidence.Node Payload), Evidence.refuted labelOf P refutes σ₁ m = Evidence.refuted labelOf P refutes σ₂ m
+---
+info: 'Evidence.refuted_eq_of_admitted_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.refuted_eq_of_admitted_iff
+
+/--
 info: @Evidence.identified_no_naming_fault : ∀ {Payload : Type} [inst : DecidableEq Payload]
   {as : List (Evidence.Node Payload)},
   Evidence.Identified as →
@@ -4095,6 +4119,19 @@ info: 'Evidence.accommodated_mono' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.accommodated_mono
+
+/--
+info: @Evidence.accommodatedPart_eq_of_admitted_iff : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
+  (P : Evidence.Policy Signer) (builtFrom : Signer → ℕ → List ℕ) {σ₁ σ₂ : Evidence.EvidenceRecord Signer Label},
+  (∀ (e : Evidence.Item Signer Label), Evidence.Item.admitted P e = true → (e ∈ σ₁ ↔ e ∈ σ₂)) →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.accommodatedPart defeasibleStep P builtFrom σ₁ m =
+        Evidence.accommodatedPart defeasibleStep P builtFrom σ₂ m
+---
+info: 'Evidence.accommodatedPart_eq_of_admitted_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.accommodatedPart_eq_of_admitted_iff
 
 /--
 info: Evidence.collision_not_union_closed : Evidence.shadowed [Evidence.Node.ground 1 true] = false ∧
@@ -5400,6 +5437,7 @@ flagship_role Evidence.baseLandmarks_eq_iff «theorem»
 flagship_role Evidence.base_coarsest «theorem»
 flagship_role Evidence.readable_iff «theorem»
 flagship_role Evidence.corroboration_not_graded realization
+flagship_role Evidence.classify_eq_of_admitted_iff «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
 flagship_role Evidence.reliedOnClaim_not_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
@@ -5447,10 +5485,12 @@ flagship_role Evidence.identified_no_naming_fault «theorem»
 flagship_role Evidence.inflated_anti «theorem»
 flagship_role Evidence.core_greatest «theorem»
 flagship_role Evidence.sealedPart_never_refuted «theorem»
+flagship_role Evidence.refuted_eq_of_admitted_iff «theorem»
 flagship_role Evidence.core_faultFree «theorem»
 flagship_role Evidence.claim_of_sound_steps «theorem»
 flagship_role Evidence.bounded_sound_valid «theorem»
 flagship_role Evidence.accommodated_mono «theorem»
+flagship_role Evidence.accommodatedPart_eq_of_admitted_iff «theorem»
 flagship_role Evidence.collision_not_union_closed «theorem»
 flagship_role Evidence.Trace.parts_eq domain
 flagship_role Evidence.Trace.closeStep_eq domain
@@ -5527,7 +5567,7 @@ structures corollary: 18
 structures domain: 28
 structures necessity: 3
 structures realization: 38
-structures theorem: 100
+structures theorem: 103
 -/
 #guard_msgs in
 #tag_scan
@@ -5747,7 +5787,7 @@ Factoring.Factors: 1 — Factoring.monotone_design_iff
 Factoring.ReadsLift: 1 — Factoring.forced_of_readsLift
 Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.classify_rank_monotone, Evidence.owedCount_anti, Evidence.inflated_anti, Evidence.accommodated_mono
 Nonempty: 26 — Factoring.cohesive_withCtx_iff, Factoring.absenceClaim_not_monotone, Factoring.oracle_cohesive_iff, Factoring.cohesive_of_uniform_oracle, Factoring.snapshot_kernel_necessity, Factoring.snapshot_eq_iff_kernel_eq, Factoring.binding_of_uniform_snapshot, Factoring.presence_endures_iff_erases_nothing, Factoring.enduring_le_iff_star_le, Factoring.enduring_eq_iff_star_eq, Factoring.no_uniform_soundness_over_bool, Factoring.no_uniform_soundness_finite, Factoring.enduringScheme_imageSound_iff, Factoring.not_lift_not_monotone, Factoring.agreement_not_monotone, Factoring.no_enduring_scheme_for_view_consistency, Log.Calculus.exact_presentation, Log.Consistency.extends_of_accepted, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.stuckClaim_no_enduring_scheme, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.class_equation, Effective.Language.class_equation_verifiable
-DecidableEq: 37 — Evidence.vouched_iff, Evidence.closedClaim_monotone, Evidence.closed_fixed_verifiable, Evidence.standsOnSeeds_enduring, Evidence.distance_eq_card_established, Evidence.distance_eq_card_established, Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.seed_mem_openSurface, Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim_monotone_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.openSurface_partition, Evidence.openSurface_partition, Evidence.classify_rank_monotone, Evidence.standsOnSeeds_necessary, Evidence.attainable_iff, Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least, Evidence.owedCount_anti, Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff, Evidence.owedCount_eq_zero_iff, Evidence.closed_iff_owes_nothing, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.strikes_or_contradicts, Evidence.strikeable_iff_of_provenanceThreshold, Evidence.identified_no_naming_fault, Evidence.inflated_anti, Evidence.openSurface_of_linRecord, Evidence.openSurface_of_linRecord, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full, Evidence.Endures.endures_not_closed, Evidence.standsOnSeeds_verifiable, Evidence.SuretyLite.surety_ceiling
+DecidableEq: 38 — Evidence.vouched_iff, Evidence.classify_eq_of_admitted_iff, Evidence.closedClaim_monotone, Evidence.closed_fixed_verifiable, Evidence.standsOnSeeds_enduring, Evidence.distance_eq_card_established, Evidence.distance_eq_card_established, Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.seed_mem_openSurface, Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim_monotone_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.openSurface_partition, Evidence.openSurface_partition, Evidence.classify_rank_monotone, Evidence.standsOnSeeds_necessary, Evidence.attainable_iff, Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least, Evidence.owedCount_anti, Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff, Evidence.owedCount_eq_zero_iff, Evidence.closed_iff_owes_nothing, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.strikes_or_contradicts, Evidence.strikeable_iff_of_provenanceThreshold, Evidence.identified_no_naming_fault, Evidence.inflated_anti, Evidence.openSurface_of_linRecord, Evidence.openSurface_of_linRecord, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full, Evidence.Endures.endures_not_closed, Evidence.standsOnSeeds_verifiable, Evidence.SuretyLite.surety_ceiling
 Primcodable: 35 — Effective.computable_dec_eq, Effective.characterization, Effective.characterization, Effective.characterization, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.NonCertifiable.stuckClaim_no_enduring_scheme, Effective.NonCertifiable.provable_certifiable, Effective.Necessity.drop_permanence, Effective.Necessity.drop_context_unsound, Effective.Necessity.parameters_exactly_of_two_contexts, Effective.Language.codeLang_complete, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.exact_presentation_computable, Effective.Language.class_equation, Effective.Language.class_equation, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.NormalForm.log_cert_mono_eq_once, Effective.NormalForm.incl_cert_mono_eq_once, Effective.NoBestRepair.no_least_above, Effective.NoBestRepair.no_greatest_below, Effective.NoBestRepair.no_least_above_given, Effective.NoBestRepair.no_least_above_given, Effective.NoBestRepair.no_greatest_below_given, Effective.NoBestRepair.no_greatest_below_given, Effective.Release.lemmaL_verifies, Effective.Release.release_never_stands, Effective.Release.inhabited
 Denumerable: 18 — Effective.Profiles.cube_realized, Effective.Profiles.cube_realized_pair, Effective.Profiles.once_rule_best_computable, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.completeness, Effective.Profiles.each_parameter_moves, Effective.Profiles.hidden_patterns, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.stuckClaim_no_enduring_scheme, Effective.NonCertifiable.no_sound_complete_prover, Effective.Necessity.drop_checkability, Effective.Necessity.parameters_exactly, Effective.Necessity.parameters_exactly_of_two_contexts, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
 Inhabited: 6 — Log.Window.list_not_foldBounded, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.answersCompose_iff_syntactic, Log.BoundaryIff.free_scheme, Log.OffImage.windowScheme_not_imageSound

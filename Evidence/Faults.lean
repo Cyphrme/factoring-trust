@@ -172,6 +172,24 @@ theorem accommodated_mono (builtFrom : Signer → Nat → List Nat) {σ σ' : Ev
     simp only [accommodatedPart, Bool.and_eq_true] at h ⊢
     exact ⟨h.1, any_persists hg h.2⟩
 
+/-- `accommodatedPart` depends only on the set of policy-admitted items in `σ`. -/
+theorem accommodatedPart_eq_of_admitted_iff (builtFrom : Signer → Nat → List Nat)
+    {σ₁ σ₂ : EvidenceRecord Signer Label}
+    (h : ∀ e, e.admitted P = true → (e ∈ σ₁ ↔ e ∈ σ₂)) (m : Node Payload) :
+    accommodatedPart (Label := Label) defeasibleStep P builtFrom σ₁ m =
+      accommodatedPart (Label := Label) defeasibleStep P builtFrom σ₂ m := by
+  cases m with
+  | ground => rfl
+  | derived i p xs =>
+      simp only [accommodatedPart]
+      congr 1
+      exact any_eq_of_admitted_iff h fun e he => by
+        cases e with
+        | corroboration s t =>
+            simp only [Bool.and_eq_true] at he
+            exact he.1.1
+        | vouch => simp at he
+
 /-- **Sealed, decided**: a presumption whose label the domain's channel
     decider `open_` reports closed to refutation. It decides `sealedPart`
     once `open_` agrees with `refutes` (`sealedB_iff`). -/
