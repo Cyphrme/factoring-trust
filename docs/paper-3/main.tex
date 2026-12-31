@@ -1028,31 +1028,79 @@ This paper completes the arc at the level of artifact dependency graphs over app
 \section{Lean~4 Mechanization and Declaration Index}\label{app:lean}
 % ============================================================================
 
-\subsection{Library architecture and audit gates}\label{subsec:app-gates}
-% TODO: Mathlib isolation of Evidence/, rank guards, axiom scan, trust-escape scan.
+\subsection{Library architecture, audit gates, and terminology dictionary}\label{subsec:app-gates}
 
-\subsection{Declaration index}\label{subsec:app-index}
-% TODO: Complete theorem-to-Lean declaration table populated during drafting.
+All mechanized results in this paper are checked in Lean~4 (\texttt{v4.29.1}) inside the unified workspace shared with \emph{Factoring Trust}~\cite{deherrera-collier-paper1} and \emph{Composing Trust}~\cite{deherrera-collier-paper2}, spanning $20$ primary modules:
+\begin{itemize}
+  \item $1$ module in \texttt{Core/Maps/} (rank~2): \texttt{Core.\allowbreak Maps.\allowbreak Exits}, contributing the $5$ pinned admission-sorting and Pareto-undominance flagships of Section~\ref{subsec:adm-writeonce} (together with \texttt{kept\us iff} under the \texttt{Write-once} law);
+  \item $17$ active modules in \texttt{Evidence/} (rank~3, Mathlib-free): \texttt{Node}, \texttt{Items}, \texttt{Classify}, \texttt{Claim}, \texttt{Distinct}, \texttt{Accounting}, \texttt{Partition}, \texttt{Grounding}, \texttt{Realization}, \texttt{Premises}, \texttt{BoundedSound}, \texttt{Faults}, \texttt{Endures}, \texttt{Closure}, \texttt{Trace}, \texttt{SuretyLite}, and \texttt{Grades}, contributing $61$ active pinned flagships (an eighteenth module, \texttt{Evidence.\allowbreak SelfInstance}, is retained as a generated placeholder outside the active exposition and contributes $3$ additional pins);
+  \item $2$ modules in \texttt{Effective/} (rank~3, the sole library importing Mathlib): \texttt{Effective.\allowbreak NormalForm} (contributing \texttt{incl\us cert\us mono\us eq\us once}) and \texttt{Effective.\allowbreak Release} (contributing \texttt{lemmaL\us verifies}, \texttt{release\us never\us stands}, and \texttt{inhabited}), for $4$ pinned flagships in total.
+\end{itemize}
+Together, these modules account for $70$ active \texttt{\#flagship}-pinned declarations ($73$ including \texttt{Evidence.\allowbreak SelfInstance}) out of $335$ across the unified workspace, including the \texttt{Grounding} law (\texttt{Checks.\allowbreak Laws}, which rests on no lower-rank law) and $6$ registered one-line corollaries checked by \texttt{\#corollary\us check} (\texttt{closed\us fixed\us verifiable}, \texttt{standsOnSeeds\us enduring}, \texttt{standsOnSeeds\us verifiable}, \texttt{admission\us kept}, and \texttt{bounded\us admission\us kept} in \texttt{Evidence}, plus \texttt{Effective.\allowbreak NormalForm.\allowbreak incl\us cert\us mono\us eq\us once}).
+
+\paragraph{Mathlib isolation and build-time audit gates.}
+\texttt{Checks.lean} imports every project library and enforces automated build-time gates on every \texttt{lake build}:
+\begin{itemize}
+  \item \texttt{\#axiom\us scan} (\texttt{Checks.\allowbreak AxiomScan}) and its custom-axiom \texttt{run\us cmd} check: verify zero custom axioms, zero \texttt{sorryAx}, and at most Lean's standard three (\texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.sound}) on every project declaration.
+  \item \texttt{\#trust\us escape\us scan} (\texttt{Checks.\allowbreak AxiomScan}): rejects \texttt{opaque}, \texttt{unsafe}, \texttt{@[extern]}, and \texttt{@[implemented\us by]} across \texttt{Core}, \texttt{Log}, \texttt{Evidence}, and \texttt{Effective}.
+  \item \texttt{\#roots\us guard} (\texttt{Checks.\allowbreak Roots}): certifies that \texttt{Core}, \texttt{Log}, and \texttt{Evidence} import zero dependencies beyond Lean's core; Mathlib enters strictly in \texttt{Effective} (\texttt{Primcodable}, \texttt{Denumerable}, \texttt{Nat.\allowbreak Partrec.\allowbreak Code}).
+  \item \texttt{\#rank\us guard}, \texttt{\#rank\us check}, \texttt{\#corollary\us check}, \texttt{\#tag\us scan}, \texttt{\#lists\us only}, \texttt{\#directions}, \texttt{\#core\us path\us guard}, \texttt{\#hypothesis\us scan}, and \texttt{\#flagship}: enforce rank monotonicity across modules, verify law dependencies and induction-free corollaries, confine the list model in \texttt{Core} to \texttt{AtTheLog}, classify every structural hypothesis bundle across pinned flagships (including \texttt{Factoring.\allowbreak Incl}, \texttt{DecidableEq}, \texttt{Primcodable}, \texttt{Factoring.\allowbreak Stratum.\allowbreak DecOr}, \texttt{Log.\allowbreak Calculus.\allowbreak Lang}, and \texttt{Factoring.\allowbreak Cohesive}), exercise negative self-tests in \texttt{Checks.\allowbreak GateTests}, and pin every flagship statement and axiom footprint via \texttt{\#guard\us msgs}.
+\end{itemize}
+
+\paragraph{Terminology and notation dictionary.}
+Table~\ref{tab:terminology} records every name where this paper's prose or mathematical notation deliberately differs from the Lean~4 identifier (cf.\ Remark~\ref{rem:terminology} and the \emph{Names} index of \texttt{Checks.lean}).
 
 \begin{table}[tbp]
   \centering
-  \footnotesize
-  \caption{Scaffold declaration map for Paper~3.}
-  \label{tab:decl-index}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.96}
+  \caption{Dictionary between this paper's terminology or notation and the Lean~4 identifiers in \texttt{Evidence} and \texttt{Core.Maps.Exits}.}
+  \label{tab:terminology}
+  \begin{tabular}{@{}lll@{}}
     \toprule
-    Sec. & Lean Modules & Headline Declarations \\
+    Concept & This paper & Lean~4 identifier \\
     \midrule
-    \S\ref{sec:records} & \texttt{Evidence.Classify}, \texttt{Evidence.Accounting}, \texttt{Effective.NormalForm} & \texttt{grades\_coarsest}, \texttt{provenanceThreshold\_\allowbreak iff\_\allowbreak reliedOn\_\allowbreak determined}, \texttt{incl\_cert\_mono\_eq\_once} \\
-    \S\ref{sec:grounding} & \texttt{Evidence.Grounding}, \texttt{Evidence.Realization} & \texttt{attainable\_iff}, \texttt{seeds\_least}, \texttt{owedCount\_eq\_zero\_iff}, \texttt{openSurface\_of\_linRecord} \\
-    \S\ref{sec:admission} & \texttt{Evidence.Premises}, \texttt{Evidence.BoundedSound} & \texttt{strikes\_or\_contradicts}, \texttt{bounded\_sound\_valid} \\
-    \S\ref{sec:faults} & \texttt{Evidence.Faults} & \texttt{identified\_no\_naming\_fault}, \texttt{core\_greatest} \\
-    \S\ref{sec:coupling} & \texttt{Evidence.Endures}, \texttt{Evidence.Closure} & \texttt{standsOnSeeds\_verifiable}, \texttt{Endures.endures\_not\_closed} \\
-    \S\ref{sec:domains} & \texttt{Evidence.Trace}, \texttt{Effective.Release} & \texttt{lemmaL\_verifies}, \texttt{release\_never\_stands} \\
+    Attestation / attested / attester & $\mathrm{att}$, $\Grade{attested}$, $\Pi_{\mathrm{att}}$ & \texttt{Item.vouch}, \texttt{Bucket.vouched}, \texttt{Policy.admittedVoucher} \\
+    Everything $R$ stands on & $\downarrow R$ & \texttt{Evidence.parts}~$R$ \\
+    Monotone distance & $d_\sigma(R)$ & \texttt{Evidence.owedCount} \\
+    Attested-open count & $d^{\mathrm{att}}_\sigma(R)$ & \texttt{Evidence.distance} \\
+    Step mode (entailed / presumed) & $\mathrm{pres}(p) = \mathrm{false} / \mathrm{true}$ & \texttt{defeasibleStep} (\texttt{boundedPart} / \texttt{defeasiblePart}) \\
+    Compatible contexts (\S\ref{subsec:adm-writeonce}) & $\cZ_x \subseteq \cZ$ & relation \texttt{E : Record $\to$ Context $\to$ Prop} \\
+    Zero calculated trust owed (\S\ref{sec:coupling}) & $T(t) = \varnothing$ & \texttt{Term.ty}~$t = \texttt{Profile.full}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+\subsection{Declaration index}\label{subsec:app-index}
+
+Table~\ref{tab:decl-index} maps every technical section and mechanized definition, proposition, theorem, or example of Sections~\ref{sec:records}--\ref{sec:domains} to its exact Lean~4 modules and primary declarations.
+
+\begin{table}[!p]
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{0.88}
+  \caption{Section-by-section Lean~4 module and declaration map for this paper.}
+  \label{tab:decl-index}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.20cm}>{\raggedright\arraybackslash}p{3.20cm}>{\raggedright\arraybackslash}p{7.10cm}@{}}
+    \toprule
+    Sec.\ / Result & Lean Modules & Primary Declarations \\
+    \midrule
+    \S\ref{subsec:rec-model} (Defs.~\ref{def:nodes-items}--\ref{def:evidence-policy}, Prop.~\ref{prop:incl-normal-form}) & \texttt{Evidence.Node}, \texttt{Evidence.Items}, \texttt{Evidence.Distinct}, \texttt{Effective.NormalForm} & \texttt{Node}, \texttt{depclosure}, \texttt{parts}, \texttt{Identified}, \texttt{Item}, \texttt{Policy}, \texttt{Item.admitted}, \texttt{nub}, \texttt{incl\us graph\us certifiable}, \texttt{incl\us cert\us mono\us eq\us once} \\[1pt]
+    \S\ref{subsec:rec-grades} (Def.~\ref{def:grades}, Props.~\ref{prop:surface-partition}--\ref{prop:grades-coarsest}, Thm.~\ref{thm:admitted-invariance}, Fig.~\ref{fig:grades}) & \texttt{Evidence.Classify}, \texttt{Evidence.Partition}, \texttt{Evidence.Accounting} & \texttt{Bucket}, \texttt{Bucket.Le}, \texttt{classify}, \texttt{openSurface}, \texttt{ProvenanceThreshold}, \texttt{StandsOnSeeds}, \texttt{openSurface\us partition}, \texttt{surfaceAnonymous\us eq\us nil\us iff}, \texttt{base\us coarsest}, \texttt{grades\us coarsest}, \texttt{corroboration\us not\us graded}, \texttt{classify\us eq\us of\us admitted\us iff}, \texttt{openSurface\us eq\us of\us admitted\us iff} \\[1pt]
+    \S\ref{subsec:rec-landmarks} (Props.~\ref{prop:two-species-interval}--\ref{prop:closure-claim-enduring}, Thm.~\ref{thm:threshold}) & \texttt{Evidence.Accounting}, \texttt{Evidence.Claim} & \texttt{standsOnSeeds\us carries\us both\us species}, \texttt{declaration\us alone\us never\us closes}, \texttt{no\us vouchers\us no\us standsOnSeeds}, \texttt{distance\us not\us anti\us evidence}, \texttt{closedClaim\us monotone}, \texttt{closedClaim\us not\us determined}, \texttt{closed\us fixed\us verifiable}, \texttt{standsOnSeeds\us enduring}, \texttt{provenanceThreshold\us iff\us reliedOn\us determined}, \texttt{reliedOnClaim\us not\us monotone}, \texttt{reliedOnClaim\us monotone\us of\us provenanceThreshold} \\[1pt]
+    \S\ref{subsec:gnd-weakest}--\S\ref{subsec:gnd-attain} (Prop.~\ref{prop:weakest-link}, Thm.~\ref{thm:grounding}) & \texttt{Evidence.Grounding} & \texttt{closed\us iff\us weakest\us link}, \texttt{standsOnSeeds\us iff\us closed\us or\us seed}, \texttt{provenanceThreshold\us not\us hereditary}, \texttt{classify\us rank\us monotone}, \texttt{attainable\us iff}, \texttt{provenanceThreshold\us attainable\us iff}, \texttt{attainable\us conditions\us independent}, \texttt{seed\us mem\us openSurface}, \texttt{seeds\us least}, \texttt{owedCount\us anti}, \texttt{owedCount\us eq\us zero\us iff} \\[1pt]
+    \S\ref{subsec:gnd-realization} (Def.~\ref{def:record-realization}, Prop.~\ref{prop:realization}) & \texttt{Evidence.Realization} & \texttt{RecordRealization}, \texttt{countRealization}, \texttt{openSurface\us not\us function\us of\us record}, \texttt{linRealization}, \texttt{openSurface\us of\us linRecord} \\[1pt]
+    \S\ref{subsec:adm-writeonce} (Thm.~\ref{thm:writeonce-endpoints}) & \texttt{Core.Maps.Exits} & \texttt{entailed}, \texttt{unrefuted}, \texttt{undominated\us iff}, \texttt{sound\us undominated\us iff}, \texttt{complete\us undominated\us iff}, \texttt{entailed\us sound\us undominated}, \texttt{unrefuted\us complete\us undominated}, \texttt{kept\us iff}, \texttt{unrefuted\us not\us kept}, \texttt{writeOnce\us sorts\us admission} \\[1pt]
+    \S\ref{subsec:adm-modes}--\S\ref{subsec:adm-sort} (Defs.~\ref{def:bounded-defeasible}--\ref{def:refutation-sort}, Prop.~\ref{prop:bounded-defeasible-split}, Thms.~\ref{thm:sort}--\ref{thm:bounded-sound}, Ex.~\ref{exa:worked-spine}, Fig.~\ref{fig:admission}) & \texttt{Evidence.Premises}, \texttt{Evidence.BoundedSound} & \texttt{Bounded}, \texttt{Defeasible}, \texttt{not\us bounded\us and\us defeasible}, \texttt{neither\us iff}, \texttt{bounded\us or\us defeasible\us of\us provenanceThreshold}, \texttt{Struck}, \texttt{Contradicted}, \texttt{Sealed}, \texttt{strikes\us or\us contradicts}, \texttt{bounded\us never\us struck}, \texttt{admission\us kept}, \texttt{bounded\us admission\us kept}, \texttt{sealedPart\us never\us refuted}, \texttt{strikeable\us iff\us of\us provenanceThreshold}, \texttt{Worked.transposed\us strike}, \texttt{Worked.contradiction}, \texttt{claim\us of\us sound\us steps}, \texttt{bounded\us sound\us valid} \\[1pt]
+    \S\ref{sec:faults} (Def.~\ref{def:six-faults}, Thms.~\ref{thm:naming-faults}, \ref{thm:core}, Prop.~\ref{prop:fault-dynamics}) & \texttt{Evidence.Faults} & \texttt{circularPart}, \texttt{shadowed}, \texttt{equivocal}, \texttt{unentailedPart}, \texttt{inflatedPart}, \texttt{accommodatedPart}, \texttt{sealedB}, \texttt{identified\us no\us naming\us fault}, \texttt{Gallery.alternative\us not\us fault}, \texttt{Gallery.circular\us example}, \texttt{collision\us not\us union\us closed}, \texttt{inflated\us anti}, \texttt{accommodated\us mono}, \texttt{sealedB\us iff}, \texttt{core}, \texttt{core\us faultFree}, \texttt{core\us greatest} \\[1pt]
+    \S\ref{sec:coupling} (Props.~\ref{prop:grade-link}--\ref{prop:flattening}, Thm.~\ref{thm:coupling}) & \texttt{Evidence.Grounding}, \texttt{Evidence.Endures}, \texttt{Evidence.Closure}, \texttt{Evidence.Classify} & \texttt{owesNothing}, \texttt{closed\us iff\us owes\us nothing}, \texttt{Endures.closed\us endures}, \texttt{Endures.standsOnSeeds\us endures}, \texttt{Endures.standsOnSeeds\us parts\us full}, \texttt{Node.own}, \texttt{Node.claim}, \texttt{claim\us iff\us closure}, \texttt{roots\us iff\us parts}, \texttt{standsOnSeeds\us verifiable}, \texttt{Endures.endures\us not\us closed}, \texttt{closed\us passes\us closureOk} \\[1pt]
+    \S\ref{sec:domains} (Props.~\ref{prop:surety-ceiling}--\ref{prop:release}, Table~\ref{tab:trace}, Fig.~\ref{fig:trace}) & \texttt{Evidence.Trace}, \texttt{Evidence.SuretyLite}, \texttt{Effective.Release}, \texttt{Evidence.Grades} & \texttt{table\us eq}, \texttt{parts\us eq}, \texttt{closeStep\us eq}, \texttt{SuretyLite.surety\us ceiling}, \texttt{w1\us closed\us artifact}--\texttt{w4\us no\us vouchers\us no\us standsOnSeeds}, \texttt{lemmaL\us verifies}, \texttt{release\us never\us stands}, \texttt{inhabited}, \texttt{Grades.verdicts} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage
+\raggedbottom
 \bibliographystyle{alphaurl}
 \bibliography{references}
 
