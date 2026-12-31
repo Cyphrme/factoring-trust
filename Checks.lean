@@ -121,9 +121,9 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   the best exits ↦ `Effective.NoBestRepair`.
 * collapse ↦ `verifiable_iff_pullback` (Theorem 5), supported by
   `Verifiable.collapse`.
-* eusynoptic ↦ a window query whose answers compose and whose distinct
-  answers at a window of width `w` are bounded polynomially in `log w`
-  times the digest length (`Log.Window.FoldBounded`).
+* eusynoptic ↦ a window fold whose summary carrier is polylogarithmically
+  bounded in window width (`Log.Window.FoldBounded`, so `windowScheme`
+  achieves polylogarithmic total summary-bit cost).
 * two views of the record ↦ the view maps `p₁ p₂` of `agreeClaim` and
   `divergeClaim`.
 * attested ↦ `Evidence.Item.vouch`, `Evidence.Bucket.vouched`.
@@ -4333,9 +4333,9 @@ info: 'Evidence.SuretyLite.surety_ceiling' depends on axioms: [propext,
 #guard_msgs (whitespace := lax) in
 #flagship Evidence.SuretyLite.surety_ceiling
 
-/-- The paper graded by its own grades (`Evidence.SelfInstance`, generated
-    from its claim markers) numbers its parts positionally, so its closure
-    is identified: no two members share an id. -/
+/-- The three companion manuscripts graded by `Evidence.Grades`
+    (`Evidence.SelfInstance`) number their parts positionally, so their
+    closure is identified: no two members share an id. -/
 example : Evidence.Identified [Evidence.Grades.paper Evidence.SelfInstance.claims] := by
   decide +kernel
 

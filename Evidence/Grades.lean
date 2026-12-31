@@ -8,12 +8,12 @@ the grades of `Evidence.Classify` (`vouched` is the paper's *attested*), and
 contributes no result about trust owed: it instantiates the evidence record
 at the paper itself, so that the guide's grades are `classify`'s verdicts.
 
-The reviewer's guide grades every claim of the paper: given, anonymous,
+Every claim in the companion manuscripts is graded as given, anonymous,
 vouched, closed by a machine-checked proof, or closed by reasoning the text
 carries. This module reads those grades as the artifact instance
-(`Evidence`) judging the paper, and `Evidence.SelfInstance`, generated from the
-paper's own claim markers, proves by kernel evaluation that each claim's grade
-is `classify`'s verdict on it.
+(`Evidence`) judging the corpus, and `Evidence.SelfInstance`, encoding the
+audited claim table across all three companion manuscripts, proves by kernel
+evaluation that each claim's grade is `classify`'s verdict on it.
 
 ## The instantiation
 
@@ -52,11 +52,11 @@ check, a relativity the classifier itself never resolves. Nothing that
 checks less than the sentence corroborates it, so the build alone closes only
 a mechanized claim's declaration part, never the sentence.
 
-`verdicts` classifies the claims, and `tally` counts them by bucket. The
-generated `Evidence.SelfInstance.verdict` states the paper's tallies under
+`verdicts` classifies the claims, and `tally` counts them by bucket.
+`Evidence.SelfInstance.verdict` states the audited corpus's tallies under
 both policies, whether its claims meet the provenance threshold, and whether
-they stand on their seeds; the generator writes each number and each negation
-from the grades, and the kernel checks them, so a wrong one fails the build.
+they stand on their seeds; the kernel checks every tally and landmark, so any
+mismatch fails the build.
 
 ## What the self-instance shows
 

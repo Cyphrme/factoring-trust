@@ -220,8 +220,9 @@ than a separate bundling structure.
 
 The domains are domain readings: `Evidence.SuretyLite`, the surety ceiling,
 which is Grounding at the build domain (`surety_ceiling`);
-`Evidence.Grades`, the paper's own grades, with `Evidence.SelfInstance`
-generated from its claim markers; and `Evidence.Endures`, parts whose
+`Evidence.Grades`, the manuscript grading model, with `Evidence.SelfInstance`
+auditing the three companion manuscripts' formal results, grants, prose
+arguments, and cited external claims; and `Evidence.Endures`, parts whose
 payloads are terms of the log's calculus, whose closed parts' terms denote
 enduring claims. `Evidence.Trace` is a realization, one closure traced
 admission by admission, the source of the paper's closure figure.
