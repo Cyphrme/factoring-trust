@@ -735,18 +735,83 @@ Crucially, Theorem~\ref{thm:core} does \emph{not} extend to the closure-wide col
 \section{Coupling Evidence to Calculated Types}\label{sec:coupling}
 % ============================================================================
 
-% Modules: Evidence/Grounding.lean (closed_iff_owes_nothing), Evidence/Endures.lean,
-% Evidence/Closure.lean, Effective/Release.lean.
-% Declarations: owesNothing, closed_iff_owes_nothing, Endures.closed_endures,
-% Endures.endures_not_closed, claim_iff_closure, roots_iff_parts,
-% Endures.standsOnSeeds_parts_full, standsOnSeeds_verifiable.
-% Reference Paper 2's Effective.Language.owesNothing_forced.
+Sections~\ref{sec:records}--\ref{sec:faults} left the domain's closing check $\mathrm{ok} : \mathrm{Payload} \to 2$ completely abstract. We now instantiate $\mathrm{Payload}$ with terms of the monimic calculus from \emph{Composing Trust}~\cite{deherrera-collier-paper2}, coupling evidence-record provenance (who stands behind each part along $\incleq$) to enduring log verification (whether the flattened closure claim endures along prefix growth $\sqsubseteq$).
 
-\begin{cor}[Closure--endurance coupling and one-way separation]\label{cor:coupling}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Evidence.standsOnSeeds\_verifiable},
-\texttt{\footnotesize Evidence.Endures.endures\_not\_closed}.
-\end{cor}
+\paragraph{Interface with \emph{Composing Trust}.}
+Fix an entry alphabet $\Sigma$, a context space $\cZ$, a closed verifier stratum $\Gamma$ encoding $\mathrm{List}(\Sigma)$ and $\cZ$, and a stratum language $\cL$ (\texttt{Log.Calculus.Lang}) whose fold maps are $\Gamma$-admissible and whose tests are $\Gamma$-decidable. As developed in \emph{Composing Trust}~\cite{deherrera-collier-paper2}, $\cL$ induces the log's fold host $\cH_{\cL}$ (\texttt{Log.Calculus.foldHost}) over the append-only log $(\mathrm{List}(\Sigma), \sqsubseteq)$, whose terms $t \in \mathrm{Term}(\cH_{\cL})$ carry a denotation $\llbracket t \rrbracket : \mathrm{List}(\Sigma) \times \cZ \to 2$ and a purely syntactic \emph{calculated trust owed} $T(t) \subseteq \Lambda = \{\Dcond, \Ccond, \Mcond\}$ (computed by structural recursion over $t$; Lean stores the De~Morgan complement \texttt{Term.ty : Profile}, so $T(t) = \varnothing \iff \texttt{t.ty = Profile.full}$). Two theorems of \emph{Composing Trust} anchor this section:
+\begin{enumerate}
+  \item \emph{Calculus soundness for zero-owed terms (\texttt{Log.Calculus.full\us endures}):} Whenever $\Gamma$ is closed, $\Dec_\Gamma$ is closed under finite disjunction (\texttt{S.DecOr}), and the graph of $\sqsubseteq^*$ on $\mathrm{List}(\Sigma)^2$ is $\Gamma$-certifiable, every term $t \in \mathrm{Term}(\cH_{\cL})$ with $T(t) = \varnothing$ denotes a claim $\llbracket t \rrbracket$ that is $\Gamma$-certifiable from the record (hence in $\Dcond$) and monotone along $\sqsubseteq$.
+  \item \emph{Forcing of the closing check (\texttt{Effective.Language.owesNothing\us forced}):} At $\Delta^0_1$ over the complete step-bounded language \texttt{codeLang}, the Boolean predicate $\mathrm{owesNothing}(t) :\iff (T(t) = \varnothing)$ is the \emph{unique} sound closing check read off $T(t)$ alone---any check accepting a non-empty $T \subseteq \Lambda$ admits terms that fail enduring verification.
+\end{enumerate}
+
+\subsection{The grade link and flattening}\label{subsec:cpl-link}
+
+For any payload type equipped with a typing map $T : \mathrm{Payload} \to 2^\Lambda$, write $\mathrm{owesNothing}_T(p) :\iff (T(p) = \varnothing)$ (\texttt{Evidence.owesNothing}). Setting $\mathrm{ok} := \mathrm{owesNothing}_T$ splits the weakest-link characterization of Proposition~\ref{prop:weakest-link}(1) into a syntactic type check and an evidence check (\texttt{Evidence.Grounding}, \texttt{Evidence.Endures}).
+
+\begin{prop}[The grade link and per-part endurance]\label{prop:grade-link}
+Assume decidable equality on $\Lab$.
+\begin{enumerate}
+  \item \emph{Abstract grade link (\texttt{closed\us iff\us owes\us nothing}):} For any $\mathrm{Payload}$, typing map $T : \mathrm{Payload} \to 2^\Lambda$, $(\mathrm{wf}, \lab)$, $\Pi$, $\sigma$, and $m \in A$, we have $g_\sigma(m) = \Grade{closed}$ under $\mathrm{ok} := \mathrm{owesNothing}_T$ if and only if $\mathrm{seed}(m) = \mathrm{false}$ and every $n \in \downarrow m$ satisfies either $\mathrm{seed}(n) = \mathrm{true}$ or
+  \[
+    \exists i, p, xs,\quad n = \mathrm{derived}(i, p, xs) \;\wedge\; T(p) = \varnothing \;\wedge\; \mathrm{est}_\Pi(\sigma, i, p) \;\wedge\; \mathrm{corr}_\Pi(\sigma, n).
+  \]
+  \item \emph{Standing forces every derived part to owe nothing (\texttt{standsOnSeeds\us parts\us full}):} Specialize $\mathrm{Payload} := \mathrm{Term}(\cH_{\cL})$ for any closed stratum $\Gamma$ and language $\cL$ (requiring neither $\Dec_\Gamma$-closure under $\vee$ nor certifiability of $\sqsubseteq^*$). Whenever $\Stands_\sigma(R)$ holds under $\mathrm{ok} := \mathrm{owesNothing}_T$, every derived part $\mathrm{derived}(i, u, xs) \in \downarrow R$ satisfies $T(u) = \varnothing$.
+  \item \emph{Per-part endurance (\texttt{closed\us endures}, \texttt{standsOnSeeds\us endures}):} Assume further that $\Dec_\Gamma$ is closed under $\vee$ (\texttt{S.DecOr}) and the graph of $\sqsubseteq^*$ on $\mathrm{List}(\Sigma)^2$ is $\Gamma$-certifiable. Then every $\Grade{closed}$ part $m$ under $\mathrm{ok} := \mathrm{owesNothing}_T$ is derived, $m = \mathrm{derived}(i, t, xs)$, and $\llbracket t \rrbracket$ is $\Gamma$-certifiable from the record (hence in $\Dcond$) and monotone along $\sqsubseteq$. Consequently, under $\Stands_\sigma(R)$, every non-seed part in $\downarrow R$ carries a $\Gamma$-certifiable, $\sqsubseteq$-monotone term.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+Part~(1) unfolds $\mathrm{localOk}_\Pi(\sigma, n)$ inside Proposition~\ref{prop:weakest-link}(1) for $\mathrm{ok} = \mathrm{owesNothing}_T$. For~(2), $\Stands_\sigma(R)$ implies that every derived $m = \mathrm{derived}(i, u, xs) \in \downarrow R$ grades $\Grade{closed}$; applying~(1) at $m \in \downarrow m$ yields $T(u) = \varnothing$. For~(3), applying~(1) to a $\Grade{closed}$ part $m$ exhibits $m = \mathrm{derived}(i, t, xs)$ with $T(t) = \varnothing$, so \texttt{Log.Calculus.full\us endures} yields record-certifiability and $\sqsubseteq$-monotonicity of $\llbracket t \rrbracket$; lifting across $\Stands_\sigma(R)$ uses the equivalence with every non-seed in $\downarrow R$ grading $\Grade{closed}$.
+\end{proof}
+
+To combine the claims of all parts beneath a root list $R$ into a single claim, recall $\mathrm{claim}_\nu$ from Section~\ref{subsec:adm-sort}. Define a part's \emph{own content} $\mathrm{own}_\nu : A \times \cX \to 2$ (\texttt{Evidence.Node.own}) by $\mathrm{own}_\nu(\mathrm{ground}(i, s), x) := \mathrm{true}$ and $\mathrm{own}_\nu(\mathrm{derived}(i, p, xs), x) := \nu(p, x)$.
+
+\begin{prop}[Flattening a closure to a single claim]\label{prop:flattening}
+For any $\mathrm{Payload}$, semantic space $\cX$, interpretation $\nu : \mathrm{Payload} \times \cX \to 2$, part $m \in A$, root list $R \in \mathrm{List}(A)$, and $x \in \cX$ (\texttt{Evidence.Closure}: \texttt{claim\us iff\us closure}, \texttt{roots\us iff\us parts}):
+\begin{align*}
+  \mathrm{claim}_\nu(m, x) &\;\Longleftrightarrow\; \forall n \in \downarrow m,\; \mathrm{own}_\nu(n, x), \\
+  \bigl(\forall r \in R,\; \mathrm{claim}_\nu(r, x)\bigr) &\;\Longleftrightarrow\; \forall n \in \downarrow R,\; \mathrm{own}_\nu(n, x).
+\end{align*}
+\end{prop}
+
+\begin{proof}
+The first equivalence holds by structural induction on $m$: on $\mathrm{ground}(i, s)$ both sides are $\mathrm{true}$; on $\mathrm{derived}(i, p, xs)$, $\downarrow m = m :: \mathrm{flatMap}(\downarrow, xs)$, so universal quantification over $\downarrow m$ splits into $\nu(p, x)$ at $m$ and $\forall q \in xs,\; \forall n \in \downarrow q,\; \mathrm{own}_\nu(n, x)$, which equals $\forall q \in xs,\; \mathrm{claim}_\nu(q, x)$ by the induction hypothesis. The second equivalence expands $n \in \downarrow R \iff \exists r \in R,\, n \in \downarrow r$ and applies the first equivalence at each root $r \in R$.
+\end{proof}
+
+A sub-part shared by multiple roots or multiple build paths contributes its own content once in Proposition~\ref{prop:flattening}, because the right-hand side quantifies over membership in $\downarrow R$.
+
+\subsection{The coupling corollary and one-way separation}\label{subsec:cpl-thm}
+
+Combining Propositions~\ref{prop:grade-link} and~\ref{prop:flattening} with the characterization of \emph{Factoring Trust} yields the main coupling theorem of this section (\texttt{Evidence.Closure}: \texttt{standsOnSeeds\us verifiable}; \texttt{Evidence.Endures}: \texttt{endures\us not\us closed}).
+
+\begin{thm}[Closure--endurance coupling and one-way separation]\label{thm:coupling}
+Assume decidable equality on $\Lab$.
+\begin{enumerate}
+  \item \emph{Standing on seeds couples to enduring log verification (\texttt{standsOnSeeds\us verifiable}):} Fix a closed stratum $\Gamma$ with $\Dec_\Gamma$ closed under $\vee$ (\texttt{S.DecOr}), a language $\cL$ for $\Gamma$ over $\mathrm{List}(\Sigma)$ and $\cZ$, and assume the graph of $\sqsubseteq^*$ on $\mathrm{List}(\Sigma)^2$ is $\Gamma$-certifiable. Let $\kappa : \mathrm{List}(\Sigma) \to \cK$ be a commitment map computed by $\Gamma$ ($\kappa \in \Fn_\Gamma$) with $\Gamma$-decidable equality on $\cK$ and cohesive along $\sqsubseteq$ (equivalently binding at prefix growth). Suppose that over $\mathrm{Payload} := \mathrm{Term}(\cH_{\cL})$ with $\mathrm{ok} := \mathrm{owesNothing}_T$:
+  \begin{enumerate}
+    \item[(a)] $\Stands_\sigma(R)$ holds at some $(\mathrm{wf}, \lab, \Pi, \sigma)$;
+    \item[(b)] $\downarrow R$ contains at least one derived part ($\exists m \in \downarrow R,\; \exists i, u, xs,\; m = \mathrm{derived}(i, u, xs)$);
+    \item[(c)] $\cZ$ is inhabited, with element $z \in \cZ$.
+  \end{enumerate}
+  Then the flattened root claim endures at $\Gamma$ over $\kappa$ along prefix growth $\sqsubseteq$:
+  \[
+    \Ver^{\sqsubseteq}_{\Gamma, \kappa}\Bigl(x \mapsto \forall r \in R,\; \mathrm{claim}_{(u, y) \mapsto \llbracket u \rrbracket(y, z)}(r, x)\Bigr).
+  \]
+  \item \emph{Strict one-way separation:} Endurance of a term and provenance grade are independent in both directions:
+  \begin{enumerate}
+    \item[(a)] (\texttt{Endures.endures\us not\us closed}) For arbitrary types $\Sigma, \cZ, \Lab, \mathrm{Signer}$ (with decidable equality on $\Lab$), there exists a term $t$ over the trivial oracle fold host (\texttt{oracleHost}) satisfying $T(t) = \varnothing$ (so $\mathrm{owesNothing}_T(t) = \mathrm{true}$) such that at the empty evidence record $\sigma = []$, every derived node $\mathrm{derived}(i, t, xs)$ grades $\Grade{anonymous}$ under every $(\mathrm{wf}, \lab, \Pi)$;
+    \item[(b)] (\texttt{closed\us passes\us closureOk}) Conversely, for any host $\cH_{\cL}$, any derived part carrying a term $t$ with $T(t) \neq \varnothing$ never grades $\Grade{closed}$ at any evidence record $\sigma$ under $\mathrm{ok} := \mathrm{owesNothing}_T$.
+  \end{enumerate}
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For~(1), Proposition~\ref{prop:grade-link}(2) and \texttt{Log.Calculus.full\us endures} show that every derived node $\mathrm{derived}(i, u, xs) \in \downarrow R$ has $\llbracket u \rrbracket(\cdot, z)$ both $\Gamma$-certifiable from the record and $\sqsubseteq$-monotone (context $z$ is fixed and immaterial because record-certifiability implies determination). By~(b), pick one derived witness $m_0 = \mathrm{derived}(i_0, u_0, xs_0) \in \downarrow R$ to seed a finite conjunction folded across the list $\downarrow R$: ground nodes contribute $\mathrm{own} = \mathrm{true}$ (leaving the conjunction unchanged), while each derived node conjoins a $\Gamma$-certifiable, $\sqsubseteq$-monotone predicate, and finite conjunction preserves both record-certifiability (by stratum closure) and $\sqsubseteq$-monotonicity. By Proposition~\ref{prop:flattening} (and $m_0 \in \downarrow R$, making the leading seed conjunct redundant), the resulting claim is equivalent to $x \mapsto \forall r \in R,\, \mathrm{claim}_{(u, y) \mapsto \llbracket u \rrbracket(y, z)}(r, x)$. Because $\kappa$ is $\Gamma$-computable, cohesive along $\sqsubseteq$, and has $\Gamma$-decidable equality on $\cK$, the characterization of \emph{Factoring Trust} (\texttt{verifiable\us iff\us certifiable\us monotone}) converts record-certifiability and $\sqsubseteq$-monotonicity directly into enduring verifiability over $\kappa$ along $\sqsubseteq$.
+
+For~(2a), equip the oracle stratum $2^{(\cdot)}$ with the trivial one-element monoid and constantly-true log test (\texttt{oracleLang}), and take $t := \Once(\mathrm{atom}(\mathrm{program}((), (), \mathrm{whole})))$. Because the atom is written in the host language with a log-only test and wrapped in $\Once$, it calculates $T(t) = \varnothing$; yet at $\sigma = []$, no admitted attestation exists, so $\mathrm{est}_\Pi([], i, t) = \mathrm{false}$ and $g_{[]}(\mathrm{derived}(i, t, xs)) = \Grade{anonymous}$. Part~(2b) follows immediately from \texttt{closed\us passes\us closureOk}: closing requires $\mathrm{owesNothing}_T(t) = \mathrm{true}$, contradicting $T(t) \neq \varnothing$.
+\end{proof}
+
+Every hypothesis in Theorem~\ref{thm:coupling}(1) carries a distinct role. First, $\Dec_\Gamma$-closure under $\vee$ (\texttt{S.DecOr}) is inherited from \texttt{full\us endures} in \emph{Composing Trust} and is strictly stronger than disjunction closure of certifiable claims on arbitrary strata (though automatically satisfied at $\Delta^0_1$ and $2^{(\cdot)}$). Second, no deployed extension check enters: cohesion of the bare commitment map $\kappa$ along $\sqsubseteq$ suffices via the pullback verifier of \emph{Factoring Trust}. Third, the derived-part witness~(b) is load-bearing because an empty or all-ground closure flattens to the constantly-true predicate, which an arbitrary closed stratum need not certify without a base certifiable claim; similarly, the context inhabitant $z \in \cZ$ in~(c) is required solely to evaluate $\llbracket u \rrbracket(y, z)$ (the truth value itself is independent of $z$ since $T(u) = \varnothing$ implies $\Dcond$). Finally, note the two distinct growth relations bridged by Theorem~\ref{thm:coupling}(1): evidence accumulates under inclusion $\incleq$ to establish $\Stands_\sigma(R)$ (Proposition~\ref{prop:closure-claim-enduring}(3)), which in turn certifies that the flattened payload claim endures along the log's prefix growth $\sqsubseteq$. Section~\ref{subsec:dom-surety} instantiates this theorem concretely at $\Delta^0_1$ on a four-part software release.
 
 % ============================================================================
 \section{Domain Realizations and Worked Examples}\label{sec:domains}
