@@ -144,7 +144,9 @@ is wrong for this artifact.
   surety instance is not fully exposited, its empirical treatment is a
   follow-up paper, cited not included), the paper's own grades
   (`Evidence/Grades.lean`, with `Evidence/SelfInstance.lean` originally
-  generated from the legacy CSF draft's claim markers), one
+  generated from the legacy CSF draft's claim markers and retained as a
+  placeholder to regenerate for the final Papers 1--3 claim audit, or prune if
+  superseded, once Paper 3 is complete), one
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
   whose payloads are terms of the log's calculus (`Evidence/Endures.lean`;
   the release instance, at the computable stratum, in `Effective/Release.lean`).
