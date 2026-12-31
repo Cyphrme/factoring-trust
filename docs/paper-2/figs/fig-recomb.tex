@@ -19,21 +19,21 @@
   \node[f8b, align=center] at (2.95, 4.78)
     {(a) Distributive\\[-1pt]\normalfont\fontsize{7}{8.6}\selectfont (\texttt{AnswersCompose} $\iff \exists$ \texttt{NonOverRevealing} scheme)};
 
-  % Window strip [a, m) | [m, b)
+  % Window strip [a, k) | [k, b)
   \draw[line width=0.65pt, fill=black!6] (0.30, 3.45) rectangle (2.95, 3.92);
   \draw[line width=0.65pt, fill=black!12] (2.95, 3.45) rectangle (5.60, 3.92);
-  \node[f7] at (1.62, 3.68) {window $[a, m)$};
-  \node[f7] at (4.28, 3.68) {window $[m, b)$};
+  \node[f7] at (1.62, 3.68) {window $[a, k)$};
+  \node[f7] at (4.28, 3.68) {window $[k, b)$};
   \node[f7, anchor=south] at (0.30, 3.92) {$a$};
-  \node[f7, anchor=south] at (2.95, 3.92) {$m$};
+  \node[f7, anchor=south] at (2.95, 3.92) {$k$};
   \node[f7, anchor=south] at (5.60, 3.92) {$b$};
 
   % Answers v1, v2 (clear 0.35 cm horizontal gap between boxes)
   \node[sbox, minimum width=2.25cm] (a1) at (1.62, 2.40) {$[(a, s_1)] \mapsto v_1$};
-  \node[sbox, minimum width=2.25cm] (a2) at (4.28, 2.40) {$[(m, s_2)] \mapsto v_2$};
+  \node[sbox, minimum width=2.25cm] (a2) at (4.28, 2.40) {$[(k, s_2)] \mapsto v_2$};
 
   % Combined answer v
-  \node[sbox, minimum width=3.80cm] (ac) at (2.95, 1.02) {$[(a, s_1 \mathbin{+\!\!+} s_2)] \mapsto q(a, b)$};
+  \node[sbox, minimum width=4.30cm] (ac) at (2.95, 1.02) {$[(a, s_1 \mathbin{+\!\!+} s_2)] \mapsto \mathrm{ans}_q(a, s_1 \mathbin{+\!\!+} s_2)$};
 
   % Arrows in (a): clear vertical room so label never clips arrows
   \draw[->, line width=0.65pt, ftD] (1.62, 3.45) -- node[right, f7, text=black] {$q$} (a1.north);
@@ -53,13 +53,13 @@
   \node[f8b, align=center] at (10.55, 4.78)
     {(b) Algebraic / Holistic\\[-1pt]\normalfont\fontsize{7}{8.6}\selectfont (\texttt{NonOverRevealing} dropped)};
 
-  % Window strip [a, m) | [m, b)
+  % Window strip [a, k) | [k, b)
   \draw[line width=0.65pt, fill=black!6] (6.65, 3.45) rectangle (9.15, 3.92);
   \draw[line width=0.65pt, fill=black!12] (9.15, 3.45) rectangle (11.65, 3.92);
-  \node[f7] at (7.90, 3.68) {$[a, m)$};
-  \node[f7] at (10.40, 3.68) {$[m, b)$};
+  \node[f7] at (7.90, 3.68) {$[a, k)$};
+  \node[f7] at (10.40, 3.68) {$[k, b)$};
   \node[f7, anchor=south] at (6.65, 3.92) {$a$};
-  \node[f7, anchor=south] at (9.15, 3.92) {$m$};
+  \node[f7, anchor=south] at (9.15, 3.92) {$k$};
   \node[f7, anchor=south] at (11.65, 3.92) {$b$};
 
   % Richer summaries m1, m2 (clear horizontal gap between boxes)
