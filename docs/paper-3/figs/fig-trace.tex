@@ -1,6 +1,6 @@
 % fig-trace: Kernel-evaluated 8-part, 3-seed, 10-step closure trace from Evidence/Trace.lean.
 % Panel (a): dependency tree drawn at exact closeStep heights (closeStep_eq).
-% Panel (b): step-by-step trajectory of monotone distance d_sigma vs. attested-open count d^att_sigma.
+% Panel (b): step-by-step trajectory of antitone distance d_sigma vs. attested-open count d^att_sigma.
 % Total width ~13.4 cm (<= LMCS textwidth), height ~6.4 cm; Okabe-Ito palette, integer CM fonts.
 \begin{tikzpicture}[x=1cm, y=1cm, >=Latex, line cap=round, line join=round]
   \definecolor{ftD}{HTML}{0072B2}% blue (d^att / Prov)
@@ -46,8 +46,8 @@
   \draw[line width=0.7pt, black!70] (d8) -- (d6);
 
   % Step annotations beside derived nodes (zero collisions with edges or guides)
-  \node[f7, anchor=west, text=black!80, align=left] at (1.62, 1.62) {$\mathrm{a}_4@1$\\[-1.5pt]$\mathrm{c}_4@2$};
-  \node[f7, anchor=west, text=black!80] at (3.58, 2.40) {$\mathrm{a}_5@3,\,\mathrm{c}_5@5$};
+  \node[f7, anchor=west, text=black!80, align=left, fill=white, inner sep=1pt] at (1.62, 1.62) {$\mathrm{a}_4@1$\\[-1.5pt]$\mathrm{c}_4@2$};
+  \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (3.58, 2.40) {$\mathrm{a}_5@3,\,\mathrm{c}_5@5$};
   \node[f7, anchor=north, text=ftG, align=center] at (4.92, 3.26)
     {$\mathrm{c}_6@6$ (no-op)\\[-1pt]$\mathrm{a}_6@7$ (0 inputs)};
   \node[f7, anchor=west, text=black!80, fill=white, inner sep=1pt] at (2.63, 4.38) {$\mathrm{a}_7@4,\,\mathrm{c}_7@9$};
@@ -107,7 +107,7 @@
   }
   \node[f7, text=ftM, anchor=north east] at (\ox+10.50*\dx, \oy-0.84) {$\Stands$ ($k=10$)};
 
-  % Curve 1: Monotone distance d_sigma: (0,5)(1,5)(2,4)(3,4)(4,4)(5,3)(6,3)(7,2)(8,2)(9,1)(10,0)
+  % Curve 1: Antitone distance d_sigma: (0,5)(1,5)(2,4)(3,4)(4,4)(5,3)(6,3)(7,2)(8,2)(9,1)(10,0)
   \draw[ftM, line width=1.1pt]
     (\ox+0*\dx, \oy+5*\dy) -- (\ox+1*\dx, \oy+5*\dy) -- (\ox+2*\dx, \oy+4*\dy) --
     (\ox+3*\dx, \oy+4*\dy) -- (\ox+4*\dx, \oy+4*\dy) -- (\ox+5*\dx, \oy+3*\dy) --
