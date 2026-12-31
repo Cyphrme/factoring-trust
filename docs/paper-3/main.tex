@@ -637,20 +637,99 @@ Two subtleties keep Theorem~\ref{thm:bounded-sound} exact. First, because $\math
 \section{Presentation Faults and the Fault-Free Core}\label{sec:faults}
 % ============================================================================
 
-\subsection{Six named defects and content addressing}\label{subsec:flt-six}
-% Module: Evidence/Faults.lean.
-% Declarations: circularPart, shadowed, equivocal, unentailed, inflated,
-% accommodated, identified_no_naming_fault, collision_not_union_closed.
+Section~\ref{sec:admission} sorted closures past the provenance threshold into bounded versus defeasible classes and separated strikes from contradictions. We now audit the \emph{presentation} of a root list $R$ itself---the six named defects formalized in \texttt{Evidence.Faults}---establishing four structural properties: closure-wide identity $\Ident(R)$ eliminates all three naming faults at once (strictly one-way, preserving independent reproduction); naming collisions are non-local across root unions; grade inflation is curable while circular accommodation is durable and admitted-set invariant; and every per-part defect admits a unique greatest fault-free sub-list of roots.
 
-\subsection{Durability, curability, and the greatest fault-free core}\label{subsec:flt-core}
-% Module: Evidence/Faults.lean.
-% Declarations: accommodated_mono, inflated_anti, core, core_faultFree, core_greatest.
+\subsection{Six named defects, content addressing, and non-locality of collisions}\label{subsec:flt-six}
 
-\begin{thm}[Content-addressing immunity and greatest fault-free core]\label{thm:faults}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Evidence.identified\_no\_naming\_fault},
-\texttt{\footnotesize Evidence.core\_greatest}.
+Each defect is defined relative to its own audit datum, leaving the preceding sections completely independent of fault-specific parameters. Crucially, two defects are \emph{closure-wide} binary predicates on a root list $R$, whereas the remaining four are \emph{per-part} predicates $f : A \to 2$ lifted to $R$ by existential scan ($\exists m \in \downarrow R,\, f(m) = \mathrm{true}$).
+
+\begin{defi}[Six presentation faults and the decidable seal test]\label{def:six-faults}
+Fix $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, step-mode flag $\mathrm{pres}$, and decidable equality on $\mathrm{Payload}$ (for naming tests) and $\Lab$ (for grade inflation).
+\begin{enumerate}
+  \item \emph{Naming faults (three):}
+  \begin{itemize}
+    \item \emph{Circular} (per-part, \texttt{circularPart}): $\mathrm{circ}(m) :\iff \exists n \in \downarrow m,\; n \neq m \wedge \mathrm{id}(n) = \mathrm{id}(m)$ (a part resting on a structurally distinct descendant bearing its own tag; recall $A$ is inductively acyclic, so this catches naming cycles).
+    \item \emph{Shadowed} (closure-wide, \texttt{shadowed}): $\mathrm{Shad}(R) :\iff \exists m, n \in \downarrow R,\; \mathrm{seed}(m) = \mathrm{true} \wedge n \neq m \wedge \mathrm{id}(n) = \mathrm{id}(m)$ (a declared seed sharing its tag with any distinct part in $\downarrow R$).
+    \item \emph{Equivocal} (closure-wide, \texttt{equivocal}): $\mathrm{Equiv}(R)$ holds iff there exist $m, n \in \downarrow R$ with $m = \mathrm{derived}(i, p, xs)$, $n = \mathrm{derived}(i, q, ys)$, and $p \neq q$ (two derived parts sharing a tag with distinct payloads; inputs and ground nodes are ignored).
+  \end{itemize}
+  \item \emph{Step, grade, and confirmation faults (three, all per-part):}
+  \begin{itemize}
+    \item \emph{Unentailed} (\texttt{unentailedPart}): given a step checker $\entails : \mathrm{Payload} \times \mathrm{List}(A) \to 2$, $\mathrm{unent}(m) :\iff m = \mathrm{derived}(i, p, xs) \wedge \mathrm{pres}(p) = \mathrm{false} \wedge \entails(p, xs) = \mathrm{false}$.
+    \item \emph{Inflated} (\texttt{inflatedPart}): given asserted grades $\hat{g} : \mathbb{N} \to \mathrm{Option}(\GradeSet)$ at a presentation record $\sigma_a$, $\mathrm{infl}_{\sigma_a}(m) :\iff (\hat{g}(\mathrm{id}(m)) = \mathrm{some}\,b \wedge b \not\le g_{\sigma_a}(m))$ in the $\mathbf{3}+\mathbf{1}$ partial order $\le$ of Definition~\ref{def:grades}. Because $\Grade{given}$ is isolated under $\le$, $\mathrm{infl}_{\sigma_a}$ flags both claiming a higher grade along $\Grade{anonymous} < \Grade{attested} < \Grade{closed}$ (e.g., claiming $\Grade{closed}$ over $\Grade{attested}$) and any mismatch involving $\Grade{given}$ (claiming $\Grade{given}$ on a non-seed, or any non-$\Grade{given}$ grade on a seed).
+    \item \emph{Accommodated} (\texttt{accommodatedPart}): given $\mathrm{bf} : \mathrm{Signer} \times \mathbb{N} \to \mathrm{List}(\mathbb{N})$ recording which tags a signer's corroboration read, $\mathrm{acc}_\sigma(m)$ holds iff $m = \mathrm{derived}(i, p, xs)$ with $\mathrm{pres}(p) = \mathrm{true}$ and there exist an admitted corroboration $\mathrm{corr}(s, i) \in \sigma$ ($\Pi_{\mathrm{corr}}(s) = \mathrm{true}$), a tag $j \in \mathrm{bf}(s, i)$, and a presumptive part $n \in \downarrow xs$ strictly beneath $m$ ($n \in A_{\mathrm{pr}}$) with $\mathrm{id}(n) = j$.
+  \end{itemize}
+  \item \emph{Decidable seal test (\texttt{sealedB}):} Given a Boolean channel decider $\mathrm{open} : \Lab \to 2$, define $\mathrm{sealedB}_{\mathrm{open}}(m) :\iff m = \mathrm{derived}(i, p, xs) \wedge \mathrm{pres}(p) = \mathrm{true} \wedge \mathrm{open}(\lab(p)) = \mathrm{false}$.
+\end{enumerate}
+\end{defi}
+
+Note that $\mathrm{Contradicted}_\sigma(R)$ from Section~\ref{sec:admission} is intentionally omitted from Definition~\ref{def:six-faults}: a contradiction over a bounded part signals an inconsistency among declared seeds, step modes, and refuters without localizing a single presentation defect. Likewise, $\mathrm{acc}_\sigma$ fires only on presumptions corroborated from presumptions strictly beneath them: reading a declared seed beneath $m$ is never accommodation.
+
+\begin{thm}[Content-addressing immunity, alternative support, and collision non-locality]\label{thm:naming-faults}
+Assume decidable equality on $\mathrm{Payload}$ (\texttt{Evidence.Faults}).
+\begin{enumerate}
+  \item \emph{Unique tags rule out all naming faults (\texttt{identified\us no\us naming\us fault}):} For every root list $R \in \mathrm{List}(A)$,
+  \[
+    \Ident(R) \;\implies\; \mathrm{Shad}(R) = \mathrm{false} \;\wedge\; \mathrm{Equiv}(R) = \mathrm{false} \;\wedge\; \neg\exists m \in \downarrow R,\; \mathrm{circ}(m) = \mathrm{true}.
+  \]
+  \item \emph{Strict non-invertibility and alternative support:} The converse of~(1) fails. Over $\mathrm{Payload} = \mathrm{Bool}$, the root list
+  \[
+    R_{\mathrm{alt}} := \bigl[\mathrm{derived}\bigl(5, \mathrm{false}, [\mathrm{derived}(2, \mathrm{false}, []),\, \mathrm{derived}(2, \mathrm{false}, [\mathrm{ground}(0, \mathrm{true})])]\bigr)\bigr]
+  \]
+  satisfies $\neg\Ident(R_{\mathrm{alt}})$ while triggering none of $\mathrm{Shad}$, $\mathrm{Equiv}$, or $\mathrm{circ}$ (\texttt{alternative\us not\us fault}).
+  \item \emph{Standing on seeds does not exclude tag circularity:} Over $\mathrm{Payload} = \Lab = \mathrm{Bool}$ and $\mathrm{Signer} = \mathrm{Unit}$ (with $\mathrm{wf} = \mathrm{ok} = \mathrm{const}\,\mathrm{true}$, $\lab = \mathrm{id}$, $\Pi = (\mathrm{const}\,\mathrm{true}, \mathrm{const}\,\mathrm{true})$), the root $m_{\mathrm{loop}} := \mathrm{derived}(3, \mathrm{false}, [\mathrm{derived}(3, \mathrm{false}, [])])$ satisfies $\Stands_\sigma([m_{\mathrm{loop}}])$ at $\sigma = [\mathrm{att}((), 3, \mathrm{false}), \mathrm{corr}((), 3)]$ while exhibiting $\mathrm{circ}(m_{\mathrm{loop}}) = \mathrm{true}$ (\texttt{circular\us example}).
+  \item \emph{Collisions are non-local across root unions:} Over $\mathrm{Payload} = \mathrm{Bool}$, the singleton root lists $[\mathrm{ground}(1, \mathrm{true})]$ and $[\mathrm{derived}(1, \mathrm{false}, [])]$ each satisfy $\mathrm{Shad} = \mathrm{false}$, yet their union $[\mathrm{ground}(1, \mathrm{true}), \mathrm{derived}(1, \mathrm{false}, [])]$ satisfies $\mathrm{Shad} = \mathrm{true}$ (\texttt{collision\us not\us union\us closed}).
+\end{enumerate}
 \end{thm}
+
+\begin{proof}
+For~(1), suppose $\Ident(R)$ holds. If $\mathrm{Shad}(R) = \mathrm{true}$, there exist $m, n \in \downarrow R$ with $n \neq m$ and $\mathrm{id}(n) = \mathrm{id}(m)$, contradicting $\Ident(R)$. If $\mathrm{Equiv}(R) = \mathrm{true}$, there exist derived $m = \mathrm{derived}(i, p, xs)$ and $n = \mathrm{derived}(i, q, ys)$ in $\downarrow R$ with $p \neq q$; $\Ident(R)$ forces $m = n$, hence $p = q$, a contradiction. If $m \in \downarrow R$ has $\mathrm{circ}(m) = \mathrm{true}$, there exists $n \in \downarrow m \subseteq \downarrow R$ with $n \neq m$ and $\mathrm{id}(n) = \mathrm{id}(m)$, again contradicting $\Ident(R)$.
+
+For~(2), both children of tag~$5$ in $R_{\mathrm{alt}}$ share tag~$2$ and payload $\mathrm{false}$ yet have unequal input lists ($[] \neq [\mathrm{ground}(0, \mathrm{true})]$), violating $\Ident(R_{\mathrm{alt}})$; however, tag~$2$ matches no seed (ruling out $\mathrm{Shad}$), both derived nodes at tag~$2$ carry equal payload $\mathrm{false}$ (ruling out $\mathrm{Equiv}$), and neither sits inside the other's dependency closure (ruling out $\mathrm{circ}$). For~(3), $\sigma$ establishes and corroborates tag~$3$, closing both nodes of $m_{\mathrm{loop}}$ (so $\Surf_\sigma([m_{\mathrm{loop}}]) = []$), yet the inner node sits in $\downarrow m_{\mathrm{loop}}$ with the same tag~$3$ and different inputs. Part~(4) holds directly: each singleton closure has one element, while the union contains both $\mathrm{ground}(1, \mathrm{true})$ and $\mathrm{derived}(1, \mathrm{false}, [])$ at tag~$1$.
+\end{proof}
+
+Four practical consequences follow directly from Theorem~\ref{thm:naming-faults}. First, global content addressing---deriving each part's tag as a collision-resistant digest of its payload and input tags, as in Nix~\cite{dolstra-2004} or Git---supplies $\Ident(R)$ across arbitrary closures up to a hash collision (an external architectural reading, unmechanized in Lean) and thereby eliminates all three naming faults at once. Second, part~(2) distinguishes \emph{independent reproduction} (same tag and payload reached from distinct input derivations, which is alternative support rather than equivocation) from genuine payload conflict (a second structural gap in the converse of~(1) arises from a sibling undeclared leaf colliding with a derived part, excluded separately past $\Prov$ by Proposition~\ref{prop:bounded-defeasible-split}(2)). Third, part~(3) confirms that $\Stands_\sigma(R)$ does not enforce $\Ident(R)$: evidence keyed to tag~$3$ simultaneously closes both structurally distinct nodes of $m_{\mathrm{loop}}$. Fourth, part~(4) formalizes dependency confusion, namespace squatting, and bill-of-materials merge attacks: two independently clean root lists can collide when composed (the same non-union-closure argument applies elementarily to $\mathrm{Equiv}$ via $[\mathrm{derived}(1, \mathrm{false}, [])]$ and $[\mathrm{derived}(1, \mathrm{true}, [])]$, though Lean mechanizes the witness specifically for $\mathrm{Shad}$).
+
+\subsection{Durability, curability, seal decidability, and the greatest fault-free core}\label{subsec:flt-core}
+
+As evidence accumulates along $\incleq$, grade inflation and circular accommodation move in opposite directions (\texttt{Evidence.Faults}: \texttt{inflated\us anti}, \texttt{accommodated\us mono}, \texttt{accommodatedPart\us eq\us of\us admitted\us iff}, \texttt{sealedB\us iff}).
+
+\begin{prop}[Curability of inflation, durability of accommodation, and seal decidability]\label{prop:fault-dynamics}
+Fix $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, step mode $\mathrm{pres}$, and refutation channel $\refch$.
+\begin{enumerate}
+  \item \emph{Inflation only cures (\texttt{inflated\us anti}):} For any asserted grades $\hat{g}$, records $\sigma \incleq \sigma'$, and part $m \in A$, if $\mathrm{infl}_{\sigma'}(m) = \mathrm{true}$, then $\mathrm{infl}_\sigma(m) = \mathrm{true}$. Moreover, inflation occurs concretely as \emph{authority}: in Example~\ref{exa:worked-spine}, asserting $\hat{g}(1) = \mathrm{some}\,\Grade{closed}$ at $\sigma_1$ flags $\mathrm{infl}_{\sigma_1}(\mathsf{obs}) = \mathrm{true}$ while $g_{\sigma_1}(\mathsf{obs}) = \Grade{attested}$ (\texttt{authority\us example}).
+  \item \emph{Accommodation endures and is admitted-set invariant:} For any $\mathrm{bf}$ and $m \in A$, if $\sigma \incleq \sigma'$ and $\mathrm{acc}_\sigma(m) = \mathrm{true}$, then $\mathrm{acc}_{\sigma'}(m) = \mathrm{true}$ (\texttt{accommodated\us mono}); furthermore, $\mathrm{acc}_{\sigma_1}(m) = \mathrm{acc}_{\sigma_2}(m)$ whenever $\sigma_1, \sigma_2$ share the same set of $\Pi$-admitted items (\texttt{accommodatedPart\us eq\us of\us admitted\us iff}). Reading only a declared seed beneath $m$ does not trigger accommodation (\texttt{accommodation\us example}).
+  \item \emph{Deciding the seal (\texttt{sealedB\us iff}):} Suppose $\mathrm{open} : \Lab \to 2$ is coherent with $\refch$:
+  \[
+    \forall x \in \Lab,\qquad \mathrm{open}(x) = \mathrm{true} \;\Longleftrightarrow\; \exists \ell \in \Lab,\; \refch(\ell, x) = \mathrm{true}.
+  \]
+  Then for every part $m \in A$, $\mathrm{sealedB}_{\mathrm{open}}(m) = \mathrm{true}$ iff $m$ is sealed (Definition~\ref{def:refutation-sort}).
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+For~(1), suppose $\hat{g}(\mathrm{id}(m)) = \mathrm{some}\,b$ and $b \not\le g_{\sigma'}(m)$. By grade monotonicity (Proposition~\ref{prop:weakest-link}(3)), $g_\sigma(m) \le g_{\sigma'}(m)$; if $b \le g_\sigma(m)$ held, transitivity of $\le$ on $\GradeSet$ would give $b \le g_{\sigma'}(m)$, a contradiction. Hence $\mathrm{infl}_\sigma(m) = \mathrm{true}$. For~(2), on a derived presumption $\mathrm{derived}(i, p, xs)$, $\mathrm{acc}_\sigma(m)$ is an existential scan over $\Pi$-admitted corroborations in $\sigma$, which persists under $\sigma \incleq \sigma'$ and depends solely on the $\Pi$-admitted item set by the base scan lemma of Theorem~\ref{thm:admitted-invariance}; on ground nodes $\mathrm{acc}_\sigma$ is constantly $\mathrm{false}$. In \texttt{accommodation\us example}, corroborating a presumption $\mathrm{derived}(4, \mathrm{true}, [\mathsf{obs}, \mathsf{axiom}_0])$ by reading tag~$1$ ($\mathsf{obs} \in A_{\mathrm{pr}}$) triggers $\mathrm{acc} = \mathrm{true}$, whereas reading tag~$0$ ($\mathsf{axiom}_0 \notin A_{\mathrm{pr}}$) yields $\mathrm{acc} = \mathrm{false}$. For~(3), both predicates are false on ground nodes; on $\mathrm{derived}(i, p, xs)$, coherence turns $\mathrm{open}(\lab(p)) = \mathrm{false}$ directly into $\forall \ell,\, \refch(\ell, \lab(p)) = \mathrm{false}$.
+\end{proof}
+
+Proposition~\ref{prop:fault-dynamics} separates two distinct scientific and engineering failure modes. Claiming closure prematurely over bare attestation (authority hype, $\mathrm{infl}$) is \emph{curable}: later corroboration can close the gap, so auditing inflation requires retaining the historical presentation record $\sigma_a$. Circular confirmation---corroborating a presumption using another presumption beneath it, as in benchmark contamination or circular validation ($\mathrm{acc}$)---is \emph{permanently durable} on an erasure-free evidence record and immune to reordering or unadmitted floods.
+
+Finally, for any \emph{per-part} Boolean property $o : A \to 2$ (including any finite conjunction of $\neg\mathrm{circ}$, $\neg\mathrm{unent}$, $\neg\mathrm{infl}_{\sigma_a}$, $\neg\mathrm{acc}_\sigma$, and $\neg\mathrm{sealedB}_{\mathrm{open}}$), filtering out every root whose closure contains a failing part yields the unique greatest fault-free sub-list of roots (\texttt{Evidence.Faults}: \texttt{core}, \texttt{core\us faultFree}, \texttt{core\us greatest}).
+
+\begin{thm}[Greatest fault-free core for per-part tests]\label{thm:core}
+For any per-part Boolean test $o : A \to 2$ and root list $R \in \mathrm{List}(A)$, define
+\[
+  \mathrm{core}_o(R) \;:=\; \bigl[r \in R : \forall m \in \downarrow r,\; o(m) = \mathrm{true}\bigr].
+\]
+\begin{enumerate}
+  \item \emph{Fault-free:} Every part $m \in \downarrow\mathrm{core}_o(R)$ satisfies $o(m) = \mathrm{true}$.
+  \item \emph{Greatest:} For every root list $R' \subseteq R$ such that every $m \in \downarrow R'$ satisfies $o(m) = \mathrm{true}$, we have $R' \subseteq \mathrm{core}_o(R)$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For~(1), any $m \in \downarrow\mathrm{core}_o(R)$ lies in $\downarrow r$ for some $r \in \mathrm{core}_o(R)$, which satisfies $o(m) = \mathrm{true}$ by definition of the filter. For~(2), given $r \in R'$ and $m \in \downarrow r$, we have $m \in \downarrow R'$, hence $o(m) = \mathrm{true}$; since $r \in R' \subseteq R$, $r$ passes the filter and belongs to $\mathrm{core}_o(R)$.
+\end{proof}
+
+Crucially, Theorem~\ref{thm:core} does \emph{not} extend to the closure-wide collision faults $\mathrm{Shad}$ and $\mathrm{Equiv}$: by Theorem~\ref{thm:naming-faults}(4), two individually collision-free roots can collide when combined, so a root list $R$ can admit two incomparable maximal collision-free sub-lists with no unique greatest collision-free core. Removing collision faults requires either resolving collisions globally or enforcing $\Ident(R)$ (Theorem~\ref{thm:naming-faults}(1)).
 
 % ============================================================================
 \section{Coupling Evidence to Calculated Types}\label{sec:coupling}
