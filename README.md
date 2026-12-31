@@ -19,7 +19,7 @@ cohesion on the commitment map, and demanding enduring verification of every
 entry's presence forces erasure-free state evolution (*monimographs*) on
 entry-bearing records.
 
-The compiled Paper 1 manuscript is at [`factoring-trust.pdf`](factoring-trust.pdf).
+The compiled manuscripts are at [`factoring-trust.pdf`](factoring-trust.pdf) (Paper 1) and [`composing-trust.pdf`](composing-trust.pdf) (Paper 2).
 
 ## Research program
 
@@ -27,9 +27,9 @@ All three papers in the series share a single unified Lean 4 workspace:
 
 | Paper | Status | Scope | Lean libraries |
 | :--- | :--- | :--- | :--- |
-| **Paper 1:** *Factoring Trust: An Exact Representation of Verification* | Preprint ready ([`factoring-trust.pdf`](factoring-trust.pdf), [`docs/paper-1/`](docs/paper-1/)) | Semantic model, cohesion & preimage collision extraction, characterization ($\mathsf{D} \cap \mathsf{C} \cap \mathsf{M}$), eight-setting representation & Boolean rank three, $\Delta^0_1$ completeness, Erasure (*monimographs*), structural transport ($\blacklozenge$ reflector, $\Delta^0_1$ adjoint asymmetry, Refutation, Design/Least Owed, Conservation), three-field coincidences, and formal transparency-log case study (gossip, monitoring, down-linearity characterization, revocation). | `Core/Foundation/`, `Core/Given/`, `Core/Maps/` (`Exits`, `Design`, `DesignReduction`, `Reindex`), `Log/` (`Equivocation`, `ListModel`), `Effective/` (`Computable`, `NonCertifiable`, `Profiles`, `NoBestRepair`, `Adequacy`) |
-| **Paper 2:** *Compositional Claim Calculi and Bounded-Width Log Proofs* | Mechanized; manuscript planned | Log fold host, typed claim calculus (soundness, forcedness, optimality, incompleteness), bounded-summary queries, polylogarithmic window schemes, and exact recombination boundary theorem. | `Core/Maps/` (`Formers`, `Calculus`, `Image`), `Log/` (`Calculus`, `Indexed`, `Window*`, `Boundary*`, `Consistency`, `Width`), `Effective/Language.lean` |
-| **Paper 3:** *Provenance Closures and Defeasible Admission* | Mechanized; manuscript planned | Evidence records, seed grounding, provenance threshold, bounded vs. defeasible admission, fault-free core, and artifact-provenance / release instances. | `Evidence/`, `Effective/Release.lean` |
+| **Paper 1:** *Factoring Trust: An Exact Representation of Verification* | Preprint ready ([`factoring-trust.pdf`](factoring-trust.pdf), [`docs/paper-1/`](docs/paper-1/)) | Semantic model, cohesion & preimage collision extraction, characterization ($\mathsf{D} \cap \mathsf{C} \cap \mathsf{M}$), eight-setting representation & Boolean rank three, $\Delta^0_1$ completeness, Erasure (*monimographs*), structural transport ($\blacklozenge$ reflector, $\Delta^0_1$ adjoint asymmetry, Refutation, Design/Least Owed, Conservation), three-field coincidences, and formal transparency-log case study (gossip, monitoring, down-linearity characterization, revocation). | `Core/Foundation/`, `Core/Given/`, `Core/Maps/` (`Exits`, `Design`, `DesignReduction`, `Reindex`, `AtTheLog`), `Log/` (`Equivocation`, `ListModel`, `Witnesses`), `Effective/` (`Computable`, `NonCertifiable`, `Profiles`, `Necessity`, `Pins`, `NoBestRepair`, `Adequacy`, `Conservation`) |
+| **Paper 2:** *Composing Trust: A Claim Calculus, Cross-Log Carrying, and Bounded Certificates* | Preprint ready ([`composing-trust.pdf`](composing-trust.pdf), [`docs/paper-2/`](docs/paper-2/)) | Monimic claim calculus (soundness, forcedness, optimality, incompleteness, $\Delta^0_1$ complete language), cross-log commitment carrying and image-soundness (`Image`, `Lifting`, `OffImage`), distributive recombining window schemes (`BoundaryIff`), confluent compact-range consistency proofs, and bounded-width point openings (`Width`). | `Core/Maps/` (`Formers`, `Calculus`, `Image`, `AtTheLog`), `Log/` (`Fold`, `QueryProof`, `Calculus`, `Indexed`, `Window*`, `Boundary*`, `CompactRange`, `Consistency`, `Width`, `OffImage`), `Effective/` (`Connectives`, `Language`, `Lifting`, `NormalForm`, `Profiles`) |
+| **Paper 3:** *Grounding Trust: Provenance Closures and Defeasible Admission* | Mechanized; manuscript in preparation ([`docs/paper-3/`](docs/paper-3/)) | Evidence records, admitted-set invariance, seed grounding, provenance threshold, bounded vs. defeasible admission, presentation faults & fault-free core, and artifact-provenance / release instances. | `Evidence/`, `Effective/Release.lean`, `Effective/NormalForm.lean` |
 
 ## Repository layout
 
@@ -51,6 +51,8 @@ ranks checked by the build:
   and the core import closure (`Core/Foundation/`).
 - `factoring-trust.pdf`, `docs/paper-1/`: Paper 1 compiled PDF, LaTeX source
   (`lmcs.cls`), TikZ figures, bibliography, and `Makefile`.
+- `composing-trust.pdf`, `docs/paper-2/`: Paper 2 compiled PDF, LaTeX source
+  (`lmcs.cls`), TikZ figures, bibliography, and `Makefile`.
 
 ## Building and verifying
 
@@ -69,18 +71,18 @@ any project module declares a custom axiom (beyond Lean's standard `propext`,
 (`opaque`, `unsafe`, `@[extern]`, `@[implemented_by]`), violates rank ordering,
 or pulls Mathlib into `Core`, `Log`, or `Evidence`.
 
-### Paper 1 (LaTeX / LMCS)
+### Papers (LaTeX / LMCS)
 
-Compile `docs/paper-1/main.pdf` or build a standalone arXiv source archive
-(`docs/paper-1/arxiv-bundle.tar.gz`):
+Compile Paper 1 or Paper 2 and build standalone arXiv source archives
+(`arxiv-bundle.tar.gz`):
 
 ```sh
-nix-shell --run "make -C docs/paper-1"
-nix-shell --run "make -C docs/paper-1 arxiv-bundle"
+nix-shell --run "make -C docs/paper-1 && make -C docs/paper-1 arxiv-bundle"
+nix-shell --run "make -C docs/paper-2 && make -C docs/paper-2 arxiv-bundle"
 ```
 
 ## License
 
 The Lean 4 formalization is licensed under the Apache License, Version 2.0
-([`LICENSE`](LICENSE)). The manuscript (`docs/paper-1/`, `factoring-trust.pdf`)
-is licensed under CC BY 4.0.
+([`LICENSE`](LICENSE)). The manuscripts (`docs/paper-1/`, `docs/paper-2/`,
+`factoring-trust.pdf`, `composing-trust.pdf`) are licensed under CC BY 4.0.
