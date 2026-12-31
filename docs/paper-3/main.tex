@@ -426,30 +426,157 @@ Part~(1) is witnessed by two single-step artifacts over the same seed $\mathrm{g
 \section{Admission, Refutation, and the Bounded/Defeasible Split}\label{sec:admission}
 % ============================================================================
 
-\subsection{Entailed versus presumed steps as forced structural endpoints}\label{subsec:adm-modes}
-% Module: Evidence/Premises.lean.
-% Declarations: SomePart, AllParts, defeasibleStep, Bounded, Defeasible,
-% not_bounded_and_defeasible, bounded_or_defeasible_of_provenanceThreshold,
-% neither_iff, admission_kept, bounded_admission_kept.
-% Framing: Bounded (entailed from below: sound, zero false acceptances, categorical
-% mode) and Defeasible (held provisionally until refuted from above: complete, zero
-% false refutations, scientific/hypothetical mode) are the two forced one-sided
-% undominated endpoints corresponding to Paper 1's best repairs of determination
-% (Factoring.det_below, Factoring.det_above)---not an ad hoc taxonomy. Contrast
-% undeclared leaves (ground i false, neither_iff, ground_never_closed: hidden dogma)
-% against declared, least, inspectable seeds (seeds_least).
+Sections~\ref{sec:records} and~\ref{sec:grounding} accounted for whether every non-seed part of a closure is attested and corroborated, without asking \emph{by what rule} each derived step was admitted. This section develops the two-mode theory of admission and refutation: first proving semantically why exactly two one-sided admission rules are forced by Pareto undominance and sorted by Write-once (\texttt{Core.Maps.Exits}), then lifting that split to dependency closures over evidence records (\texttt{Evidence.Premises}) and proving semantic validity for sound bounded closures (\texttt{Evidence.BoundedSound}).
+
+\subsection{Forced structural endpoints: leaf exhaustion and Write-once}\label{subsec:adm-writeonce}
+
+Suppose a verifier observes a record $x \in \cX$ (evolving under reflexive growth $\rightsquigarrow$) while a hidden context $z \in \cZ$ remains outside the record, constrained only by a compatibility relation writing $z \in \cZ_x$ when context $z$ is compatible with record $x$ (in Lean, a relation $E : \cX \to \cZ \to \mathrm{Prop}$; total compatibility $\cZ_x = \cZ$ recovers the unconstrained model of \emph{Factoring Trust}~\cite{deherrera-collier-paper1}). Given a claim $\varphi : \cX \times \cZ \to 2$ that the record alone may not determine, any record-only admission rule $A : \cX \to 2$ faces a trade-off between two compatible-pair error sets:
+\begin{align*}
+  \mathrm{FA}(A) &:= \{(x, z) : z \in \cZ_x \wedge A(x) \wedge \neg\varphi(x, z)\}, \\
+  \mathrm{FR}(A) &:= \{(x, z) : z \in \cZ_x \wedge \neg A(x) \wedge \varphi(x, z)\}.
+\end{align*}
+Rule $A$ is \emph{sound} (\texttt{AdmitSound}) if $\mathrm{FA}(A) = \varnothing$, \emph{complete} (\texttt{AdmitComplete}) if $\mathrm{FR}(A) = \varnothing$, and \emph{Pareto-undominated} (\texttt{Undominated}) if every rule $B : \cX \to 2$ with $\mathrm{FA}(B) \subseteq \mathrm{FA}(A)$ and $\mathrm{FR}(B) \subseteq \mathrm{FR}(A)$ satisfies $\mathrm{FA}(A) \subseteq \mathrm{FA}(B)$ and $\mathrm{FR}(A) \subseteq \mathrm{FR}(B)$. For record-independent world content $\psi : \cZ \to 2$, define two canonical record-only claims on $\cX \times \mathrm{Unit}$:
+\[
+  \mathrm{entailed}(x) :\Longleftrightarrow \forall z \in \cZ_x,\; \psi(z),
+  \qquad
+  \mathrm{unrefuted}(x) :\Longleftrightarrow \exists z \in \cZ_x,\; \psi(z).
+\]
+The following theorem (\texttt{Core.Maps.Exits}: \texttt{undominated\us iff}, \texttt{sound\us undominated\us iff}, \texttt{complete\us undominated\us iff}, \texttt{kept\us iff}, \texttt{writeOnce\us sorts\us admission}, and \texttt{unrefuted\us not\us kept}) shows that these two rules are forced as the unique one-sided Pareto endpoints and cleanly sorted by Write-once persistence.
+
+\begin{thm}[Leaf exhaustion and Write-once admission sorting]\label{thm:writeonce-endpoints}
+Let $\cZ_x \subseteq \cZ$ be a compatibility relation on $(\cX, \rightsquigarrow)$.
+\begin{enumerate}
+  \item \emph{Pareto undominance and forced endpoints:} Assume every record is compatible with at least one context ($\forall x \in \cX,\, \cZ_x \neq \varnothing$). For any claim $\varphi : \cX \times \cZ \to 2$ and rule $A : \cX \to 2$:
+  \begin{enumerate}
+    \item[(a)] $A$ is undominated iff $(\forall x,\, (\forall z \in \cZ_x,\, \varphi(x, z)) \implies A(x))$ and $(\forall x,\, A(x) \implies \exists z \in \cZ_x,\, \varphi(x, z))$;
+    \item[(b)] $A$ is sound and undominated iff $A(x) \iff \forall z \in \cZ_x,\, \varphi(x, z)$;
+    \item[(c)] $A$ is complete and undominated iff $A(x) \iff \exists z \in \cZ_x,\, \varphi(x, z)$.
+  \end{enumerate}
+  In particular, for record-independent content $\psi : \cZ \to 2$, $\mathrm{entailed}$ is the unique sound undominated rule and $\mathrm{unrefuted}$ is the unique complete undominated rule.
+  \item \emph{Write-once persistence:} For any record-only claim $A : \cX \times \mathrm{Unit} \to 2$, an unchecked write-once admission endures at the oracle over $\kappa = \mathrm{id}$ iff $A$ is monotone: $\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \mathrm{id}}(A) \iff A \in \Mcond$. Whenever growth only narrows compatible worlds ($x \rightsquigarrow x' \implies \cZ_{x'} \subseteq \cZ_x$), for every $\psi : \cZ \to 2$:
+  \begin{gather*}
+    \Ver^{\rightsquigarrow}_{2^{(\cdot)}, \mathrm{id}}(\mathrm{entailed}) \\
+    \text{and}\quad
+    \Bigl(\Ver^{\rightsquigarrow}_{2^{(\cdot)}, \mathrm{id}}(\mathrm{unrefuted}) \;\Longleftrightarrow\; \forall x \rightsquigarrow x',\; \mathrm{unrefuted}(x) \implies \mathrm{unrefuted}(x')\Bigr).
+  \end{gather*}
+  Moreover, endurance of $\mathrm{unrefuted}$ fails non-vacuously on a two-state growth where the later record rules out the sole world satisfying $\psi$.
+\end{enumerate}
+\end{thm}
+
+Both hypotheses of Theorem~\ref{thm:writeonce-endpoints} are load-bearing. Without $\cZ_x \neq \varnothing$, an incompatible record has $\mathrm{FA} = \mathrm{FR} = \varnothing$ regardless of $A(x)$, breaking the uniqueness characterizations in~(1a)--(1c); without growth-narrowing $\cZ_{x'} \subseteq \cZ_x$, growth could re-introduce ruled-out worlds and overturn an entailed conclusion. Under total compatibility $\cZ_x = \cZ$, the endpoints of~(1) reduce to the Galois adjoints $\pi^*\forall_\pi\varphi \le \varphi \le \pi^*\exists_\pi\varphi$ of \emph{Factoring Trust} (\texttt{det\us below}, \texttt{det\us above}).
+
+Theorem~\ref{thm:writeonce-endpoints} establishes why the distinction between deductive admission (sound, zero false acceptances, kept for good) and defeasible admission (complete, zero false rejections, kept only until refuted) is structurally forced rather than an ad hoc taxonomy. We now lift this dichotomy to dependency closures via an explicit syntactic step-mode annotation, where \texttt{Evidence.Premises} directly invokes part~(2) (\texttt{kept\us iff}) to prove endurance of non-struck admissions.
+
+\subsection{Step modes, bounded versus defeasible closures, and Agrippa's trilemma}\label{subsec:adm-modes}
+
+Over a root list $R$, every global closure condition takes the universal form $\forall_R(P) :\iff \forall m \in \downarrow R,\, P(m)$ (\texttt{AllParts}, hereditary downward to $[m]$ for $m \in \downarrow R$ by \texttt{AllParts.of\us mem}), and every defect or trigger takes the existential form $\exists_R(P) :\iff \exists m \in \downarrow R,\, P(m)$ (\texttt{SomePart}, hereditary upward from $[m]$ to $R$ by \texttt{SomePart.of\us mem}, and decided by the Boolean scan $(\downarrow R).\mathrm{any}(f)$ whenever $P(m) \equiv (f(m) = \mathrm{true})$ by \texttt{somePart\us iff\us any}).
+
+\begin{defi}[Step mode and the bounded/defeasible classes]\label{def:bounded-defeasible}
+Fix a domain-supplied step-mode flag $\mathrm{pres} : \mathrm{Payload} \to 2$ (\texttt{defeasibleStep}) marking derived steps admitted as presumptions (hypotheses or empirical observations kept while unrefuted) rather than offered as entailed deductions. Define on parts $m \in A$:
+\begin{itemize}
+  \item $m \in A_{\mathrm{pr}}$ (\texttt{defeasiblePart}) iff $m = \mathrm{derived}(i, p, xs)$ with $\mathrm{pres}(p) = \mathrm{true}$ (a ground node is never presumptive; a zero-input derived step with $\mathrm{pres}(p) = \mathrm{true}$ is a \emph{presumption with no inputs}, not a ground premise);
+  \item $\mathrm{boundedPart}(m)$ equals $s$ on $\mathrm{ground}(i, s)$ (so declared seeds are bounded and undeclared leaves are \emph{not}) and $\neg\mathrm{pres}(p)$ on $\mathrm{derived}(i, p, xs)$.
+\end{itemize}
+Lift these to a finite root list $R$ via the closure quantifiers (\texttt{Evidence.Premises}):
+\begin{align*}
+  \Bounded(R) &:\Longleftrightarrow \forall m \in \downarrow R,\; \mathrm{boundedPart}(m) = \mathrm{true}, \\
+  \Defeasible(R) &:\Longleftrightarrow \exists m \in \downarrow R,\; m \in A_{\mathrm{pr}}.
+\end{align*}
+\end{defi}
+
+\begin{prop}[Exclusivity, exhaustiveness past the gate, and orthogonality]\label{prop:bounded-defeasible-split}
+Fix domain checks $(\mathrm{wf}, \lab)$, policy $\Pi$, step mode $\mathrm{pres}$, evidence record $\sigma$, and root list $R \in \mathrm{List}(A)$ (\texttt{Evidence.Premises}).
+\begin{enumerate}
+  \item \emph{Exclusivity and the concealed-leaf gap:} $\neg(\Bounded(R) \wedge \Defeasible(R))$ unconditionally. Moreover, $R$ falls into \emph{neither} class if and only if $\downarrow R$ contains an undeclared leaf and no presumption (\texttt{neither\us iff}):
+  \begin{align*}
+    \bigl(\neg\Bounded(R) \wedge \neg\Defeasible(R)\bigr) \;\Longleftrightarrow\;&\;
+    \bigl(\exists m \in \downarrow R,\; \exists i,\; m = \mathrm{ground}(i, \mathrm{false})\bigr) \\
+    &\wedge\; \neg\Defeasible(R).
+  \end{align*}
+  \item \emph{Downward heredity and exhaustiveness past the gate:} If $\Prov_\sigma(R)$ holds, then every ground node in $\downarrow R$ is a declared seed (\texttt{leaves\us are\us givens}), $\Prov_\sigma([m])$ holds for every $m \in \downarrow R$ (\texttt{provenanceThreshold\us of\us mem}), and therefore $\Bounded(R) \vee \Defeasible(R)$ (\texttt{bounded\us or\us defeasible\us of\us provenanceThreshold}).
+  \item \emph{Orthogonality to content and grades:} Admission class is read off $\mathrm{pres}$, never off payload content (a mathematical conjecture over a formal seed admitted with $\mathrm{pres} = \mathrm{true}$ is $\Defeasible$ and not $\Bounded$, \texttt{Evidence.Worked.conjecture\us defeasible}), and is independent of provenance grades (an entailed step and a presumed step can both classify $\Grade{closed}$ at the exact same record, \texttt{defeasible\us not\us graded}).
+\end{enumerate}
+\end{prop}
+
+Note two boundary details of Definition~\ref{def:bounded-defeasible}: the empty root list $[]$ is vacuously $\Bounded$, whereas a closure holding \emph{both} an undeclared leaf and a presumption is $\Defeasible$ (not ``neither''). Note also the sharp contrast between Proposition~\ref{prop:weakest-link}(2) and Proposition~\ref{prop:bounded-defeasible-split}(2): although $\Prov_\sigma$ is not readable from the roots alone, once $\Prov_\sigma(R)$ holds it \emph{does} restrict downward to every sub-closure $[m]$ beneath $R$.
+
+Proposition~\ref{prop:bounded-defeasible-split} gives a mechanical reading of Agrippa's trilemma over acyclic justification graphs. Every finite DAG terminates at leaves. An undeclared leaf $\mathrm{ground}(i, \mathrm{false})$ is the exact structural anatomy of hidden dogma: it carries no payload to attest or corroborate, never closes (\texttt{ground\us never\us closed}), and creates the unclassified gap $\neg\Bounded \wedge \neg\Defeasible$ (\texttt{neither\us iff}). Crossing the provenance threshold eliminates undeclared leaves (\texttt{leaves\us are\us givens}), ensuring that every chain stops only at declared, least, inspectable seeds (Theorem~\ref{thm:grounding}) and partitioning all remaining closures cleanly into $\Bounded$ (deductive) versus $\Defeasible$ (presumptive).
 
 \subsection{Refutation sorting, the seal, and bounded soundness}\label{subsec:adm-sort}
-% Modules: Evidence/Premises.lean, Evidence/BoundedSound.lean.
-% Declarations: Struck, Contradicted, strikes_or_contradicts, Sealed,
-% sealedPart_never_refuted, strikeable_iff_of_provenanceThreshold,
-% claim_of_sound_steps, bounded_sound_valid.
 
-\begin{thm}[Refutation sorting and bounded validity]\label{thm:sort}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:} \texttt{\footnotesize Evidence.strikes\_or\_contradicts},
-\texttt{\footnotesize Evidence.bounded\_sound\_valid}.
+How does a new refutation interact with the two classes? Rather than introducing a third evidence species, refutation reuses the existing attestation channel against a domain-supplied incompatibility predicate on labels.
+
+\begin{defi}[Refutation, strikes, contradictions, and the seal]\label{def:refutation-sort}
+Fix $(\lab, \Pi, \mathrm{pres})$ and a Boolean refutation channel $\refch : \Lab \times \Lab \to 2$ (\texttt{refutes}, reading $\refch(\ell, \ell')$ as ``label $\ell$ refutes label $\ell'$'', with no irreflexivity or semantic soundness assumed).
+\begin{itemize}
+  \item A part $m$ is \emph{refuted} at $\sigma$, written $m \in \RefSet_\sigma$ (\texttt{Evidence.refuted}), if $m = \mathrm{derived}(i, p, xs)$ and some admitted attestation $\mathrm{att}(s, i, \ell) \in \sigma$ ($\Pi_{\mathrm{att}}(s) = \mathrm{true}$) satisfies $\refch(\ell, \lab(p)) = \mathrm{true}$; ground nodes have no label and are never refuted. (Notice $\RefSet_\sigma$ does not check $\mathrm{wf}$.)
+  \item A root list $R$ is \emph{struck} at $\sigma$, written $\Struck_\sigma(R)$, if some $m \in \downarrow R$ satisfies $m \in \RefSet_\sigma \wedge \Defeasible([m])$.
+  \item $R$ is \emph{contradicted} at $\sigma$, written $\Contradicted_\sigma(R)$, if some $m \in \downarrow R$ satisfies $m \in \RefSet_\sigma \wedge \Bounded([m])$.
+  \item A part $m$ is \emph{sealed} (\texttt{sealedPart}) if $m = \mathrm{derived}(i, p, xs)$ with $\mathrm{pres}(p) = \mathrm{true}$ and $\forall \ell \in \Lab,\; \refch(\ell, \lab(p)) = \mathrm{false}$; a root list is \emph{sealed}, written $\Sealed(R)$, if some $m \in \downarrow R$ is sealed.
+\end{itemize}
+\end{defi}
+
+Observe carefully that $\Struck_\sigma(R)$ and $\Contradicted_\sigma(R)$ evaluate $\Defeasible([m])$ and $\Bounded([m])$ on the \emph{refuted part $m$'s own sub-closure} $\downarrow m$, not on $R$ as a whole. Consequently, a $\Defeasible$ root list $R$ becomes $\Contradicted$ when an admitted refutation lands on a bounded sub-part $m \in \downarrow R$ (and can even be simultaneously $\Struck$ and $\Contradicted$ if distinct refutations land on a defeasible part and a bounded sub-part).
+
+\begin{thm}[Refutation sorting, persistence, and the seal]\label{thm:sort}
+Fix $(\mathrm{wf}, \lab, \Pi, \mathrm{pres}, \refch)$ and a root list $R \in \mathrm{List}(A)$ (\texttt{Evidence.Premises}).
+\begin{enumerate}
+  \item \emph{Monotonicity and admitted-set invariance:} $\RefSet_\sigma$, $\Struck_\sigma(R)$, and $\Contradicted_\sigma(R)$ are monotone along $\incleq$ and depend solely on the set of $\Pi$-admitted items in $\sigma$ (order-, duplicate-, and unadmitted-signer invariant).
+  \item \emph{Persistence of bounded admissions:} If $\Bounded(R)$, then $\neg\Struck_\sigma(R)$ for every $\sigma$ (\texttt{bounded\us never\us struck}). By Write-once (Theorem~\ref{thm:writeonce-endpoints}(2)), $\Ver^{\incleq}_{2^{(\cdot)}, \mathrm{id}}(\sigma \mapsto \neg\Struck_\sigma(R))$ holds iff no $\incleq$-extension strikes $R$ (\texttt{admission\us kept}); in particular, every bounded closure's non-struck admission endures unconditionally:
+  \[
+    \Bounded(R) \;\implies\; \Ver^{\incleq}_{2^{(\cdot)}, \mathrm{id}}\bigl(\sigma \mapsto \neg\Struck_\sigma(R)\bigr).
+  \]
+  \item \emph{No refutation vanishes past the gate (\texttt{strikes\us or\us contradicts}):} Assume $\Prov_{\sigma_0}(R)$ holds at some baseline $\sigma_0$. Then for \emph{any} evidence record $\sigma$ (not required to satisfy $\sigma_0 \incleq \sigma$) and any part $m \in \downarrow R$ with $m \in \RefSet_\sigma$,
+  \[
+    \Struck_\sigma(R) \;\vee\; \Contradicted_\sigma(R),
+  \]
+  with $m$ itself triggering exclusively one of the two classes on $[m]$.
+  \item \emph{Policy cannot seal:} Every sealed part satisfies $m \notin \RefSet_\sigma$ for all $\sigma$ (\texttt{sealedPart\us never\us refuted}). Conversely, whenever $\Prov_\sigma(R)$ holds, for any derived part $m = \mathrm{derived}(i, p, xs) \in \downarrow R$ (entailed or presumed),
+  \[
+    \bigl(\exists \sigma' \supseteq_{\mathrm{ent}} \sigma,\; m \in \RefSet_{\sigma'}\bigr) \;\Longleftrightarrow\; \exists \ell \in \Lab,\; \refch(\ell, \lab(p)) = \mathrm{true}.
+  \]
+\end{enumerate}
 \end{thm}
+
+Notice two sharp boundaries in Theorem~\ref{thm:sort}. First, part~(2) guarantees enduring $\neg\Struck_\sigma(R)$ for a bounded closure, \emph{not} $\neg\Contradicted_\sigma(R)$: an admitted refutation on a bounded part still raises $\Contradicted$, signaling that some declared seed, step mode, or refuter is wrong without blaming the presentation format alone (hence $\Contradicted$ sits outside Section~\ref{sec:faults}'s presentation faults). Second, $\Prov_\sigma(R)$ in part~(4) is load-bearing: the reverse direction extracts an admitted attester $s$ from the establishment of $m$ at $\sigma$ to extend $\sigma$ by $\mathrm{att}(s, i, \ell)$; below $\Prov$, a policy admitting zero attesters could prevent refutations even on an open channel. Past $\Prov$, however, no gatekeeping policy can render a derived part unrefutable---unfalsifiability comes strictly from a closed refutation channel ($\Sealed$).
+
+\begin{exa}[Worked four-part spine, transposition, and standing while struck]\label{exa:worked-spine}
+In \texttt{Evidence.Worked}, fix $\mathrm{Payload} = \Lab = \mathrm{Bool}$, $\mathrm{Signer} = \mathrm{Unit}$, $\mathrm{pres} = \lab = \mathrm{id}$, $\mathrm{wf} = \mathrm{ok} = \mathrm{const}\,\mathrm{true}$, $\Pi = (\mathrm{true}, \mathrm{true})$, and $\refch(\ell, \ell') := (\ell \neq \ell')$. The four parts are a declared seed, an entailed deduction, a zero-input presumption, and an entailed conclusion:
+\begin{align*}
+  \mathsf{axiom}_0 &:= \mathrm{ground}(0, \mathrm{true}), &
+  \mathsf{proof} &:= \mathrm{derived}(2, \mathrm{false}, [\mathsf{axiom}_0]), \\
+  \mathsf{obs} &:= \mathrm{derived}(1, \mathrm{true}, []), &
+  \mathsf{concl} &:= \mathrm{derived}(3, \mathrm{false}, [\mathsf{proof}, \mathsf{obs}]).
+\end{align*}
+Hence $\Bounded([\mathsf{proof}])$, while $\Defeasible([\mathsf{obs}])$ and $\Defeasible([\mathsf{concl}])$. Growing the evidence along four inclusive records $\sigma_0 \incleq \sigma_1 \incleq \sigma_2 \incleq \sigma_3$ illustrates every regime (verified by \texttt{decide +kernel}):
+\begin{itemize}
+  \item $\sigma_0 = [\mathrm{att}((), 1, \mathrm{true}),\, \mathrm{att}((), 3, \mathrm{false})]$ leaves $\mathsf{proof}$ anonymous, so $\neg\Prov_{\sigma_0}([\mathsf{concl}])$ (\texttt{strip\us $\sigma_0$}).
+  \item $\sigma_1 = \sigma_0 \mathbin{+\!\!+} [\mathrm{att}((), 2, \mathrm{false})]$ crosses $\Prov_{\sigma_1}([\mathsf{concl}])$ with $\neg\Stands_{\sigma_1}([\mathsf{concl}])$ (\texttt{strip\us $\sigma_1$}).
+  \item $\sigma_2 = \sigma_1 \mathbin{+\!\!+} [\mathrm{corr}((), 1), \mathrm{corr}((), 2), \mathrm{corr}((), 3)]$ achieves $\Stands_{\sigma_2}([\mathsf{concl}]) \wedge \neg\Struck_{\sigma_2}([\mathsf{concl}])$ (\texttt{strip\us $\sigma_2$}).
+  \item $\sigma_3 = \sigma_2 \mathbin{+\!\!+} [\mathrm{att}((), 1, \mathrm{false})]$ directly refutes $\mathsf{obs}$, yielding \emph{both} $\Stands_{\sigma_3}([\mathsf{concl}])$ and $\Struck_{\sigma_3}([\mathsf{concl}])$ simultaneously (\texttt{strip\us $\sigma_3$}): standing on seeds certifies complete provenance accounting, never immunity to refutation.
+  \item On single-item records, $\sigma_{\mathrm{tr}} = [\mathrm{att}((), 3, \mathrm{true})]$ refutes the entailed root $\mathsf{concl}$ itself and strikes $[\mathsf{concl}]$ by \emph{transposition}, indicting the upstream presumption $\mathsf{obs}$ (\texttt{transposed\us strike}); whereas $\sigma_{\mathrm{ct}} = [\mathrm{att}((), 2, \mathrm{true})]$ refutes the bounded sub-part $\mathsf{proof}$, yielding $\Contradicted_{\sigma_{\mathrm{ct}}}([\mathsf{concl}]) \wedge \neg\Struck_{\sigma_{\mathrm{ct}}}([\mathsf{proof}])$ (\texttt{contradiction}).
+\end{itemize}
+\end{exa}
+
+We close this section with the semantic validity theorem for sound bounded closures (\texttt{Evidence.BoundedSound}). To state it, we introduce the flattened semantic reading of a part (reused in Section~\ref{sec:coupling}): given an arbitrary semantic record or world space $\cX$ and payload interpretation $\nu : \mathrm{Payload} \to \cX \to 2$, define $\mathrm{claim}_\nu : A \to \cX \to 2$ (\texttt{Evidence.Node.claim}) structurally by
+\begin{align*}
+  \mathrm{claim}_\nu\bigl(\mathrm{ground}(i, s), x\bigr) &:= \top, \\
+  \mathrm{claim}_\nu\bigl(\mathrm{derived}(i, p, xs), x\bigr) &:= \nu(p, x) \wedge \forall q \in xs,\; \mathrm{claim}_\nu(q, x).
+\end{align*}
+Given a domain step-checker $\ent : \mathrm{Payload} \times \mathrm{List}(A) \to 2$ (\texttt{entails}), a part $m$ exhibits the \emph{unentailed fault} (\texttt{unentailedPart}, Section~\ref{sec:faults}) when $m = \mathrm{derived}(i, p, xs)$ with $\mathrm{pres}(p) = \mathrm{false}$ and $\ent(p, xs) = \mathrm{false}$.
+
+\begin{thm}[Sound bounded closures claim only what is valid]\label{thm:bounded-sound}
+Let $\nu : \mathrm{Payload} \to \cX \to 2$ and suppose the step checker $\ent : \mathrm{Payload} \times \mathrm{List}(A) \to 2$ is \emph{sound for $\nu$}: for all $p \in \mathrm{Payload}$, $xs \in \mathrm{List}(A)$, and $x \in \cX$,
+\[
+  \ent(p, xs) = \mathrm{true} \wedge \bigl(\forall q \in xs,\; \mathrm{claim}_\nu(q, x)\bigr) \implies \nu(p, x).
+\]
+\begin{enumerate}
+  \item If every derived $k \in \downarrow m$ satisfies $\ent(p, xs) = \mathrm{true}$, then $\forall x \in \cX,\, \mathrm{claim}_\nu(m, x)$ (\texttt{claim\us of\us sound\us steps}).
+  \item If $\Bounded(R)$ holds and no part in $\downarrow R$ exhibits the unentailed fault, then every root holds at every world $x \in \cX$: $\forall r \in R,\; \forall x \in \cX,\; \mathrm{claim}_\nu(r, x)$ (\texttt{bounded\us sound\us valid}).
+\end{enumerate}
+\end{thm}
+
+Two subtle points keep Theorem~\ref{thm:bounded-sound} exact. First, because $\mathrm{claim}_\nu(\mathrm{ground}(i, s), x) = \top$ assigns trivial content to every leaf, any operational assumption represented by a declared seed must either restrict the ambient semantic space $\cX$ or sit in the antecedent of $\nu(p, x)$ (as we make explicit in the cryptographic comparison of Example~\ref{exa:crypto-provenance}). Second, Theorem~\ref{thm:bounded-sound} is completely independent of $\sigma$, $\Pi$, and $\refch$: it does not mechanically rule out $\Contradicted_\sigma(R)$ unless $\refch$ is additionally sound with respect to $\nu$, in which case a contradiction over a fault-free bounded closure pinpoints a false seed assumption or misbehaving refuter.
 
 % ============================================================================
 \section{Presentation Faults and the Fault-Free Core}\label{sec:faults}
