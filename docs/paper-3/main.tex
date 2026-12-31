@@ -316,41 +316,111 @@ Both side conditions in Theorem~\ref{thm:threshold}(2) are load-bearing. Droppin
 \section{Grounding: Seeds as the Least Open Surface}\label{sec:grounding}
 % ============================================================================
 
-\subsection{Weakest link and non-heredity of the threshold}\label{subsec:gnd-weakest}
-% Module: Evidence/Grounding.lean.
-% Declarations: localOk, closed_iff_weakest_link, standsOnSeeds_iff_closed_or_seed,
-% provenanceThreshold_not_hereditary, classify_rank_monotone,
-% standsOnSeeds_mono_evidence, standsOnSeeds_of_subset.
+Section~\ref{sec:records} classified individual parts and showed that standing on seeds endures along inclusion growth. We now establish the order theory of the open surface itself: why closure is a weakest-link predicate whereas the provenance threshold is not, when an evidence record can drive the open surface down to the declared seeds, why those seeds are the irreducible minimum open surface (\emph{Grounding}), and what a build log must record to determine that surface.
 
-\subsection{Attainability, \texorpdfstring{\texttt{seeds\_least}}{seeds\_least}, and distance}\label{subsec:gnd-attain}
-% Module: Evidence/Grounding.lean.
-% Declarations: fullEvidence, vouchAll, attainable_iff,
-% provenanceThreshold_attainable_iff, attainable_conditions_independent,
-% seeds_least, owedCount_anti, owedCount_eq_zero_iff.
+\subsection{Weakest link, grade monotonicity, and non-heredity of the threshold}\label{subsec:gnd-weakest}
 
-\begin{thm}[Grounding and exact attainability]\label{thm:grounding}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:}
-\texttt{\footnotesize Evidence.attainable\_iff},
-\texttt{\footnotesize Evidence.seeds\_least},\\
-\texttt{\footnotesize Evidence.owedCount\_eq\_zero\_iff}.
+Closure checks propagate recursively through inputs in Definition~\ref{def:grades}. To separate local evidence from graph recursion, define the \emph{local check} $\mathrm{localOk}_\Pi(\sigma, m)$ (\texttt{Evidence.localOk}) to be $\mathrm{false}$ on every ground node and
+\[
+  \mathrm{localOk}_\Pi\bigl(\sigma, \mathrm{derived}(i, p, xs)\bigr) \;:=\;
+  \mathrm{est}_\Pi(\sigma, i, p) \wedge \mathrm{ok}(p) \wedge \mathrm{corr}_\Pi\bigl(\sigma, \mathrm{derived}(i, p, xs)\bigr).
+\]
+Unfolding the recursion of $g_\sigma$ yields an exact non-recursive characterization of closure alongside a sharp asymmetry between the two landmarks (\texttt{Evidence.Grounding}: \texttt{closed\us iff\us weakest\us link}, \texttt{standsOnSeeds\us iff\us closed\us or\us seed}, \texttt{classify\us rank\us monotone}, and \texttt{standsOnSeeds\us of\us subset}; see Appendix~\ref{app:lean}).
+
+\begin{prop}[Weakest link, non-heredity of the threshold, and grade monotonicity]\label{prop:weakest-link}
+Fix domain checks $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, and evidence record $\sigma$.
+\begin{enumerate}
+  \item \emph{Weakest link:} For every part $m \in A$,
+  \begin{align*}
+    g_\sigma(m) = \Grade{closed} \;\Longleftrightarrow\;&\;
+    \mathrm{seed}(m) = \mathrm{false} \\
+    &\wedge\; \forall n \in \downarrow m,\; \bigl(\mathrm{seed}(n) = \mathrm{true} \vee \mathrm{localOk}_\Pi(\sigma, n) = \mathrm{true}\bigr).
+  \end{align*}
+  \item \emph{Root-readability of standing versus non-heredity of the threshold:} For every root list $R$,
+  \[
+    \Stands_\sigma(R) \;\Longleftrightarrow\; \forall r \in R,\; \bigl(g_\sigma(r) = \Grade{closed} \vee \mathrm{seed}(r) = \mathrm{true}\bigr),
+  \]
+  and standing is antitone in the roots ($R' \subseteq R \wedge \Stands_\sigma(R) \implies \Stands_\sigma(R')$). By contrast, $\Prov_\sigma$ is \emph{not} readable from the roots alone: there exists a derived root $r = \mathrm{derived}(1, (), [\mathrm{derived}(2, (), [])])$ whose own establishment holds ($\mathrm{est}_\Pi(\sigma, 1, ()) = \mathrm{true}$, grading $g_\sigma(r) = \Grade{attested}$) while $\neg\Prov_\sigma([r])$ because its input remains $\Grade{anonymous}$.
+  \item \emph{Grade monotonicity:} Whenever $\sigma \incleq \sigma'$, $g_\sigma(m) \le g_{\sigma'}(m)$ in the $\mathbf{3} + \mathbf{1}$ partial order of Definition~\ref{def:grades} for every $m \in A$: non-seed grades only rise along $\Grade{anonymous} \to \Grade{attested} \to \Grade{closed}$, while declared seeds remain fixed at $\Grade{given}$.
+\end{enumerate}
+\end{prop}
+
+The leading guard $\mathrm{seed}(m) = \mathrm{false}$ in Proposition~\ref{prop:weakest-link}(1) is load-bearing: because $\downarrow m = [m]$ for a declared seed, dropping the guard would make the universal hold vacuously on every seed even though $g_\sigma(m) = \Grade{given} \neq \Grade{closed}$.
+
+Combined with Proposition~\ref{prop:two-species-interval}(1), Proposition~\ref{prop:weakest-link}(2) pins down the two-way structural failure of ``just sign the release'' practices in software supply chains. Signing a root artifact or container image establishes only the root while leaving transitive dependencies $\Grade{anonymous}$ (the root-signature fallacy, defeated by non-heredity of $\Prov$); conversely, attesting every transitive dependency without re-runnable corroboration and passing closing checks crosses $\Prov$ yet never closes a single part (the single-species fallacy). Only $\Stands_\sigma(R)$ is both root-readable and transitive across the entire dependency closure.
+
+\subsection{Grounding, exact attainability, and distance}\label{subsec:gnd-attain}
+
+When can an accumulating evidence record drive a root list $R$ to stand on its seeds, and how far can the open surface shrink? Define two canonical finite evidence records over $R$ for signers $s_0, s_1 \in \mathrm{Signer}$ (which need not be distinct):
+\begin{align*}
+  \sigma^{\mathrm{full}}_{s_0, s_1}(R) &:= \mathrm{flatMap}\bigl(m \mapsto
+    \bigl[\mathrm{att}(s_0, i, \lab(p)),\, \mathrm{corr}(s_1, i)\bigr] \text{ for } m = \mathrm{derived}(i, p, xs),\; \downarrow R\bigr), \\
+  \sigma^{\mathrm{att}}_{s_0}(R) &:= \mathrm{flatMap}\bigl(m \mapsto
+    \bigl[\mathrm{att}(s_0, i, \lab(p))\bigr] \text{ for } m = \mathrm{derived}(i, p, xs),\; \downarrow R\bigr),
+\end{align*}
+emitting $[]$ on every ground node. Under decidable equality on $\mathrm{Payload}$, define the \emph{distance} to standing on the seeds (\texttt{Evidence.owedCount}) as the number of distinct non-seed parts remaining on the open surface:
+\[
+  d_\sigma(R) \;:=\; \bigl|\{m \in \Surf_\sigma(R) : \mathrm{seed}(m) = \mathrm{false}\}\bigr|_{\mathrm{card}}.
+\]
+Unlike the attested-open count $d^{\mathrm{att}}_\sigma(R)$ of Definition~\ref{def:surface-landmarks}, $d_\sigma(R)$ counts both $\Grade{anonymous}$ and $\Grade{attested}$ parts, so an anonymous part acquiring an attestation leaves $d_\sigma(R)$ unchanged rather than pushing it upward. The main theorem of the evidence structure (\emph{Grounding}, \texttt{Evidence.Grounding}: \texttt{attainable\us iff}, \texttt{seeds\us least}, and the \texttt{owedCount} lemmas in Appendix~\ref{app:lean}) is independent of all lower-rank laws in the build registry.
+
+\begin{thm}[Grounding, exact attainability, and distance]\label{thm:grounding}
+Fix domain checks $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, and root list $R \in \mathrm{List}(A)$.
+\begin{enumerate}
+  \item \emph{Exact five-condition attainability:} There exists an evidence record $\sigma$ with $\Stands_\sigma(R)$ if and only if all of the following hold (witnessed by $\sigma = \sigma^{\mathrm{full}}_{s_0, s_1}(R)$ when a derived part exists, and $\sigma = []$ otherwise):
+  \begin{enumerate}
+    \item[(a)] \emph{no undeclared leaf:} $\forall m \in \downarrow R,\; \forall i \in \mathbb{N},\; m \neq \mathrm{ground}(i, \mathrm{false})$;
+    \item[(b)] \emph{payload well-formedness:} $\forall m \in \downarrow R,\; m = \mathrm{derived}(i, p, xs) \implies \mathrm{wf}(p) = \mathrm{true}$;
+    \item[(c)] \emph{closing checks:} $\forall m \in \downarrow R,\; m = \mathrm{derived}(i, p, xs) \implies \mathrm{ok}(p) = \mathrm{true}$;
+    \item[(d)] \emph{admitted attester (if derived):} $(\exists m \in \downarrow R,\; m \text{ is derived}) \implies \exists s,\; \Pi_{\mathrm{att}}(s) = \mathrm{true}$;
+    \item[(e)] \emph{admitted corroborator (if derived):} $(\exists m \in \downarrow R,\; m \text{ is derived}) \implies \exists s,\; \Pi_{\mathrm{corr}}(s) = \mathrm{true}$.
+  \end{enumerate}
+  Moreover, all $2^5 = 32$ Boolean truth patterns of conditions~(a)--(e) are realized by an artifact, payload checks, and policy; and $\exists \sigma,\, \Prov_\sigma(R)$ holds if and only if conditions~(a),~(b), and~(d) hold (witnessed by $\sigma^{\mathrm{att}}_{s_0}(R)$ or $[]$).
+  \item \emph{Grounding (seeds as the least open surface):} For \emph{every} evidence record $\sigma$, every declared seed $m \in \downarrow R \cap G$ belongs to $\Surf_\sigma(R)$ (\texttt{seed\us mem\us openSurface}). Whenever $\Stands_\sigma(R)$ is attainable ($\exists \sigma,\, \Stands_\sigma(R)$), there exists $\sigma^*$ whose open surface holds \emph{exactly} those seeds:
+  \[
+    \forall m \in A,\qquad m \in \Surf_{\sigma^*}(R) \;\Longleftrightarrow\; m \in \downarrow R \cap G.
+  \]
+  \item \emph{Distance:} Under decidable equality on $\mathrm{Payload}$, $d_\sigma(R)$ is everywhere antitone along $\incleq$ ($\sigma \incleq \sigma' \implies d_{\sigma'}(R) \le d_\sigma(R)$), admitted-set invariant ($d_{\sigma_1}(R) = d_{\sigma_2}(R)$ whenever $\sigma_1, \sigma_2$ share the same $\Pi$-admitted items), satisfies $d_\sigma(R) = 0 \iff \Stands_\sigma(R)$, and coincides with $d^{\mathrm{att}}_\sigma(R)$ once $\Prov_\sigma(R)$ holds.
+\end{enumerate}
 \end{thm}
 
+Two hypotheses in Theorem~\ref{thm:grounding} are sharp. First, the existential guard $(\exists m \in \downarrow R,\; m \text{ is derived})$ on conditions~(d)--(e) is load-bearing: on an empty or all-seed root list, $\sigma = []$ trivially achieves $\Stands_{[]}(R)$ even under a policy that admits no signers at all, so an unguarded biconditional would fail. Second, while the lower bound $G \cap \downarrow R \subseteq \Surf_\sigma(R)$ is unconditional (seeds grade $\Grade{given}$, never $\Grade{closed}$), attaining equality in part~(2) requires the attainability hypothesis $\exists \sigma,\, \Stands_\sigma(R)$: if any condition~(a)--(e) fails, some non-seed part remains permanently on $\Surf_\sigma(R)$ alongside the seeds.
+
 \subsection{Log realizations: what recording parts buys}\label{subsec:gnd-realization}
-% Module: Evidence/Realization.lean (507 LOC).
-% Declarations: RecordRealization (R1 faithful, R2 seedBoundary),
-% countRealization, linRealization, openSurface_not_function_of_record,
-% openSurface_of_linRecord.
-% Matched-resource contrast: a count-only build log forgets part identities and
-% cannot determine the open surface, whereas recording parts and dependency edges
-% determines it from the log alone.
+
+Proposition~\ref{prop:closure-claim-enduring}(1) showed that $\mathrm{closedClaim}$ is not determined by the evidence record $\sigma$ while the artifact sits in the hidden context. By the Least Owed principle of \emph{Factoring Trust}~\cite{deherrera-collier-paper1}, discharging that determination failure requires recording the artifact in a build log. We now characterize what a prefix-growing build log over an arbitrary entry alphabet $\Sigma$ must retain for the open surface of a single artifact $a \in A$ to be recoverable as a function of the log alone (\texttt{Evidence.Realization}).
+
+\begin{defi}[Record realization]\label{def:record-realization}
+Let $a \in A$ be a single artifact and $\Sigma$ an entry type. A \emph{record realization} $\mathfrak{r}$ for $a$ over $\Sigma$ (\texttt{Evidence.RecordRealization}) consists of a map $f_{\mathfrak{r}} : A \to \mathrm{List}(\Sigma)$ satisfying two axioms scoped to $\downarrow a$:
+\begin{enumerate}
+  \item[\textbf{(R1)}] \emph{Dependency-order faithfulness:} $\forall n \in \downarrow a,\; \forall m \in \downarrow n,\; f_{\mathfrak{r}}(m) \sqsubseteq f_{\mathfrak{r}}(n)$, where $\sqsubseteq$ is the prefix order on $\mathrm{List}(\Sigma)$;
+  \item[\textbf{(R2)}] \emph{Seed boundary:} $\forall m \in \downarrow a,\; \mathrm{seed}(m) = \mathrm{true} \iff f_{\mathfrak{r}}(m) = []$.
+\end{enumerate}
+\end{defi}
+
+Before contrasting two concrete realizations under Definition~\ref{def:record-realization}, we record an elementary structural obstruction (noted informally in the source comments of \texttt{Evidence.Realization} and not itself a mechanized Lean theorem): any \emph{node-local} realization $f(m)$ computed solely from $m$ without inspecting the enclosing artifact $a$ cannot injectively encode distinct payloads on a branching DAG. If a node $n$ has two non-seed sibling inputs $c_1 \neq c_2$, then \textbf{(R1)} forces both $f(c_1)$ and $f(c_2)$ to be prefixes of $f(n)$, hence mutually comparable under $\sqsubseteq$; forcing standalone encodings of arbitrary independent siblings to be totally ordered collapses content into a unary count unless the map scopes to $a$ and linearizes $\downarrow a$.
+
+The Lean development constructs both ends of this matched-resource contrast under the exact same axioms \textbf{(R1)}--\textbf{(R2)}:
+\begin{itemize}
+  \item \emph{Count realization (\texttt{countRealization}):} Given any inhabited entry type $\Sigma$ with element $e \in \Sigma$, let $\mathrm{recCount}$ assign $0$ to declared seeds, $1$ to undeclared leaves, and $1 + \sum_{q \in xs} \mathrm{recCount}(q)$ to $\mathrm{derived}(i, p, xs)$ (the path-weighted post-order size), and map $m \mapsto \mathrm{replicate}(\mathrm{recCount}(m), e)$. This satisfies \textbf{(R1)}--\textbf{(R2)} globally for every $a$ while forgetting every tag and payload.
+  \item \emph{Linearized node-carrying realization (\texttt{linRealization}):} Taking $\Sigma := A = \mathrm{Node}(\mathrm{Payload})$ under decidable equality on $\mathrm{Payload}$, map every seed $m$ to $[]$ and every non-seed $m \in \downarrow a$ to the reverse of the suffix of the preorder listing $\downarrow a$ beginning at the last occurrence of $m$ (\texttt{lastSuffix}). Because every occurrence of a part in $\downarrow a$ is followed by its own closure (\texttt{depclosure\us occurrence}), reversing the last-occurrence suffix satisfies \textbf{(R1)} under $\sqsubseteq$ and \textbf{(R2)} on $\downarrow a$, while terminating every non-seed artifact's log with $a$ itself.
+\end{itemize}
 
 \begin{prop}[Open-surface realization separation]\label{prop:realization}
-\mbox{}\par\noindent
-\emph{Scaffold placeholder:}
-\texttt{\footnotesize Evidence.openSurface\_not\_function\_of\_record},\\
-\texttt{\footnotesize Evidence.openSurface\_of\_linRecord}.
+The following contrast holds between flat count logs and node-carrying linearized logs (\texttt{openSurface\us not\us function\us of\us record}, \texttt{openSurface\us of\us linRecord}):
+\begin{enumerate}
+  \item \emph{Count logs leave the open surface undetermined:} For any inhabited entry type $\Sigma$ ($e \in \Sigma$), there exist fixed checks $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, and evidence record $\sigma$ over $\mathrm{Payload} = \mathrm{Unit}$ such that \emph{no} function $F : \mathrm{List}(\Sigma) \to \mathrm{List}(\mathrm{Node}(\mathrm{Unit}))$ satisfies
+  \[
+    \forall a \in \mathrm{Node}(\mathrm{Unit}),\; \forall \mathfrak{r} \in \mathrm{RecordRealization}(\mathrm{Unit}, \Sigma, a),\qquad \Surf_\sigma([a]) = F\bigl(f_{\mathfrak{r}}(a)\bigr).
+  \]
+  \item \emph{Linearized part logs determine the open surface of every non-seed artifact:} Under decidable equality on $\mathrm{Payload}$ and $\Lab$, for any fixed checks $(\mathrm{wf}, \lab, \mathrm{ok})$, policy $\Pi$, and evidence record $\sigma$, there exists a function $F : \mathrm{List}(A) \to \mathrm{List}(A)$ such that for every artifact $a \in A$ with $\mathrm{seed}(a) = \mathrm{false}$,
+  \[
+    \Surf_\sigma([a]) = F\bigl(f_{\mathrm{lin}(a)}(a)\bigr).
+  \]
+\end{enumerate}
 \end{prop}
+
+Part~(1) is witnessed by two single-step artifacts over the same seed $\mathrm{ground}(0, \mathrm{true})$ differing only in their tags ($1$ versus $2$) under evidence targeting tag~$1$: \texttt{countRealization} maps both to the same length-$1$ list $[e]$, whereas tag~$1$ closes and tag~$2$ stays $\Grade{anonymous}$ on its open surface. In part~(2), the hypothesis $\mathrm{seed}(a) = \mathrm{false}$ is load-bearing: axiom \textbf{(R2)} maps every declared seed $\mathrm{ground}(i, \mathrm{true})$ to $[]$, collapsing distinct seeds whose open surfaces $[\mathrm{ground}(i, \mathrm{true})]$ differ. Practically, Proposition~\ref{prop:realization} separates flat or summary build telemetry (which preserves step counts and ordering while discarding dependency graphs) from DAG-preserving provenance records such as functional build derivations~\cite{dolstra-2004,courtes-2013} and in-toto link graphs~\cite{torres-arias-intoto-2019}, which carry the part graph needed to recover the open surface from the build log alone.
 
 % ============================================================================
 \section{Admission, Refutation, and the Bounded/Defeasible Split}\label{sec:admission}
