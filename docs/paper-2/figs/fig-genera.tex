@@ -1,7 +1,7 @@
 % fig-genera: Two-genus certificate landscape on the append-only log:
 % eusynoptic window folds vs. bounded-width point openings, with explicit
 % Mechanized / Cited / Elementary status markers.
-% Drawn at natural width ~15.8 cm x 6.7 cm (scaled to \textwidth in main.tex);
+% Drawn near LMCS \textwidth (~13.8 cm x 6.9 cm; scaled gently to \textwidth);
 % Okabe-Ito palette matching fig-window.tex and fig-recomb.tex.
 \begin{tikzpicture}[x=1cm, y=1cm, >=Latex, line cap=round, line join=round]
   \definecolor{ftD}{HTML}{0072B2}% blue (eusynoptic window folds)
@@ -14,70 +14,70 @@
     f7b/.style={font=\fontsize{7}{8.8}\selectfont\bfseries},
   }
 
-  % Outer ambient box: monotone window claims over (List(Sigma), prefix)
+  % Outer ambient box: monotone claims over (List(Sigma), prefix)
   \draw[draw=black!45, fill=black!2, rounded corners=4pt, line width=0.7pt]
-    (0.0, 0.0) rectangle (15.8, 6.7);
+    (0.0, 0.0) rectangle (13.8, 6.9);
 
-  % Top header left + status legend right (ample horizontal separation)
-  \node[f8b, anchor=west, text=black!85] at (0.35, 6.32)
-    {Monotone window claims on $(\mathrm{List}(\Sigma), \sqsubseteq)$};
-  \node[f7, anchor=east, text=black!70] at (15.45, 6.32)
+  % Top header left + status legend right
+  \node[f8b, anchor=west, text=black!85] at (0.30, 6.52)
+    {Monotone claims on $(\mathrm{List}(\Sigma), \sqsubseteq)$};
+  \node[f7, anchor=east, text=black!70] at (13.50, 6.52)
     {\textbf{Status:} [Mech.] Lean \;\; [Cited] lit. \;\; [Elem.] elem.};
 
-  % Left genus: Eusynoptic window folds (x in [0.40, 9.65])
+  % Left genus: Eusynoptic window folds (x in [0.32, 8.70])
   \draw[draw=ftD, fill=ftD!8, fill opacity=0.85, rounded corners=10pt, line width=0.95pt]
-    (0.40, 1.50) rectangle (9.65, 5.92);
+    (0.32, 1.55) rectangle (8.70, 6.12);
 
-  % Right genus: Bounded-width point openings (x in [6.15, 15.40])
+  % Right genus: Bounded-width point openings (x in [5.10, 13.48])
   \draw[draw=ftM, fill=ftM!8, fill opacity=0.70, rounded corners=10pt, line width=0.95pt]
-    (6.15, 1.50) rectangle (15.40, 5.92);
+    (5.10, 1.55) rectangle (13.48, 6.12);
 
   % Re-stroke outlines cleanly over the overlap
   \draw[draw=ftD, rounded corners=10pt, line width=0.95pt]
-    (0.40, 1.50) rectangle (9.65, 5.92);
+    (0.32, 1.55) rectangle (8.70, 6.12);
   \draw[draw=ftM, rounded corners=10pt, line width=0.95pt]
-    (6.15, 1.50) rectangle (15.40, 5.92);
+    (5.10, 1.55) rectangle (13.48, 6.12);
 
   % Genus headers (centered cleanly inside non-overlapping side columns)
-  \node[f8b, text=ftD, align=center] at (3.27, 5.42)
-    {Eusynoptic window folds\\[-1pt]\normalfont\fontsize{7}{8.8}\selectfont (\texttt{Log.WindowScheme}, $\mathrm{poly}(\log w)$ summary)};
-  \node[f8b, text=ftM, align=center] at (12.53, 5.42)
-    {Bounded-width point openings\\[-1pt]\normalfont\fontsize{7}{8.8}\selectfont (\texttt{Log.Width}, \texttt{WidthDNF}~$k$, $\le k$ openings)};
+  \node[f8b, text=ftD, align=center] at (2.71, 5.62)
+    {Eusynoptic window folds\\[-1pt]\normalfont\fontsize{7}{8.8}\selectfont (\texttt{Log.WindowScheme}, $\mathrm{poly}(\log \ell)$)};
+  \node[f8b, text=ftM, align=center] at (11.09, 5.62)
+    {Bounded-width point openings\\[-1pt]\normalfont\fontsize{7}{8.8}\selectfont (\texttt{Log.Width}, $\le k$ openings)};
 
-  % Left-only content (x in [0.65, 5.90], center 3.27)
-  \node[draw=ftD!60, fill=white, rounded corners=2.5pt, inner sep=4.5pt,
-        f7, align=left, text width=4.95cm] at (3.27, 4.10)
-    {\textbf{\texttt{refutationAbsenceClaim}} ($\mathrm{count}_p = 0$)\\[1pt]
+  % Left-only content (x in [0.52, 4.90], center 2.71)
+  \node[draw=ftD!60, fill=white, rounded corners=2.5pt, inner sep=4pt,
+        f7, align=left, text width=4.12cm] at (2.71, 4.30)
+    {\textbf{Refutation absence}\\($\mathrm{count}_p = 0$ on $[0, b)$)\\[2pt]
      $\bullet$ $O(\log^2 b)$-bit flat fold \hfill [Mech.]\\
      $\bullet$ width $\ge b$ ($p$ non-const.) \hfill [Elem.]};
 
-  \node[draw=ftD!60, fill=white, rounded corners=2.5pt, inner sep=4.5pt,
-        f7, align=left, text width=5.00cm] at (3.27, 2.42)
-    {\textbf{\texttt{compactPrefixClaim}} (\texttt{Log.Consistency})\\[1pt]
+  \node[draw=ftD!60, fill=white, rounded corners=2.5pt, inner sep=4pt,
+        f7, align=left, text width=4.12cm] at (2.71, 2.48)
+    {\textbf{Compact prefix}\\(\texttt{Log.Consistency}, $[0, n)$)\\[2pt]
      $\bullet$ $\le \lfloor\log_2 n\rfloor + 1$ digests \hfill [Mech.]\\
      $\bullet$ width $\ge n$ (real.\ $v$, binding) \hfill [Elem.]};
 
-  % Overlap content (x in [6.35, 9.45], center 7.90)
-  \node[f7b, text=black!85] at (7.90, 5.56) {Both genera};
-  \node[draw=black!35, fill=white, rounded corners=2.5pt, inner sep=4pt,
-        f7, align=center, text width=2.85cm] at (7.90, 3.52)
-    {\textbf{Entry presence}\\($b \le |w| \wedge \exists\,i \in [a,b),\,p(w[i])$)\\[1pt]
-     width $\le 2$ ($1$ unguarded)\\\emph{and} $1$-bit $\vee$-fold\\[4pt]
-     \textbf{Unit-window check}\\($w[i]? = \mathrm{some}\,e$ on $[i, i+1)$)\\[1pt]
-     width $1$ \emph{and}\\$1$-bit indexed fold};
+  % Overlap content (x in [5.28, 8.52], center 6.90)
+  \node[f7b, text=black!85] at (6.90, 5.76) {Both genera [Elem.]};
+  \node[draw=black!35, fill=white, rounded corners=2.5pt, inner sep=3.5pt,
+        f7, align=center, text width=3.02cm] at (6.90, 3.60)
+    {\textbf{Entry presence}\\$b \le |w| \wedge \exists\,i \in [a,b),\,p(w[i])$\\[1pt]
+     width $\le 2$ ($1$ unguarded)\\\emph{and} $1$-bit $\vee$-fold\\[5pt]
+     \textbf{Unit-window check}\\$i < |w| \wedge w[i] = e$ on $[i, i+1)$\\[1pt]
+     width $1$ \emph{and} $1$-bit flat fold};
 
-  % Right-only content (x in [9.90, 15.15], center 12.53)
-  \node[draw=ftM!65, fill=white, rounded corners=2.5pt, inner sep=4.5pt,
-        f7, align=left, text width=5.00cm] at (12.53, 3.55)
-    {\textbf{\texttt{twoPointEq}} on $[0, 2n)$ ($|\Sigma| \ge 2n$)\\[2pt]
-     $\bullet$ width $2$ (\texttt{twoPointEq\_width}) \hfill [Mech.]\\[1pt]
-     $\bullet$ $\le 2$ openings (const.\ in $n$) \hfill [Mech.]\\[1pt]
+  % Right-only content (x in [8.90, 13.28], center 11.09)
+  \node[draw=ftM!65, fill=white, rounded corners=2.5pt, inner sep=4pt,
+        f7, align=left, text width=4.12cm] at (11.09, 3.65)
+    {\textbf{Two-point equality}\\(\texttt{twoPointEq}, $[0, 2n)$, $|\Sigma| \ge 2n$)\\[2pt]
+     $\bullet$ width $2$ (const.\ openings) \hfill [Mech.]\\[1pt]
+     $\bullet$ width $3$ if $2n \le |w|$-guarded \hfill [Elem.]\\[1pt]
      $\bullet$ $\ge 2^n$ fold states ($\ge n$ bits) \hfill [Cited]};
 
-  % Exterior strip (y in [0.22, 1.22]): neither genus
+  % Exterior strip (y in [0.22, 1.28]): neither genus
   \draw[draw=ftG!75, fill=ftG!6, rounded corners=3pt, line width=0.75pt]
-    (0.40, 0.22) rectangle (15.40, 1.22);
-  \node[f7, align=left, anchor=west, text width=14.6cm] at (0.60, 0.72)
+    (0.32, 0.22) rectangle (13.48, 1.28);
+  \node[f7, align=left, anchor=west, text width=12.80cm] at (0.50, 0.75)
     {\textbf{\color{ftG}Outside both genera (holistic fallback):}
-     e.g., length-guarded $2n \le |w| \wedge \neg\mathrm{twoPointEq}(2n, w)$ ($|\Sigma| \ge 2n$: width $\ge 2n$ [Elem.] and $\ge n$-bit fold summary [Cited]), falling back on \texttt{free\_scheme} (\texttt{listMonoid}, $\Theta(w)$) unless leaving deterministic openings for succinct arguments~\cite{kilian-1992,micali-2000}.};
+     e.g., length-guarded $2n \le |w| \wedge \neg\mathrm{twoPointEq}(2n, w)$ ($|\Sigma| \ge 2n$: width $\ge 2n$ [Elem.] and $\ge n$-bit fold summary [Cited]), falling back on \texttt{free\_scheme} (\texttt{listMonoid}, $\Theta(\ell)$) unless leaving deterministic openings for succinct arguments~\cite{kilian-1992,micali-2000}.};
 \end{tikzpicture}

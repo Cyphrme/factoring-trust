@@ -1,6 +1,6 @@
 % fig-recomb: Recombination boundary --- distributive (AnswersCompose / NonOverRevealing)
 % vs. algebraic / holistic (richer summary carrier + many-to-one finalizer).
-% Drawn at natural width ~15.8 cm x 5.2 cm (scaled to \textwidth in main.tex);
+% Drawn near LMCS \textwidth (~13.4 cm x 5.2 cm; scaled gently to \textwidth);
 % Okabe-Ito palette matching fig-window.tex.
 \begin{tikzpicture}[x=1cm, y=1cm, >=Latex, line cap=round, line join=round]
   \definecolor{ftD}{HTML}{0072B2}% blue (distributive / exact quotient)
@@ -10,79 +10,79 @@
     f8/.style={font=\fontsize{8}{9.6}\selectfont},
     f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
     f7/.style={font=\fontsize{7}{8.6}\selectfont},
-    sbox/.style={draw=ftD, fill=ftD!8, rounded corners=2pt, line width=0.7pt, inner sep=3.5pt, align=center, f7},
-    mbox/.style={draw=ftM, fill=ftM!8, rounded corners=2pt, line width=0.7pt, inner sep=3.5pt, align=center, f7},
-    gbox/.style={draw=black!50, fill=black!5, rounded corners=2pt, line width=0.6pt, inner sep=3.5pt, align=center, f7},
+    sbox/.style={draw=ftD, fill=ftD!8, rounded corners=2pt, line width=0.7pt, inner sep=3pt, align=center, f7},
+    mbox/.style={draw=ftM, fill=ftM!8, rounded corners=2pt, line width=0.7pt, inner sep=3pt, align=center, f7},
+    gbox/.style={draw=black!50, fill=black!5, rounded corners=2pt, line width=0.6pt, inner sep=3pt, align=center, f7},
   }
 
   % ================= Panel (a): Distributive / NonOverRevealing =================
-  \node[f8b, align=center] at (3.00, 4.78)
+  \node[f8b, align=center] at (2.95, 4.78)
     {(a) Distributive\\[-1pt]\normalfont\fontsize{7}{8.6}\selectfont (\texttt{AnswersCompose} $\iff \exists$ \texttt{NonOverRevealing} scheme)};
 
-  % Window strip [a, b) | [b, c)
-  \draw[line width=0.65pt, fill=black!6] (0.40, 3.45) rectangle (3.00, 3.92);
-  \draw[line width=0.65pt, fill=black!12] (3.00, 3.45) rectangle (5.60, 3.92);
-  \node[f7] at (1.70, 3.68) {window $[a, b)$};
-  \node[f7] at (4.30, 3.68) {window $[b, c)$};
-  \node[f7, anchor=south] at (0.40, 3.92) {$a$};
-  \node[f7, anchor=south] at (3.00, 3.92) {$b$};
-  \node[f7, anchor=south] at (5.60, 3.92) {$c$};
+  % Window strip [a, m) | [m, b)
+  \draw[line width=0.65pt, fill=black!6] (0.30, 3.45) rectangle (2.95, 3.92);
+  \draw[line width=0.65pt, fill=black!12] (2.95, 3.45) rectangle (5.60, 3.92);
+  \node[f7] at (1.62, 3.68) {window $[a, m)$};
+  \node[f7] at (4.28, 3.68) {window $[m, b)$};
+  \node[f7, anchor=south] at (0.30, 3.92) {$a$};
+  \node[f7, anchor=south] at (2.95, 3.92) {$m$};
+  \node[f7, anchor=south] at (5.60, 3.92) {$b$};
 
-  % Answers v1, v2
-  \node[sbox, minimum width=2.25cm] (a1) at (1.70, 2.38) {class $[(a, s_1)] \mapsto v_1$};
-  \node[sbox, minimum width=2.25cm] (a2) at (4.30, 2.38) {class $[(b, s_2)] \mapsto v_2$};
+  % Answers v1, v2 (clear 0.35 cm horizontal gap between boxes)
+  \node[sbox, minimum width=2.25cm] (a1) at (1.62, 2.40) {$[(a, s_1)] \mapsto v_1$};
+  \node[sbox, minimum width=2.25cm] (a2) at (4.28, 2.40) {$[(m, s_2)] \mapsto v_2$};
 
   % Combined answer v
-  \node[sbox, minimum width=3.55cm] (ac) at (3.00, 1.05) {class $[(a, s_1 \mathbin{+\!\!+} s_2)] \mapsto q[a,c)$};
+  \node[sbox, minimum width=3.80cm] (ac) at (2.95, 1.02) {$[(a, s_1 \mathbin{+\!\!+} s_2)] \mapsto q(a, b)$};
 
-  % Arrows in (a)
-  \draw[->, line width=0.65pt, ftD] (1.70, 3.45) -- node[right, f7, text=black] {$q$} (a1.north);
-  \draw[->, line width=0.65pt, ftD] (4.30, 3.45) -- node[right, f7, text=black] {$q$} (a2.north);
-  \draw[->, line width=0.75pt, ftD] (a1.south) -- (2.35, 1.34);
-  \draw[->, line width=0.75pt, ftD] (a2.south) -- (3.65, 1.34);
-  \node[f7, text=ftD, fill=white, inner sep=1.5pt] at (3.00, 1.72) {$\oplus_{\mathrm{cl}}$ (\texttt{clMonoid})};
+  % Arrows in (a): clear vertical room so label never clips arrows
+  \draw[->, line width=0.65pt, ftD] (1.62, 3.45) -- node[right, f7, text=black] {$q$} (a1.north);
+  \draw[->, line width=0.65pt, ftD] (4.28, 3.45) -- node[right, f7, text=black] {$q$} (a2.north);
+  \draw[->, line width=0.75pt, ftD] (a1.south) -- (1.95, 1.32);
+  \draw[->, line width=0.75pt, ftD] (a2.south) -- (3.95, 1.32);
+  \node[f7, text=ftD, align=center] at (2.95, 1.72) {$\oplus_{\mathrm{cl}}$\\[-1pt](\texttt{clMonoid})};
 
   % Bottom note for (a)
-  \node[f7, align=center, text=black!80] at (3.00, 0.28)
-    {\texttt{finalize} bijective per $[a, b)$ (\texttt{carrier\_is\_answers});\\[-1pt]classes tagged by endpoints/length (\texttt{segSetoid})};
+  \node[f7, align=center, text=black!80] at (2.95, 0.28)
+    {$\mathrm{fin}(a, b, \cdot)$ bijective per $[a, b)$ (\texttt{carrier\_is\_answers});\\[-1pt]classes tagged by endpoints/length (\texttt{segSetoid})};
 
-  % Vertical separator
+  % Vertical separator (clean breathing room from panel (a) labels)
   \draw[dashed, line width=0.55pt, black!35] (6.30, 0.0) -- (6.30, 5.08);
 
   % ================= Panel (b): Algebraic vs. Holistic =================
-  \node[f8b, align=center] at (10.95, 4.78)
+  \node[f8b, align=center] at (10.55, 4.78)
     {(b) Algebraic / Holistic\\[-1pt]\normalfont\fontsize{7}{8.6}\selectfont (\texttt{NonOverRevealing} dropped)};
 
-  % Window strip [a, b) | [b, c)
-  \draw[line width=0.65pt, fill=black!6] (6.75, 3.45) rectangle (9.35, 3.92);
-  \draw[line width=0.65pt, fill=black!12] (9.35, 3.45) rectangle (11.95, 3.92);
-  \node[f7] at (8.05, 3.68) {window $[a, b)$};
-  \node[f7] at (10.65, 3.68) {window $[b, c)$};
-  \node[f7, anchor=south] at (6.75, 3.92) {$a$};
-  \node[f7, anchor=south] at (9.35, 3.92) {$b$};
-  \node[f7, anchor=south] at (11.95, 3.92) {$c$};
+  % Window strip [a, m) | [m, b)
+  \draw[line width=0.65pt, fill=black!6] (6.65, 3.45) rectangle (9.15, 3.92);
+  \draw[line width=0.65pt, fill=black!12] (9.15, 3.45) rectangle (11.65, 3.92);
+  \node[f7] at (7.90, 3.68) {$[a, m)$};
+  \node[f7] at (10.40, 3.68) {$[m, b)$};
+  \node[f7, anchor=south] at (6.65, 3.92) {$a$};
+  \node[f7, anchor=south] at (9.15, 3.92) {$m$};
+  \node[f7, anchor=south] at (11.65, 3.92) {$b$};
 
-  % Richer summaries m1, m2
-  \node[mbox, minimum width=2.25cm] (m1) at (8.05, 2.48) {summary $m_1 \in A$};
-  \node[mbox, minimum width=2.25cm] (m2) at (10.65, 2.48) {summary $m_2 \in A$};
+  % Richer summaries m1, m2 (clear horizontal gap between boxes)
+  \node[mbox, minimum width=2.10cm] (m1) at (7.90, 2.48) {summary $m_1 \in A$};
+  \node[mbox, minimum width=2.10cm] (m2) at (10.40, 2.48) {summary $m_2 \in A$};
 
   % Combined summary m1 + m2
-  \node[mbox, minimum width=3.15cm] (mc) at (9.35, 1.42) {combined $m_1 \oplus m_2 \in A$};
+  \node[mbox, minimum width=3.30cm] (mc) at (9.15, 1.42) {combined $m_1 \oplus m_2 \in A$};
 
-  % Finalized answer q[a,c)
-  \node[gbox, minimum width=3.45cm] (qf) at (9.35, 0.34) {answer $v = \mathrm{finalize}(m_1 \oplus m_2)$};
+  % Finalized answer q(a,b)
+  \node[gbox, minimum width=3.70cm] (qf) at (9.15, 0.34) {answer $v = \mathrm{fin}(a, b, m_1 \oplus m_2)$};
 
   % Arrows in (b)
-  \draw[->, line width=0.65pt, ftM] (8.05, 3.45) -- node[right, f7, text=black] {$\mathrm{fold}$} (m1.north);
-  \draw[->, line width=0.65pt, ftM] (10.65, 3.45) -- node[right, f7, text=black] {$\mathrm{fold}$} (m2.north);
-  \draw[->, line width=0.75pt, ftM] (m1.south) -- (8.70, 1.71);
-  \draw[->, line width=0.75pt, ftM] (m2.south) -- (10.00, 1.71);
-  \node[f7, text=ftM, fill=white, inner sep=1.5pt] at (9.35, 1.98) {$\oplus$};
+  \draw[->, line width=0.65pt, ftM] (7.90, 3.45) -- node[right, f7, text=black] {$\mathrm{fold}$} (m1.north);
+  \draw[->, line width=0.65pt, ftM] (10.40, 3.45) -- node[right, f7, text=black] {$\mathrm{fold}$} (m2.north);
+  \draw[->, line width=0.75pt, ftM] (m1.south) -- (8.50, 1.71);
+  \draw[->, line width=0.75pt, ftM] (m2.south) -- (9.80, 1.71);
+  \node[f7, text=ftM] at (9.15, 1.98) {$\oplus$};
   \draw[->, line width=0.75pt, ftG] (mc.south) -- node[right, f7, text=ftG, xshift=2pt] {many-to-one} (qf.north);
 
-  % Side callout for algebraic vs holistic (placed cleanly right of x=11.95)
-  \node[draw=black!20, fill=black!2, rounded corners=2pt, inner sep=4.5pt,
-        f7, align=left, anchor=west, text=black!85] at (12.35, 1.65)
+  % Side callout for algebraic vs holistic (placed cleanly right of x=11.65)
+  \node[draw=black!20, fill=black!2, rounded corners=2pt, inner sep=4pt,
+        f7, align=left, anchor=west, text=black!85] at (11.90, 1.85)
     {\textbf{Eusynoptic / Algebraic:}\\[1pt]$A$ polylog \texttt{FoldBounded}\\e.g., \texttt{countMonoid} for\\$\mathrm{count}=1$ (or $3$-state)\\[6pt]%
-     \textbf{Holistic fallback:}\\[1pt]$A = \mathrm{List}(\Sigma)$ ($\Theta(w)$)\\(\texttt{free\_scheme})};
+     \textbf{Holistic fallback:}\\[1pt]$A = \mathrm{List}(\Sigma)$ ($\Theta(\ell)$)\\(\texttt{free\_scheme})};
 \end{tikzpicture}

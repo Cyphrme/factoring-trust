@@ -44,9 +44,9 @@
     sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
     lbl/.style={inner sep=1pt},
   }
-  % cell width = one bit of summary = 0.40 cm; strip from x = 0.95
-  \def\cw{0.40}\def\xo{0.95}
-  \path[use as bounding box] (0,0) rectangle (8.6,3.6);
+  % cell width = one bit of summary = 0.40 cm; strip from x = 1.20
+  \def\cw{0.40}\def\xo{1.20}
+  \path[use as bounding box] (0,0) rectangle (8.95,3.6);
 
   % the strip: 13 cells -- keyRecord, length_eq (length 13 = b)
   % the renewing cell, entry 9 -- keyRecord; summaries_eq (it lies in [8,12))
@@ -80,7 +80,7 @@
   \draw[line width=0.5pt, dotted] (\xo+9.62*\cw,2.25) -- (\xo+9.62*\cw,0.96);
   % the recombined count and the verdict -- combined_eq, combined_eq_direct,
   % not_expired (by Log.Window.refutationAbsence_iff_count)
-  \node[lbl, f7, anchor=west, align=left] at (6.28,1.05)
+  \node[lbl, f7, anchor=west, align=left] at (6.55,1.05)
     {0\,+\,1\,+\,0 = 1};
 
   % row 2, the whole list: one bar per block, as long as the block --
@@ -88,7 +88,7 @@
   \node[lbl, f7, anchor=base west, align=left] at (0,0.13) {list\\(entries)};
   \foreach \a/\n in {0/8,8/4,12/1}
     \fill[black!35] (\xo+\a*\cw+0.03,0.10) rectangle ++(\n*\cw-0.06,0.18);
-  \node[lbl, f7, anchor=base west] at (6.28,0.13) {13 entries};
+  \node[lbl, f7, anchor=base west] at (6.55,0.13) {13 entries};
 
   % locator glyph: both claims land in the centre, inside D, C and M.
   % D -- Log.Window.windowClaim_determined;
@@ -96,7 +96,7 @@
   %      computes the fold);
   % M -- Log.Window.windowClaim_monotone
   % the glyph keeps its place at the canvas's top-right corner
-  \begin{scope}[shift={(7.6,2.6)}]
+  \begin{scope}[shift={(7.88,2.6)}]
     \draw[line width=0.4pt, draw=black!30] (-1.0,-1.0) rectangle (1.0,1.0);
     \begin{scope}[shift={(0,0.18)}]
       % the centre cell, exactly the triple intersection, as one path of
@@ -114,5 +114,5 @@
       \node[lbl, f7b, text=ftM, anchor=north] at (0,-0.79) {M};
     \end{scope}
   \end{scope}
-  \node[lbl, f7, anchor=north] at (7.6,1.56) {$\Dcond\cap\Ccond\cap\Mcond$};
+  \node[lbl, f7, anchor=north] at (7.88,1.56) {$\Dcond\cap\Ccond\cap\Mcond$};
 \end{tikzpicture}
