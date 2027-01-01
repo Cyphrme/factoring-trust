@@ -27,7 +27,7 @@
   \node[f7, align=center, text=black!75] at (3.525, 5.62)
     {has undeclared leaf\\[-0.5pt]$\mathrm{ground}(i,\mathrm{false})$};
   \node[f7, align=center, text=ftD] at (6.675, 5.62)
-    {no undeclared leaf\\[-0.5pt]\textbf{(admits $\Prov_{\sigma_0}$)}};
+    {no undeclared leaf\\[-0.5pt]\textbf{(holds past $\Prov_{\sigma_0}$)}};
 
   \node[f7, anchor=east, align=right, text=black!75] at (1.76, 4.425)
     {no pres.\\[-0.5pt]in $\downarrow R$};
@@ -127,7 +127,7 @@
   % ================= Bottom Paper-1-Style Hairline Law Strip =================
   \draw[black!25, line width=0.5pt] (0.00, 1.14) -- (17.80, 1.14);
   \node[f7, anchor=north west, text=black!85] at (0.00, 1.04)
-    {\textbf{Sorting \& endurance (Thm.~\ref{thm:sort}(1)--(3)):} Past $\Prov_{\sigma_0}(R)$, every $m \in \RefSet_\sigma$ yields $\Contradicted_\sigma(R)$ ($\Bounded([m])$) or $\Struck_\sigma(R)$ ($\Defeasible([m])$);};
+    {\textbf{Sorting \& endurance (Thm.~\ref{thm:sort}(1)--(3)):} Past $\Prov_{\sigma_0}(R)$, every $m \in \downarrow R \cap \RefSet_\sigma$ yields $\Contradicted_\sigma(R)$ ($\Bounded([m])$) or $\Struck_\sigma(R)$ ($\Defeasible([m])$);};
   \node[f7, anchor=north west, text=black!75] at (0.00, 0.72)
     {$\Bounded(R) \implies \neg\Struck_\sigma(R)$ endures $\forall\sigma$, whereas a $\Defeasible(R)$ closure still becomes $\Contradicted_\sigma(R)$ if a bounded sub-part $[m]$ is refuted.};
   \node[f7, anchor=north west, text=black!82] at (0.00, 0.36)
