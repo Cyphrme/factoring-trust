@@ -84,6 +84,22 @@ nix-shell --run "make -C docs/paper-2 && make -C docs/paper-2 arxiv-bundle"
 nix-shell --run "make -C docs/paper-3 && make -C docs/paper-3 arxiv-bundle"
 ```
 
+## Acknowledgments
+
+We thank early readers and contributors who strengthened the mechanization and
+exposition:
+
+- **[@tyrauber](https://github.com/tyrauber)** (Ty Rauber) for enforcing
+  `warningAsError` and contributing the GitHub Actions Lean 4 verification
+  workflow ([#1](https://github.com/Cyphrme/factoring-trust/pull/1)).
+- **[@ahrazzle](https://github.com/ahrazzle)** (`Foundation-0/math0`) for
+  pointing out the coupled-growth projection collapse on
+  $\mathcal{X} \times \mathcal{Z}$ (mechanized in `Core/Given/Erasure.lean` and
+  noted in Paper 1 §2.2), isolating proper world-restriction
+  $\Omega \subsetneq \mathcal{X} \times \mathcal{Z}$ as the boundary of the
+  product model, and flagging the `LICENSE` SPDX detection mismatch
+  ([#2](https://github.com/Cyphrme/factoring-trust/issues/2)).
+
 ## License
 
 The Lean 4 formalization is licensed under the Apache License, Version 2.0
