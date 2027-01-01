@@ -41,6 +41,12 @@ Inclusion is the evidence record's growth: reflexive, transitive, and not
 antisymmetric (`incl_not_antisymm`), so binding is not forced there, and a
 commitment that keeps only which entries occur does not bind
 (`factSet_not_injective`).
+
+Finally, any reflexive coupled growth on the full product `R × X` collapses
+onto its projected growth on `R` (`coupledSound_iff_push`,
+`coupledVerifiable_iff_push`), showing that unrestricted coupled transitions
+add no fourth factor; stepping outside the product model requires restricting
+soundness to a proper invariant subset `Ω ⊂ R × X`.
 -/
 
 namespace Factoring
@@ -154,6 +160,69 @@ theorem enduring_eq_iff_star_eq {R X : Type} [Nonempty X] (G G' : Growth R) :
       (enduring_le_iff_star_le G G').mpr (fun w w' => (h w w').mp) φ hd⟩
 
 end Closure
+
+/-! ## Coupled growth on the full product collapses onto projected growth
+
+Any reflexive coupled growth `G` on `R × X` induces a projected growth
+`pushGrowth G` on `R`. Because a verifier reads only the record's commitment
+and completeness holds at every world, soundness along `G` coincides
+scheme-by-scheme with decoupled soundness along `pushGrowth G`
+(`coupledSound_iff_push`), at every stratum and over every commitment function.
+Unrestricted coupled transitions on `R × X` therefore leave the three-factor
+characterization intact (applied to `pushGrowth G`); genuinely stepping outside
+the product model requires restricting soundness to a proper invariant subset
+`Ω ⊂ R × X`, where a record `w'` can exclude some contexts `ξ'` so reflexivity
+no longer holds on all of `R × X`. -/
+
+section Coupled
+
+/-- Coupled soundness along a growth relation `G` on `R × X`: accepting at a
+    record's commitment forces `φ` at every world `(w', ξ')` reachable from
+    some `(w, ξ)` along `G`. -/
+def Scheme.CoupledSound {R X : Type} {S : Stratum.{u}} {Comm : Type}
+    {eC : S.Enc Comm} {C : R → Comm} {φ : R → X → Prop}
+    (s : Scheme S eC C φ) (G : Growth (R × X)) : Prop :=
+  ∀ w c, s.V (C w) c → ∀ w' ξ ξ', G.grow (w, ξ) (w', ξ') → φ w' ξ'
+
+/-- Coupled verifiability along a reflexive relation `G` on `R × X`. -/
+def CoupledVerifiable {R X : Type} (S : Stratum.{u}) {Comm : Type}
+    (eC : S.Enc Comm) (C : R → Comm) (G : Growth (R × X)) (φ : R → X → Prop) : Prop :=
+  ∃ s : Scheme S eC C φ, s.CoupledSound G
+
+/-- Projected growth on `R` induced by a coupled growth `G` on `R × X`. The
+    `w = w'` disjunct preserves reflexivity even when `X` is empty. -/
+def pushGrowth {R X : Type} (G : Growth (R × X)) : Growth R where
+  grow w w' := w = w' ∨ ∃ ξ ξ', G.grow (w, ξ) (w', ξ')
+  refl _ := Or.inl rfl
+
+/-- **Coupled soundness on the full product equals decoupled soundness along
+    the projected growth.** Forward: acceptance at `w` with `(w, ξ₁) ↝ (w', ξ₂)`
+    yields `φ w' ξ₂`, completeness supplies a certificate accepted at `w'`, and
+    reflexivity of `G` at `(w', ξ')` forces `φ w' ξ'` for every `ξ'`. Backward
+    is immediate from the witness `(ξ, ξ')`. -/
+theorem coupledSound_iff_push {R X : Type} {S : Stratum.{u}} {Comm : Type}
+    {eC : S.Enc Comm} {C : R → Comm} {φ : R → X → Prop}
+    (G : Growth (R × X)) (s : Scheme S eC C φ) :
+    s.CoupledSound G ↔ s.Sound (pushGrowth G).grow := by
+  refine ⟨fun hs w c hc w' ξ' hpush => ?_,
+    fun hs w c hc w' ξ ξ' hG => hs w c hc w' ξ' (Or.inr ⟨ξ, ξ', hG⟩)⟩
+  rcases hpush with rfl | ⟨ξ₁, ξ₂, hG⟩
+  · exact hs w c hc w ξ' ξ' (G.refl (w, ξ'))
+  · obtain ⟨c', hc'⟩ := s.complete w' ξ₂ (hs w c hc w' ξ₁ ξ₂ hG)
+    exact hs w' c' hc' w' ξ' ξ' (G.refl (w', ξ'))
+
+/-- **Coupled verifiability on the full product reduces to decoupled
+    verifiability along `pushGrowth G`.** Holds at every stratum and over every
+    commitment function, with no closure or cohesion assumptions; when `κ` is
+    cohesive along `pushGrowth G` and the stratum is admissible, the three-factor
+    characterization applies verbatim to `pushGrowth G`. -/
+theorem coupledVerifiable_iff_push {R X : Type} (S : Stratum.{u}) {Comm : Type}
+    (eC : S.Enc Comm) (C : R → Comm) (G : Growth (R × X)) (φ : R → X → Prop) :
+    CoupledVerifiable S eC C G φ ↔ Verifiable S eC C (pushGrowth G).grow φ :=
+  ⟨fun ⟨s, hs⟩ => ⟨s, (coupledSound_iff_push G s).mp hs⟩,
+   fun ⟨s, hs⟩ => ⟨s, (coupledSound_iff_push G s).mpr hs⟩⟩
+
+end Coupled
 
 /-- **Inclusion is its own closure**: inclusion is reflexive and
     transitive, so a chain of inclusions is an inclusion. -/
